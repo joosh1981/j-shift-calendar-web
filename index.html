@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.23</title>
+<title>제이달력 v1.26</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -108,15 +108,29 @@
   .pill.soft { background: #fff; border-color: var(--line); color: var(--sub); }
   .spacer { flex: 1 1 auto; min-width: 0; }
 
-  /* ── 월별 메모 ── */
-  .month-memo-wrap { padding: 2px 10px 6px; background: #fff; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
-  .month-memo {
-    width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 9px;
-    padding: 0 9px; font-size: 12.5px; font-weight: 700; color: #EA580C;
-    background: var(--soft); outline: none;
+  /* ── 월별 메모 (v1.24~v1.26: 모든 월에서 입력칸·바 높이 완전 동일 · 한 줄 슬림 · 명시적 저장/삭제 버튼) ── */
+  .month-memo-wrap {
+    padding: 2px 10px; background: #fff; border-bottom: 1px solid var(--line);
+    flex: 0 0 auto; display: flex; align-items: center; gap: 4px; overflow: hidden;
   }
-  .month-memo::placeholder { color: var(--muted); font-weight: 400; }
+  .month-memo {
+    flex: 1 1 auto; min-width: 0; width: 0; height: 28px; border: 1px solid var(--line); border-radius: 9px;
+    padding: 0 9px; font-size: 12.5px; line-height: 16px; font-weight: 700; color: #EA580C;
+    background: var(--soft); outline: none; text-overflow: ellipsis;
+  }
+  .month-memo::placeholder { color: var(--muted); font-weight: 400; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
   .month-memo:focus { border-color: var(--accent); background: #fff; }
+  .month-memo-btn {
+    flex: 0 0 auto; height: 24px; padding: 0 8px; border-radius: 999px; border: 1px solid transparent;
+    font-size: 11px; line-height: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .month-memo-btn:disabled { cursor: default; }
+  .month-memo-btn.save { background: #E2E8F0; color: var(--muted); border-color: #E2E8F0; }
+  .month-memo-btn.save:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .month-memo-btn.del { background: #F1F5F9; color: var(--muted); border-color: var(--line); }
+  .month-memo-btn.del:not(:disabled) { background: #FFF1F2; color: var(--holiday); border-color: #FECACA; }
+  .month-memo-btn:not(:disabled):active { opacity: .8; }
 
   /* ── 서브타이틀 ── */
   .subtitle {
@@ -207,6 +221,11 @@
     background: var(--memo-hl); border-radius: 4px; padding: 0 1px;
     -webkit-box-decoration-break: clone; box-decoration-break: clone;
     word-break: break-all; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  /* v1.24 1번: 음력 표기 — 달력 칸 맨 아래 왼쪽 정렬 · 음력 1·6·11·16·21·26일(5일 주기)만 */
+  .cell-lunar {
+    flex: 0 0 auto; margin-top: auto; padding-top: 1px; font-size: 7.5px; line-height: 1.1; font-weight: 400;
+    color: var(--muted); letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-align: left;
   }
 
   /* ── 하단 근태 요약표 ── */
@@ -416,6 +435,16 @@
   }
   textarea:focus { border-color: var(--accent); }
   .memo-time-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--sub); }
+  /* v1.25: 다중 메모 알람 [시간 + 알람 내용] 세트형 */
+  .memo-alarm-row { display: flex; align-items: center; gap: 4px; margin-top: 5px; }
+  .memo-alarm-idx { flex: 0 0 14px; font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
+  .memo-alarm-time { flex: 0 0 76px; width: 76px; min-width: 0; height: 36px; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--text); outline: none; background: #fff; text-align: center; }
+  .memo-alarm-label { flex: 1 1 0; width: 0; min-width: 0; height: 36px; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0 9px; font-size: 13px; font-weight: 600; color: var(--text); outline: none; background: #fff; }
+  .memo-alarm-time:focus, .memo-alarm-label:focus { border-color: var(--accent); }
+  .memo-alarm-time::placeholder, .memo-alarm-label::placeholder { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .memo-alarm-del { flex: 0 0 auto; border: none; background: transparent; color: var(--holiday); font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 4px; }
+  .memo-alarm-actions { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .memo-alarm-empty { font-size: 11px; line-height: 1.45; color: var(--muted); margin-top: 4px; }
   .btn-row { display: flex; gap: 8px; margin-top: 14px; }
   .btn {
     flex: 1 1 0; height: 44px; border-radius: 11px; border: 1px solid var(--line); background: #fff;
@@ -456,9 +485,9 @@
   .bk-opt-sub { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); margin-top: 1px; line-height: 1.35; }
 
   /* 월별 메모 모아보기 */
-  .overview-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: 4px; }
+  .overview-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: 4px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .ov-row {
-    flex: 1 1 0; min-height: 0; display: flex; align-items: center; padding: 0 6px; border-radius: 5px; cursor: pointer;
+    flex: 1 1 auto; min-height: 19px; display: flex; align-items: center; padding: 0 6px; border-radius: 5px; cursor: pointer;
   }
   .ov-row.today { background: var(--today-bg); box-shadow: inset 0 0 0 1.5px var(--accent); }
   .ov-date { flex: 0 0 50px; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
@@ -466,8 +495,12 @@
   .ov-badge-cell { flex: 0 0 34px; display: flex; justify-content: center; align-items: center; }
   .ov-badge-cell .shift-badge { width: 20px; height: 20px; font-size: 10px; }
   .ov-badge-cell .ov-badge { height: 17px; font-size: 9.5px; padding: 0 3px; }
-  .ov-summary { flex: 1 1 auto; min-width: 0; font-size: 10.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+  .ov-summary { flex: 1 1 auto; min-width: 0; font-size: 10.5px; line-height: 1.22; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
   .ov-summary.empty { color: var(--muted); }
+  /* v1.26: 시간 알람 세트 전부 표시 — 세트마다 한 줄(시간 + 공백 + 내용), 자유 메모·변경·출퇴근은 그 아래 한 줄 */
+  .ov-summary.with-alarms { white-space: normal; overflow: visible; text-overflow: clip; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding-top: 1px; padding-bottom: 1px; }
+  .ov-alarm-line { display: block; font-size: 10.5px; line-height: 1.25; font-weight: 600; color: var(--memo-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-meta-line { display: block; font-size: 10.5px; line-height: 1.25; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ov-summary .manual { color: var(--gps-manual); font-weight: 700; }
   .ov-summary .auto { color: var(--gps-auto); }
   .ov-head-row { display: flex; align-items: center; padding: 4px 6px 2px; font-size: 9px; font-weight: 700; color: var(--muted); }
@@ -534,7 +567,9 @@
   </div>
 
   <div class="month-memo-wrap">
-    <input class="month-memo" id="monthMemo" type="text" autocomplete="off" placeholder="2026. 12 월별 메모 (자동 저장)" />
+    <input class="month-memo" id="monthMemo" type="text" autocomplete="off" placeholder="2026. 12 월별 메모 (입력 후 저장)" />
+    <button class="month-memo-btn save" id="monthMemoSave" type="button" disabled>저장</button>
+    <button class="month-memo-btn del" id="monthMemoDel" type="button" disabled>삭제</button>
   </div>
 
   <div class="subtitle">
@@ -604,12 +639,12 @@
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.23 — 제이달력 안드로이드 v1.23 (ShiftEngine.kt / Storage.kt / CalendarShareHelper.kt) 포팅
+   제이달력 웹 v1.26 — 제이달력 안드로이드 v1.26 (ShiftEngine.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / Models.kt) 포팅
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.23";
+  const APP_VERSION = "1.26";
   const APP_ID = "com.jei.lgdshift";
   const STORE_KEY = "j_shift_web_v2";
   const LEGACY_KEY = "j_shift_web_v1";
@@ -705,8 +740,62 @@
   function lastDayOfMonth(ym) { const p = ymParts(ym); return ymd(new Date(p.y, p.m + 1, 0)); }
   function monthLength(ym) { return +lastDayOfMonth(ym).slice(8, 10); }
   function todayKey() { return ymd(new Date()); }
-  const TODAY0 = todayKey();
-  const TODAY_Y = +TODAY0.slice(0, 4), TODAY_M = +TODAY0.slice(5, 7) - 1;
+  // v1.24 5번: 오늘 날짜는 앱 시작 시 1회 고정값이 아니라 자정 타이머 · visibilitychange · focus 복귀 때마다 다시 읽는다.
+  let TODAY0 = todayKey();
+  let TODAY_Y = +TODAY0.slice(0, 4), TODAY_M = +TODAY0.slice(5, 7) - 1;
+
+  // ───────────────────────── v1.24 1번: 음력 표기 (안드로이드 LunarCalendar.kt KASI 2015~2040 비트필드 1:1 이식) ─────────────────────────
+  //  - 연도별 32비트 값 하나에 그 음력 해의 정보: bits 17~25 총 일수 · bits 12~15 윤달 위치(0=없음,1~12) · bit 16 윤달 대소 · bit (12-m) 평달 m월 대소(1=30일)
+  //  - 기준점: 음력 2015-01-01 = 양력 2015-02-19 ~ 2040년 음력 12월 말일(양력 2041-01-31)까지 변환, 그 밖은 null(표기 없음)
+  //  - 표시: 음력 1·6·11·16·21·26일(5일 주기, day % 5 == 1)만 달력 칸·PNG에 "음 11.11" / 윤달 "음 윤6.1" (아래쪽·왼쪽 정렬 · 작은 회색)
+  const LUNAR_START_YEAR = 2015;
+  const LUNAR_END_YEAR = 2040;
+  const LUNAR_DISPLAY_INTERVAL = 5;
+  const LUNAR_BASE_SOLAR = "2015-02-19";
+  const LUNAR_YEAR_DATA = [
+    0x82C404BA, 0xC2C60A5B, 0x83005557, 0x82C4052B,
+    0x82C40A95, 0xC3004B95, 0x82C406AA, 0x82C60AD5,
+    0x830026B5, 0xC2C404B6, 0x83006A6E, 0x82C60A57,
+    0x82C40527, 0xC2FE56A6, 0x82C60D93, 0x82C405AA,
+    0x83003B6A, 0xC2C6096D, 0x8300B4AF, 0x82C404AE,
+    0x82C40A4D, 0xC3016D0D, 0x82C40D25, 0x82C40D52,
+    0x83005DD4, 0xC2C60B6A
+  ].map(v => v >>> 0);
+  function lunarYearDays(y) { return (LUNAR_YEAR_DATA[y - LUNAR_START_YEAR] >>> 17) & 0x1FF; }
+  function lunarLeapMonth(y) { return (LUNAR_YEAR_DATA[y - LUNAR_START_YEAR] >>> 12) & 0x0F; }
+  function lunarMonthDays(y, m) { return ((LUNAR_YEAR_DATA[y - LUNAR_START_YEAR] >>> (12 - m)) & 1) ? 30 : 29; }
+  function lunarLeapMonthDays(y) { if (!lunarLeapMonth(y)) return 0; return ((LUNAR_YEAR_DATA[y - LUNAR_START_YEAR] >>> 16) & 1) ? 30 : 29; }
+  const LUNAR_TOTAL_DAYS = (() => { let t = 0; for (let y = LUNAR_START_YEAR; y <= LUNAR_END_YEAR; y++) t += lunarYearDays(y); return t; })();
+  const LUNAR_END_EXCLUSIVE_SOLAR = addDays(LUNAR_BASE_SOLAR, LUNAR_TOTAL_DAYS);
+  function lunarFromSolar(dateKey) {
+    if (dateKey < LUNAR_BASE_SOLAR || dateKey >= LUNAR_END_EXCLUSIVE_SOLAR) return null;
+    let remaining = daysBetween(LUNAR_BASE_SOLAR, dateKey);
+    let year = LUNAR_START_YEAR;
+    while (year <= LUNAR_END_YEAR) {
+      const days = lunarYearDays(year);
+      if (remaining < days) break;
+      remaining -= days; year++;
+    }
+    if (year > LUNAR_END_YEAR) return null;
+    const leap = lunarLeapMonth(year);
+    for (let month = 1; month <= 12; month++) {
+      const days = lunarMonthDays(year, month);
+      if (remaining < days) return { year: year, month: month, day: remaining + 1, isLeapMonth: false };
+      remaining -= days;
+      if (leap === month) {
+        const leapDays = lunarLeapMonthDays(year);
+        if (remaining < leapDays) return { year: year, month: month, day: remaining + 1, isLeapMonth: true };
+        remaining -= leapDays;
+      }
+    }
+    return null;
+  }
+  function isLunarDisplayDay(l) { return l.day >= 1 && (l.day - 1) % LUNAR_DISPLAY_INTERVAL === 0; }
+  function lunarLabelOf(dateKey) {
+    const l = lunarFromSolar(dateKey);
+    if (!l || !isLunarDisplayDay(l)) return null;
+    return "음 " + (l.isLeapMonth ? "윤" : "") + l.month + "." + l.day;
+  }
 
   // ───────────────────────── 상태 ─────────────────────────
   function defaultState() {
@@ -719,6 +808,8 @@
       monthlyMemos: {},
       gpsRecords: {},
       memoTimes: {},
+      memoAlarmTimes: {},
+      memoAlarmEntries: {},
       annualBase: ANNUAL_BASE_DEFAULT,
       overrideLabels: {},
       holidayCustom: {},
@@ -844,12 +935,39 @@
         };
       }
     }
+    // v1.25: 날짜별 메모 알람 세트 — 새 memoAlarmEntries + v1.24 memoAlarmTimes + v1.23 이하 memoTimes 를 합쳐
+    //        내용이 빈 시간-only 세트로 자동 마이그레이션 (안드로이드 Storage.loadMemoAlarmEntries · applyBackupRoot 와 동일 규칙)
+    out.memoAlarmEntries = {};
+    out.memoAlarmTimes = {};
     out.memoTimes = {};
-    if (src.memoTimes && typeof src.memoTimes === "object") {
-      for (const k of Object.keys(src.memoTimes)) {
-        if (!isValidDateKey(k)) continue;
-        const t = normalizeTimeInput(src.memoTimes[k] || "");
-        if (parseHHMM(t) != null) out.memoTimes[k] = t;
+    {
+      const collected = new Map();
+      const addAlarm = (k, entry) => { if (!isValidDateKey(k)) return; if (!collected.has(k)) collected.set(k, []); collected.get(k).push(entry); };
+      if (src.memoAlarmEntries && typeof src.memoAlarmEntries === "object" && !Array.isArray(src.memoAlarmEntries)) {
+        for (const k of Object.keys(src.memoAlarmEntries)) {
+          const v = src.memoAlarmEntries[k];
+          if (Array.isArray(v)) { for (const item of v) { if (item && typeof item === "object") addAlarm(k, { time: item.time, label: item.label }); else if (typeof item === "string") addAlarm(k, { time: item, label: "" }); } }
+          else if (typeof v === "string") addAlarm(k, { time: v, label: "" });
+        }
+      }
+      if (src.memoAlarmTimes && typeof src.memoAlarmTimes === "object" && !Array.isArray(src.memoAlarmTimes)) {
+        for (const k of Object.keys(src.memoAlarmTimes)) {
+          const v = src.memoAlarmTimes[k];
+          if (Array.isArray(v)) { for (const t of v) addAlarm(k, { time: t, label: "" }); }
+          else if (typeof v === "string") addAlarm(k, { time: v, label: "" });
+        }
+      }
+      if (src.memoTimes && typeof src.memoTimes === "object" && !Array.isArray(src.memoTimes)) {
+        for (const k of Object.keys(src.memoTimes)) {
+          if (typeof src.memoTimes[k] === "string" && src.memoTimes[k].trim()) addAlarm(k, { time: src.memoTimes[k], label: "" });
+        }
+      }
+      for (const [k, list] of collected) {
+        const normalized = normalizeMemoAlarmEntries(list);
+        if (!normalized.length) continue;
+        out.memoAlarmEntries[k] = normalized;
+        out.memoAlarmTimes[k] = normalized.map(e => e.time);
+        out.memoTimes[k] = normalized[0].time;
       }
     }
     let ab = Number(src.annualBase);
@@ -990,6 +1108,69 @@
   function formatTimeDigits(raw) {
     const digits = String(raw).replace(/\D/g, "").slice(0, 4);
     return digits.length >= 3 ? digits.slice(0, 2) + ":" + digits.slice(2) : digits;
+  }
+
+  // ───────────────────────── v1.25 2번: 다중 메모 알람 [시간 + 알람 내용] 세트형 (안드로이드 MemoAlarmRules 이식) ─────────────────────────
+  //  - 시간: normalizeTimeInput → "HH:mm" · 유효한 시각만 · 시각 순 안정 정렬
+  //  - 같은 시간이 여러 세트면 하나로 병합하고 내용을 " / " 로 연결(완전히 같은 내용은 한 번만) · 최대 8세트 · 내용은 한 줄 최대 60자
+  const MAX_MEMO_ALARMS_PER_DATE = 8;
+  const MEMO_ALARM_MAX_LABEL = 60;
+  const MEMO_ALARM_LABEL_JOINER = " / ";
+  function sanitizeMemoAlarmLabel(raw) {
+    const oneLine = String(raw == null ? "" : raw).replace(/\r\n/g, " ").replace(/[\n\r]/g, " ").replace(/\s+/g, " ").trim();
+    return oneLine.slice(0, MEMO_ALARM_MAX_LABEL).trim();
+  }
+  function normalizeMemoAlarmEntries(entries) {
+    if (!Array.isArray(entries)) {
+      if (typeof entries === "string") entries = [{ time: entries, label: "" }];
+      else if (entries && typeof entries === "object") entries = [entries];
+      else entries = [];
+    }
+    const valid = [];
+    entries.forEach((entry, index) => {
+      if (entry == null) return;
+      const rawTime = typeof entry === "string" ? entry : entry.time;
+      const rawLabel = typeof entry === "string" ? "" : entry.label;
+      const time = normalizeTimeInput(rawTime || "");
+      const minutes = parseHHMM(time);
+      if (minutes == null) return;
+      valid.push({ time: time, minutes: minutes, index: index, label: sanitizeMemoAlarmLabel(rawLabel) });
+    });
+    valid.sort((a, b) => (a.minutes - b.minutes) || (a.index - b.index));
+    const labelsByTime = new Map();
+    for (const c of valid) {
+      if (!labelsByTime.has(c.time)) labelsByTime.set(c.time, []);
+      const labels = labelsByTime.get(c.time);
+      if (c.label && labels.indexOf(c.label) < 0) labels.push(c.label);
+    }
+    const out = [];
+    for (const pair of labelsByTime) {
+      if (out.length >= MAX_MEMO_ALARMS_PER_DATE) break;
+      const time = pair[0], labels = pair[1];
+      out.push({ time: time, label: labels.join(MEMO_ALARM_LABEL_JOINER).slice(0, MEMO_ALARM_MAX_LABEL).trim() });
+    }
+    return out;
+  }
+  function memoAlarmTimesOf(entries) { return normalizeMemoAlarmEntries(entries).map(e => e.time); }
+  // 달력 칸 · PNG · 모아보기 한 줄 표기: "05:50 알람1" (내용이 비면 시간만 "05:50") — 시간 + 공백 1칸 + 내용
+  function memoAlarmLineOf(entry) {
+    const time = normalizeTimeInput((entry && entry.time) || "");
+    const label = sanitizeMemoAlarmLabel(entry && entry.label);
+    return label ? time + " " + label : time;
+  }
+  // 날짜 하나의 알람 세트 저장 + 구버전 호환 키(memoAlarmTimes · memoTimes) 병행·동기화 (빈 목록이면 모두 삭제)
+  function setMemoAlarmEntriesFor(dateKey, entries) {
+    const normalized = normalizeMemoAlarmEntries(entries);
+    if (normalized.length) {
+      state.memoAlarmEntries[dateKey] = normalized;
+      state.memoAlarmTimes[dateKey] = normalized.map(e => e.time);
+      state.memoTimes[dateKey] = normalized[0].time;
+    } else {
+      delete state.memoAlarmEntries[dateKey];
+      delete state.memoAlarmTimes[dateKey];
+      delete state.memoTimes[dateKey];
+    }
+    return normalized;
   }
 
   // v1.17 유지: 초과 시간(분) → 0.5시간 단위 (60분 이하 0, 이후 30분 경계 초과마다 +0.5)
@@ -1326,12 +1507,56 @@
   }
 
   // ───────────────────────── 상단바 / 달력 렌더 ─────────────────────────
+  // v1.24 2번 / v1.25 1번: 월별 메모 — 입력값은 로컬 초안(draft)으로 두고 명시적 '저장'을 눌러야 저장·영속화한다.
+  //   달이 바뀌거나 저장된 값이 바뀌면 초안을 다시 맞추고, 내용·placeholder·월과 무관하게 바 높이는 항상 같다(CSS 고정 높이).
+  let monthMemoDraft = null; // { ym, base, text }
+  function currentMonthMemoDraft() {
+    const ym = currentYm();
+    const saved = state.monthlyMemos[ym] || "";
+    if (!monthMemoDraft || monthMemoDraft.ym !== ym || monthMemoDraft.base !== saved) {
+      monthMemoDraft = { ym: ym, base: saved, text: saved, force: true };
+    }
+    return monthMemoDraft;
+  }
+  function syncMonthMemoUi() {
+    const d = currentMonthMemoDraft();
+    const memo = $("monthMemo");
+    // v1.24: 달 변경·저장·삭제로 초안이 새로 맞춰지면(force) 입력칸에 포커스가 남아 있어도 표시값을 다시 맞춘다
+    if (memo && (document.activeElement !== memo || d.force)) memo.value = d.text;
+    if (d.force) d.force = false;
+    const dirty = d.text !== d.base;
+    const canDelete = !!d.base || !!d.text;
+    const saveBtn = $("monthMemoSave"), delBtn = $("monthMemoDel");
+    if (saveBtn) saveBtn.disabled = !dirty;
+    if (delBtn) delBtn.disabled = !canDelete;
+  }
+  function saveMonthMemo() {
+    const d = currentMonthMemoDraft();
+    const ym = currentYm();
+    if (d.text.length) state.monthlyMemos[ym] = d.text; else delete state.monthlyMemos[ym];
+    d.base = state.monthlyMemos[ym] || "";
+    d.text = d.base;
+    save();
+    renderAll();
+    showToast(d.text.trim() === "" ? (curMonth + 1) + "월 월별 메모를 비웠습니다" : (curMonth + 1) + "월 월별 메모를 저장했습니다");
+  }
+  function deleteMonthMemo() {
+    const d = currentMonthMemoDraft();
+    if (!d.base && !d.text) return;
+    if (!confirm((curMonth + 1) + "월 월별 메모를 삭제할까요? 삭제하면 되돌릴 수 없어요.")) return;
+    delete state.monthlyMemos[currentYm()];
+    d.base = "";
+    d.text = "";
+    save();
+    renderAll();
+    showToast((curMonth + 1) + "월 월별 메모를 삭제했습니다");
+  }
   function renderTop() {
     $("monthTitle").textContent = curYear + ". " + pad2(curMonth + 1);
     $("teamChip").innerHTML = esc(TEAMS[state.teamIndex]) + '<span class="caret">▾</span>';
     const memo = $("monthMemo");
-    memo.placeholder = curYear + ". " + pad2(curMonth + 1) + " 월별 메모 (자동 저장)";
-    if (document.activeElement !== memo) memo.value = state.monthlyMemos[currentYm()] || "";
+    memo.placeholder = curYear + ". " + pad2(curMonth + 1) + " 월별 메모 (입력 후 저장)";
+    syncMonthMemoUi();
     $("presetName").textContent = PRESET_TITLE;
     tenureNow = computeTenure();
     const tn = $("tenureText");
@@ -1340,12 +1565,16 @@
     $("teamsMonthTitle").textContent = curYear + ". " + pad2(curMonth + 1);
   }
 
-  function formatCalendarCellMemo(memo, alarmTime) {
+  // v1.25: 달력 칸 · PNG 공용 메모 표시 문자열 — 알람 세트마다 한 줄 "시간 + 공백 1칸 + 알람 내용"(예: "05:50 알람1", 내용이 비면 "05:50") · 자유 메모(dayMemos)는 알람 줄 아래에 그대로
+  function formatCalendarCellMemo(memo, alarmEntries) {
+    const lines = [];
+    for (const entry of normalizeMemoAlarmEntries(alarmEntries)) {
+      const line = memoAlarmLineOf(entry);
+      if (line.trim()) lines.push(line);
+    }
     const trimmed = String(memo == null ? "" : memo).trim();
-    if (!trimmed) return "";
-    const mins = parseHHMM(normalizeTimeInput(alarmTime || ""));
-    if (mins == null) return trimmed;
-    return formatMinutes(mins) + trimmed;
+    if (trimmed) lines.push(trimmed);
+    return lines.join("\n");
   }
 
   function gpsLineHtml(gps) {
@@ -1382,7 +1611,8 @@
     const isRed = dow === 0 || !!holiday;
     const isBlue = dow === 6 && !isRed;
     const numCls = isRed ? "red" : (isBlue ? "blue" : "");
-    const memoText = formatCalendarCellMemo(state.dayMemos[dateKey] || "", state.memoTimes[dateKey] || "");
+    const memoText = formatCalendarCellMemo(state.dayMemos[dateKey] || "", state.memoAlarmEntries[dateKey] || []);
+    const lunarLabel = lunarLabelOf(dateKey);
     const attHtml = state.attendanceDisplay ? attendanceLineHtml(att) : "";
 
     let top;
@@ -1401,7 +1631,9 @@
     if (holiday) body += '<div class="cell-hol">' + esc(holiday) + "</div>";
     if (gps) body += '<div class="cell-gps">' + gpsLineHtml(gps) + "</div>";
     if (attHtml) body += '<div class="cell-att">' + attHtml + "</div>";
-    if (memoText) body += '<div class="cell-memo"><span>' + esc(memoText) + "</span></div>";
+    if (memoText) body += '<div class="cell-memo"><span>' + esc(memoText).replace(/\n/g, "<br>") + "</span></div>";
+    // v1.24 1번: 음력 표기 — 달력 칸 맨 아래 왼쪽 정렬
+    if (lunarLabel) body += '<div class="cell-lunar">' + esc(lunarLabel) + "</div>";
 
     return '<div class="cell' + (inMonth ? "" : " other") + (isToday ? " today" : "") + '" data-date="' + dateKey + '">' +
       '<div class="cell-inner">' + top + body + "</div></div>";
@@ -1596,7 +1828,7 @@
       "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
     b = crits.map(c => '<div class="crit"><span class="dot">·</span><span>' + esc(c) + "</span></div>").join("");
-    h += card("근태 계산 기준 (v1.23 · 실제 출퇴근 기록 기준)", b);
+    h += card("근태 계산 기준 (v1.26 · 실제 출퇴근 기록 기준)", b);
 
     // 4) 이번 달 타일
     b = '<div class="stat-tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
@@ -1727,6 +1959,51 @@
     $("sheet").classList.remove("ds-sheet");
   }
 
+  // ── v1.25 2번: 날짜 상세 시트의 메모 알람 세트 줄 [번호][시간][알람 내용][삭제] (최대 8세트) ──
+  function renderMemoAlarmRows() {
+    if (!dayDraft) return;
+    const list = $("dsMemoAlarmList");
+    if (!list) return;
+    list.innerHTML = dayDraft.memoAlarms.map((value, index) =>
+      '<div class="memo-alarm-row" data-memo-alarm-row="' + index + '">' +
+        '<span class="memo-alarm-idx">' + (index + 1) + '</span>' +
+        '<input class="memo-alarm-time" data-memo-alarm-time="' + index + '" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="09:30" value="' + esc(value.time) + '" />' +
+        '<input class="memo-alarm-label" data-memo-alarm-label="' + index + '" autocomplete="off" maxlength="' + MEMO_ALARM_MAX_LABEL + '" placeholder="알람 내용" value="' + esc(value.label) + '" />' +
+        '<button class="memo-alarm-del" type="button" data-memo-alarm-del="' + index + '">삭제</button>' +
+      '</div>'
+    ).join("");
+    const empty = $("dsMemoAlarmEmpty"); if (empty) empty.classList.toggle("hidden", dayDraft.memoAlarms.length > 0);
+    const clearBtn = $("dsMemoAlarmClear"); if (clearBtn) clearBtn.classList.toggle("hidden", dayDraft.memoAlarms.length === 0);
+    list.querySelectorAll("[data-memo-alarm-time]").forEach(inp => {
+      inp.addEventListener("input", e => {
+        const i = +e.target.getAttribute("data-memo-alarm-time");
+        const f = formatTimeDigits(e.target.value);
+        e.target.value = f;
+        if (dayDraft.memoAlarms[i]) dayDraft.memoAlarms[i].time = f;
+        updateMemoAlarmCount();
+      });
+    });
+    list.querySelectorAll("[data-memo-alarm-label]").forEach(inp => {
+      inp.addEventListener("input", e => {
+        const i = +e.target.getAttribute("data-memo-alarm-label");
+        if (dayDraft.memoAlarms[i]) dayDraft.memoAlarms[i].label = e.target.value.replace(/[\r\n]/g, " ").slice(0, MEMO_ALARM_MAX_LABEL);
+      });
+    });
+    list.querySelectorAll("[data-memo-alarm-del]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        const i = +e.currentTarget.getAttribute("data-memo-alarm-del");
+        dayDraft.memoAlarms.splice(i, 1);
+        renderMemoAlarmRows();
+      });
+    });
+    updateMemoAlarmCount();
+  }
+  function updateMemoAlarmCount() {
+    if (!dayDraft) return;
+    const cnt = $("dsMemoAlarmCount");
+    if (cnt) cnt.textContent = dayDraft.memoAlarms.filter(v => String(v.time || "").trim() !== "").length + "개 · 최대 " + MAX_MEMO_ALARMS_PER_DATE + "개";
+  }
+
   // ── 날짜 상세 시트 ──
   function openDaySheet(dateKey) {
     const rec = state.gpsRecords[dateKey] || null;
@@ -1738,7 +2015,7 @@
       inTime: rec ? rec.inTime : "",
       outTime: rec ? rec.outTime : "",
       memo: state.dayMemos[dateKey] || "",
-      memoTime: state.memoTimes[dateKey] || "",
+      memoAlarms: normalizeMemoAlarmEntries(state.memoAlarmEntries[dateKey] || []).map(e => ({ time: e.time, label: e.label })),
       existed: rec,
       attOv: {}
     };
@@ -1782,16 +2059,22 @@
       '<div class="att-ov-foot"><span class="att-ov-hint" id="dsAttFootHint">직접 고친 항목만 저장 · 평연·휴연 0.5 단위 · 야시 -99~99</span><button class="att-ov-revert-all" id="dsAttRevertAll" type="button">자동 계산으로 되돌리기</button></div></div>' +
       '<div class="hr"></div>' +
       '<div class="sec-title">메모</div>' +
-      '<textarea id="dsMemo" placeholder="간단한 메모 입력..."></textarea>' +
-      '<div class="memo-time-row"><span>메모 알람 시간</span><input class="time-input small" id="dsMemoTime" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="09:30" /></div>' +
-      '<div class="note-small">웹 버전에서는 메모 알람이 울리지 않으며, 입력한 시간은 달력 칸 메모 앞에 표시됩니다.</div>' +
+      '<textarea id="dsMemo" placeholder="간단한 메모 입력... (알람 없이 적어 두는 자유 메모)"></textarea>' +
+      '<div class="sec-title-row" style="margin-top:10px"><span class="sec-title" style="margin-bottom:0">메모 알람 (시간 + 내용)</span><span class="sec-hint" id="dsMemoAlarmCount"></span></div>' +
+      '<div id="dsMemoAlarmList"></div>' +
+      '<div class="memo-alarm-empty" id="dsMemoAlarmEmpty">알람이 없습니다. 아래 ‘＋ 알람 추가’로 시간과 알람 내용을 함께 등록할 수 있어요.</div>' +
+      '<div class="memo-alarm-actions">' +
+        '<button class="btn-xs" id="dsMemoAlarmAdd" type="button" style="color:var(--accent);border-color:var(--accent)">＋ 알람 추가</button>' +
+        '<button class="text-btn red" id="dsMemoAlarmClear" type="button">시간 비움</button>' +
+      '</div>' +
+      '<div class="note-small">웹 버전에서는 메모 알람이 울리지 않으며, 입력한 시간·내용은 달력 칸에 ‘05:50 알람1’처럼 한 줄씩, 자유 메모는 그 아래에 표시됩니다. · 한 날짜에 최대 8세트 · 같은 시간이 여러 세트면 내용을 ‘ / ’ 로 합칩니다.</div>' +
       '<div class="btn-row"><button class="btn danger" id="dsReset">이 날 초기화</button><button class="btn primary" id="dsSave">저장</button></div>' +
       "</div>";
 
     $("dsIn").value = dayDraft.inTime;
     $("dsOut").value = dayDraft.outTime;
     $("dsMemo").value = dayDraft.memo;
-    $("dsMemoTime").value = dayDraft.memoTime;
+    renderMemoAlarmRows();
     $("dsDesc").dataset.holiday = holiday || "";
 
     // v1.18: 근태 6항목 수동 수정 입력 (비어 있으면 자동 계산값 사용)
@@ -1861,8 +2144,22 @@
     // 시간 입력
     $("dsIn").addEventListener("input", e => { const f = formatTimeDigits(e.target.value); e.target.value = f; updateDaySheet(); });
     $("dsOut").addEventListener("input", e => { const f = formatTimeDigits(e.target.value); e.target.value = f; updateDaySheet(); });
-    $("dsMemoTime").addEventListener("input", e => { const f = formatTimeDigits(e.target.value); e.target.value = f; });
     $("dsClearTime").addEventListener("click", () => { $("dsIn").value = ""; $("dsOut").value = ""; updateDaySheet(); });
+    // v1.25: ＋ 알람 추가(최대 8세트) · 시간 비움(목록 비우기)
+    $("dsMemoAlarmAdd").addEventListener("click", () => {
+      if (dayDraft.memoAlarms.length >= MAX_MEMO_ALARMS_PER_DATE) {
+        showToast("메모 알람은 한 날짜에 최대 " + MAX_MEMO_ALARMS_PER_DATE + "개까지 추가할 수 있습니다");
+        return;
+      }
+      dayDraft.memoAlarms.push({ time: "", label: "" });
+      renderMemoAlarmRows();
+      const inputs = document.querySelectorAll("#dsMemoAlarmList [data-memo-alarm-time]");
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+    $("dsMemoAlarmClear").addEventListener("click", () => {
+      dayDraft.memoAlarms = [];
+      renderMemoAlarmRows();
+    });
     $("dsNowIn").addEventListener("click", () => { $("dsIn").value = nowHHMM(); updateDaySheet(); });
     $("dsNowOut").addEventListener("click", () => { $("dsOut").value = nowHHMM(); updateDaySheet(); });
     $("dsSave").addEventListener("click", saveDaySheet);
@@ -2059,11 +2356,15 @@
       showToast("시간은 HH:MM 형식으로 입력해 주세요 (예: 22:50)");
       return;
     }
-    const memoTimeRaw = $("dsMemoTime").value.trim();
-    if (memoTimeRaw && parseHHMM(memoTimeRaw) == null) {
-      showToast("메모 알람 시간은 09:30 형식으로 입력해 주세요");
-      return;
+    // v1.25: 메모 알람 세트 [시간 + 알람 내용] 검증·정규화 (최대 8세트 · 같은 시간 내용 " / " 병합)
+    const alarmRows = (dayDraft.memoAlarms || []).map(v => ({ time: String(v.time || "").trim(), label: String(v.label || "") }));
+    for (const row of alarmRows) {
+      if (row.time && parseHHMM(normalizeTimeInput(row.time)) == null) {
+        showToast("메모 알람 시간은 09:30 형식으로 입력해 주세요");
+        return;
+      }
     }
+    const alarmEntries = normalizeMemoAlarmEntries(alarmRows);
     // v1.18: 근태 6항목 수동 수정값 검증·수집 (비어 있으면 자동 계산)
     const attOv = {};
     for (const key of ATT_OV_KEYS) {
@@ -2102,14 +2403,14 @@
       const outManual = !outT ? false : (!existing || !existing.outTime ? true : (existing.outTime !== outT ? true : !!existing.outManual));
       state.gpsRecords[k] = { inTime: parseHHMM(inT) != null ? inT : "", outTime: parseHHMM(outT) != null ? outT : "", inManual, outManual };
     }
-    // 메모
+    // 메모 — 자유 메모(dayMemos)와 시간 알람 세트(memoAlarmEntries) 분리 저장 + 구버전 호환 키(memoAlarmTimes·memoTimes) 병행
     const memo = $("dsMemo").value.trim();
     if (memo) state.dayMemos[k] = memo; else delete state.dayMemos[k];
-    if (memoTimeRaw) state.memoTimes[k] = normalizeTimeInput(memoTimeRaw); else delete state.memoTimes[k];
+    setMemoAlarmEntriesFor(k, alarmEntries);
     save();
     closeSheet();
     renderAll();
-    showToast("저장했습니다");
+    showToast(alarmEntries.length ? "저장했습니다 · 메모 알람 " + alarmEntries.length + "세트" : "저장했습니다");
   }
   function resetDaySheet() {
     if (!dayDraft) return;
@@ -2119,6 +2420,8 @@
     delete state.halfDayParts[k];
     delete state.gpsRecords[k];
     delete state.dayMemos[k];
+    delete state.memoAlarmEntries[k];
+    delete state.memoAlarmTimes[k];
     delete state.memoTimes[k];
     save();
     closeSheet();
@@ -2143,6 +2446,8 @@
       const holiday = hmap[k] || null;
       const gps = getGps(k);
       const memo = String(state.dayMemos[k] || "").trim().replace(/\n/g, " ");
+      // v1.26: 시간 알람 세트(시간 + 공백 + 내용) — 달력 칸과 같은 규칙으로 전부 표시 · 알람만 있고 자유 메모가 없는 날도 누락 없이
+      const alarmLines = normalizeMemoAlarmEntries(state.memoAlarmEntries[k] || []).map(memoAlarmLineOf).filter(s => s.trim());
       const isToday = k === TODAY0;
       const isRed = dow === 0 || !!holiday;
       const isBlue = dow === 6 && !isRed;
@@ -2159,10 +2464,15 @@
         if (extra.length) summary += " · ";
         summary += gpsLineHtml(gps);
       }
+      const hasAlarms = alarmLines.length > 0;
+      const hasSummary = hasAlarms || !!summary;
+      const summaryHtml = hasAlarms
+        ? alarmLines.map(l => '<span class="ov-alarm-line">' + esc(l) + "</span>").join("") + (summary ? '<span class="ov-meta-line">' + summary + "</span>" : "")
+        : (summary || "메모 없음");
       rows += '<div class="ov-row' + (isToday ? " today" : "") + '" data-ov-date="' + k + '">' +
         '<span class="ov-date' + (isToday ? " today" : "") + '" style="' + (isToday ? "" : "color:" + color) + '">' + d.getDate() + " (" + DOW_KO[dow] + ")</span>" +
         '<span class="ov-badge-cell">' + badgeHtml(ov || shift, { text: ov ? badgeLabelOf(ov) : undefined }) + "</span>" +
-        '<span class="ov-summary' + (summary ? "" : " empty") + '">' + (summary || "메모 없음") + "</span>" +
+        '<span class="ov-summary' + (hasAlarms ? " with-alarms" : "") + (hasSummary ? "" : " empty") + '">' + (hasSummary ? summaryHtml : "메모 없음") + "</span>" +
         "</div>";
     }
     const monthlyMemo = state.monthlyMemos[ym] || "";
@@ -2241,7 +2551,7 @@
     $("sheet").classList.remove("fill", "ds-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.23와 JSON 백업 호환</div></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.26와 JSON 백업 호환</div></div>' +
       '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
       '<div class="setbox" style="margin-top:12px"><div class="row-between">' +
         '<div style="flex:1 1 auto;min-width:0"><div style="font-size:12.5px;font-weight:700">근태정보 표시</div>' +
@@ -2266,7 +2576,7 @@
           : '<button class="btn primary" id="exportBtn">JSON 백업 내보내기</button>') +
         '<button class="btn" id="importBtn">JSON 백업 가져오기</button>' +
       "</div>" +
-      '<div class="note-small">' + (backupFileShareSupported() ? "이 브라우저는 파일 공유를 지원합니다. [저장하고 바로 공유]를 누르면 .json 파일을 저장한 뒤 공유 시트(카카오톡·에어드롭·파일에 저장 등)가 바로 열립니다. " : "") + "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.23 백업 형식과 호환되어(수동 근태 attendanceOverrides 포함) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.</div>" +
+      '<div class="note-small">' + (backupFileShareSupported() ? "이 브라우저는 파일 공유를 지원합니다. [저장하고 바로 공유]를 누르면 .json 파일을 저장한 뒤 공유 시트(카카오톡·에어드롭·파일에 저장 등)가 바로 열립니다. " : "") + "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 값을 추가하고, 있으면 기존 라벨을 유지합니다. 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.26 백업 형식과 호환되어(수동 근태 attendanceOverrides · 메모 알람 세트 memoAlarmEntries 포함·입사일 joinDate는 내보내지 않음 · 근태 포함 OFF면 근무 변경·반휴·변경 이름까지 제외) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.</div>" +
       '<div class="setbox"><div class="setbox-title">아이폰(웹)에서 지원하지 않는 안드로이드 전용 기능</div>' +
         '<div class="note-small" style="margin-top:0">백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 iOS 웹 환경 한계로 제외되어 안드로이드 APK 버전에서만 지원됩니다. 출퇴근 시간은 날짜를 눌러 수동으로 입력할 수 있습니다.</div>' +
       "</div>" +
@@ -2402,19 +2712,19 @@
   let backupOpts = Object.assign({}, BACKUP_OPT_DEFAULT);
   function backupOptsRowsHtml(prefix) {
     return '<label class="bk-opt-row" for="' + prefix + 'BkMemo"><input type="checkbox" id="' + prefix + 'BkMemo"' + (backupOpts.memo ? " checked" : "") + " />" +
-        '<span class="bk-opt-text">메모 포함<span class="bk-opt-sub">날짜 메모 · 월별 메모 · 메모 알람 시간 · 달력 이미지(PNG) 메모</span></span></label>' +
+        '<span class="bk-opt-text">메모 포함<span class="bk-opt-sub">날짜 메모 · 월별 메모 · 메모 알람 세트(시간+내용 · memoAlarmEntries/memoAlarmTimes/memoTimes) · 달력 이미지(PNG) 메모</span></span></label>' +
       '<label class="bk-opt-row" for="' + prefix + 'BkAtt"><input type="checkbox" id="' + prefix + 'BkAtt"' + (backupOpts.attendance ? " checked" : "") + " />" +
-        '<span class="bk-opt-text">근태 포함 (이미지·JSON 백업)<span class="bk-opt-sub">출퇴근 기록(gpsRecords) · 수동 근태(attendanceOverrides) · 달력 이미지(PNG) 출퇴근 시간·근태·연차</span></span></label>' +
+        '<span class="bk-opt-text">근태 포함 (이미지·JSON 백업)<span class="bk-opt-sub">출퇴근 기록(gpsRecords) · 수동 근태(attendanceOverrides) · 근무 변경(overrides)·반휴 구분(halfDayParts)·변경 이름(overrideLabels) · 달력 이미지(PNG) 출퇴근 시간·근태·변경 배지·연차</span></span></label>' +
       '<div class="note-small" id="' + prefix + 'BkHint">' + esc(backupOptsHint()) + "</div>";
   }
   function backupOptsHint() {
-    if (backupOpts.memo && backupOpts.attendance) return "둘 다 ON · 일정 변경·메모·출퇴근 기록·수동 근태를 모두 백업하고, 달력 이미지(PNG)에도 메모와 출퇴근 시간·근태·연차를 표시합니다.";
+    if (backupOpts.memo && backupOpts.attendance) return "둘 다 ON · 근무 변경·메모·메모 알람 세트·출퇴근 기록·수동 근태를 모두 백업하고, 달력 이미지(PNG)에도 메모와 출퇴근 시간·근태·연차를 표시합니다.";
     const off = [];
-    if (!backupOpts.memo) off.push("메모");
-    if (!backupOpts.attendance) off.push("출퇴근 기록·수동 근태");
+    if (!backupOpts.memo) off.push("메모(알람 세트 포함)");
+    if (!backupOpts.attendance) off.push("출퇴근 기록·수동 근태·근무 변경");
     let hint = off.join(" · ") + " 제외하고 백업합니다.";
-    if (!backupOpts.attendance) hint += " (출퇴근 시각·근태 항목은 JSON에 들어가지 않고, 달력 이미지에서는 출퇴근 시간·근태 값을 비웁니다 · 요약표 틀·라벨은 유지)";
-    if (!backupOpts.memo) hint += " (메모·메모 알람 시간은 JSON에 들어가지 않고, 달력 이미지에서도 월별·날짜 메모를 빼고 그립니다)";
+    if (!backupOpts.attendance) hint += " (출퇴근 시각·근태 항목과 근무 변경(연차·반휴·공가·하계휴가·조출·연장·특근)·반휴 구분·변경 항목 이름은 JSON에 들어가지 않고, 달력 이미지에서는 출퇴근 시간·근태 값·변경 배지·평일 공휴일 자동 특근 배지까지 빼고 기본 근무 배지만 그립니다 · 요약표 틀·라벨은 유지)";
+    if (!backupOpts.memo) hint += " (메모·메모 알람 세트는 JSON에 들어가지 않고, 달력 이미지에서도 월별·날짜 메모와 메모 알람 세트를 빼고 그립니다)";
     return hint;
   }
   function bindBackupOpts(prefix) {
@@ -2427,8 +2737,8 @@
     if (a) a.addEventListener("change", e => { backupOpts.attendance = e.target.checked; refresh(); });
   }
   function imageOptsText() {
-    return "지금 보고 있는 " + curYear + ". " + pad2(curMonth + 1) + " 달력 화면 전체를 이미지로 만듭니다 · 메모 " + (backupOpts.memo ? "ON (월별 메모 바 · 날짜 메모 #FEF9C3 음영)" : "OFF (월별 메모 바 생략 · 날짜 메모 제외)") +
-      " · 근태 " + (backupOpts.attendance ? "ON (출퇴근 시간·근태 한 줄·하단 요약표 숫자 표시)" : "OFF (출퇴근·근태 한 줄 제외 · 하단 요약표는 틀·라벨만 유지하고 값 공백)") + " · 위 두 체크박스를 따릅니다.";
+    return "지금 보고 있는 " + curYear + ". " + pad2(curMonth + 1) + " 달력 화면 전체를 이미지로 만듭니다 · 메모 " + (backupOpts.memo ? "ON (월별 메모 바 · 날짜 메모 #FEF9C3 음영 · 메모 알람 세트)" : "OFF (월별 메모 바 생략 · 날짜 메모·메모 알람 세트 제외)") +
+      " · 근태 " + (backupOpts.attendance ? "ON (출퇴근 시간·근태 한 줄·변경 배지·하단 요약표 숫자 표시)" : "OFF (출퇴근·근태 한 줄·변경 배지·자동 특근 배지 제외 · 기본 근무 배지만 · 하단 요약표는 틀·라벨만 유지하고 값 공백)") + " · 음력 표기는 항상 표시 · 위 두 체크박스를 따릅니다.";
   }
   function presetJson() {
     return {
@@ -2453,17 +2763,27 @@
     return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
   }
   function buildBackupObject(opts) {
-    // v1.19: opts 미지정 시 체크박스 상태(backupOpts)를 따른다. 근태 포함 OFF → gpsRecords·attendanceOverrides 제외, 메모 포함 OFF → dayMemos·monthlyMemos·memoTimes 제외
-    const inc = { memo: opts && opts.memo != null ? !!opts.memo : backupOpts.memo, attendance: opts && opts.attendance != null ? !!opts.attendance : backupOpts.attendance };
+    // v1.19: opts 미지정 시 체크박스 상태(backupOpts)를 따른다.
+    // v1.24 3번: 내보내기 JSON 백업에서는 근속 관련 필드(joinDate — 입사일)를 넣지 않는다 (내부 스냅샷 용도로만 opts.joinDate=true)
+    // v1.24 4번: 근태 포함 OFF → gpsRecords·attendanceOverrides 뿐 아니라 overrides(근무 변경)·halfDayParts(반휴 전반/후반)·overrideLabels(변경 항목 이름)까지 모두 제외
+    // 메모 포함 OFF → dayMemos·monthlyMemos·memoTimes·memoAlarmTimes·memoAlarmEntries 제외
+    const inc = {
+      memo: opts && opts.memo != null ? !!opts.memo : backupOpts.memo,
+      attendance: opts && opts.attendance != null ? !!opts.attendance : backupOpts.attendance,
+      joinDate: !!(opts && opts.joinDate)
+    };
     const root = {};
     root.app = APP_ID;
     root.version = 5;
     root.exportedAt = localIsoNow();
     root.selectedTeam = legacyTeamName(state.teamIndex);
     root.teamIndex = state.teamIndex;
-    root.overrides = Object.assign({}, state.overrides);
-    // v1.18: 일별 근태 6항목 수동 수정 (날짜 → 수동 수정된 항목만) · v1.19: 근태 포함 OFF면 키 제외
+    // v1.24 4번: 근무 변경·변경 이름·반휴 구분은 근태 포함 ON 일 때만 내보낸다
     if (inc.attendance) {
+      root.overrides = Object.assign({}, state.overrides);
+      root.overrideLabels = Object.assign({}, state.overrideLabels);
+      root.halfDayParts = Object.assign({}, state.halfDayParts);
+      // v1.18: 일별 근태 6항목 수동 수정 (날짜 → 수동 수정된 항목만) · v1.19: 근태 포함 OFF면 키 제외
       root.attendanceOverrides = {};
       for (const k of Object.keys(state.attendanceOverrides || {})) {
         const o = state.attendanceOverrides[k];
@@ -2472,11 +2792,21 @@
         if (c) root.attendanceOverrides[k] = c;
       }
     }
-    root.overrideLabels = Object.assign({}, state.overrideLabels);
-    root.halfDayParts = Object.assign({}, state.halfDayParts);
     if (inc.memo) {
       root.dayMemos = Object.assign({}, state.dayMemos);
-      root.memoTimes = Object.assign({}, state.memoTimes);
+      // v1.25: 날짜별 메모 알람 세트 memoAlarmEntries(날짜→[{time,label}]) + 구버전 호환 memoAlarmTimes(날짜→[time, …]) · memoTimes(날짜→첫 알람 "HH:mm")
+      const entries = state.memoAlarmEntries || {};
+      const memoTimesOut = {}, memoAlarmTimesOut = {}, memoAlarmEntriesOut = {};
+      for (const k of Object.keys(entries).sort()) {
+        const normalized = normalizeMemoAlarmEntries(entries[k]);
+        if (!normalized.length) continue;
+        memoTimesOut[k] = normalized[0].time;
+        memoAlarmTimesOut[k] = normalized.map(e => e.time);
+        memoAlarmEntriesOut[k] = normalized.map(e => ({ time: e.time, label: e.label }));
+      }
+      root.memoTimes = memoTimesOut;
+      root.memoAlarmTimes = memoAlarmTimesOut;
+      root.memoAlarmEntries = memoAlarmEntriesOut;
     }
     root.calendarEventIds = Object.assign({}, state.calendarEventIds);
     if (inc.memo) root.monthlyMemos = Object.assign({}, state.monthlyMemos);
@@ -2500,7 +2830,8 @@
     root.calendarImportedEventIds = state.calendarImportedEventIds.slice();
     root.shiftAlarmGroups = state.shiftAlarmGroups.slice();
     root.shiftAlarmManualOffUsesRestGroup = state.shiftAlarmManualOffUsesRestGroup;
-    root.joinDate = state.joinDate;
+    // v1.24 3번: 내보내기 JSON 백업에서 joinDate 제외 (아래 opts.joinDate=true 내부 전용)
+    if (inc.joinDate) root.joinDate = state.joinDate;
     root.holidayCache = state.holidayCache ? Object.assign({}, state.holidayCache) : null;
     return root;
   }
@@ -2552,12 +2883,12 @@
     });
   }
 
-  // ───────────────────────── v1.21~v1.23: 달력 이미지(PNG) 저장 · 공유 (CalendarShareHelper.kt 이식) ─────────────────────────
+  // ───────────────────────── v1.21~v1.26: 달력 이미지(PNG) 저장 · 공유 (CalendarShareHelper.kt 이식) ─────────────────────────
   //  - 1080px 폭 Canvas 2D 로 실제 달력 화면 전체 구성을 그린다.
   //    상단: YYYY. MM + 내 조 칩 → [월별 메모 바: 주황 #EA580C 굵게 · 최대 2줄 · 메모 포함 OFF 면 통째로 생략] →
   //          서브타이틀(LG디스플레이 · 5조 3교대 — 내 조 중복 없음) + 근속(주황) + 우상단 s.h joo 서명 1곳
   //    중간: 요일 헤더 → 달력 전체(두 자리 날짜 + 이중 배지 · 최소 간격 minTopGap · 메모 #FEF9C3 음영 · 출퇴근·근태 한 줄)
-  //    하단: N월 근태 8칸 요약표 + 우측 v1.23 + 푸터 `제이달력 v1.23` (우측 s.h joo 중복 없음)
+  //    하단: N월 근태 8칸 요약표 + 우측 v1.26 + 푸터 `제이달력 v1.26` (우측 s.h joo 중복 없음)
   //  - `메모 포함` OFF → 월별 메모 바 통째로 생략(빈 공간 없음) + 날짜 칸 메모 제외.
   //  - `근태 포함` OFF → 날짜 칸 출퇴근 시간·근태 한 줄 제외 + 하단 요약표는 틀·라벨만 유지하고 값 8칸 공백.
   const PNG_WIDTH = 1080;
@@ -2935,24 +3266,16 @@
       cursorY += memoBarHeight;
     }
 
-    // ── 서브타이틀 줄: 패턴명(LG디스플레이 · 5조 3교대) / 근속 / s.h joo 서명 ──
+    // ── 서브타이틀 줄: 패턴명(LG디스플레이 · 5조 3교대) / s.h joo 서명 ──
     //  v1.22: 우상단 내 조 칩이 이미 있어 `· 내 조 C조` 중복을 제거하고 본 화면처럼 패턴명만 표시한다.
+    //  v1.24 3번: 상단 `근속 X년 X개월 · XXXX일째`(입사일 기반) 표기 제거
     const subtitleBaseline = cursorY + 50;
-    const tenureText = computeTenure();
     const signatureSize = 44;
     const signatureReserve = 152;
-    ctx.font = pngFont(25, true);
-    const tenureWidth = tenureText ? ctx.measureText(tenureText).width : 0;
-    const subtitleRightLimit = W - P - signatureReserve - (tenureText ? tenureWidth + 18 : 0);
-    const subtitleMaxWidth = Math.max(120, subtitleRightLimit - P);
+    const subtitleMaxWidth = Math.max(120, W - P - signatureReserve - P);
     ctx.font = pngFont(27, true);
     ctx.fillStyle = PNG_COLORS.textSecondary;
     ctx.fillText(pngEllipsize(ctx, PRESET_TITLE, subtitleMaxWidth), P, subtitleBaseline);
-    if (tenureText) {
-      ctx.font = pngFont(25, true);
-      ctx.fillStyle = PNG_COLORS.accent;
-      ctx.fillText(tenureText, W - P - signatureReserve - 18 - tenureWidth, subtitleBaseline);
-    }
     pngDrawSignature(ctx, W - P, subtitleBaseline, signatureSize);
 
     // 구분선
@@ -2972,17 +3295,20 @@
     // ── 날짜 셀 ──
     const effectiveGps = includeAttendance ? state.gpsRecords : {};
     const effectiveAttOv = includeAttendance ? state.attendanceOverrides : {};
-    const attendance = attendancePeriod(state.teamIndex, ym, state.overrides, effectiveGps, state.annualBase, effectiveAttOv);
+    // v1.24 4번: 근태 포함 OFF → 근무 변경(연차·반휴·공가·하계휴가·조출·연장·특근) 배지까지 모두 제거하고 기본 근무 배지만 그린다
+    const effectiveOverrides = includeAttendance ? state.overrides : {};
+    const attendance = attendancePeriod(state.teamIndex, ym, effectiveOverrides, effectiveGps, state.annualBase, effectiveAttOv);
     const meta = {
       signatureDraws: 1, footerWatermark: false, weeks: weeks.length,
       includeMemo, includeAttendance, memoBarHeight, monthMemoLines: monthMemoLines.slice(),
       titleText, height: totalHeight, width: W,
-      subtitleText: PRESET_TITLE, tenureText: tenureText,
+      subtitleText: PRESET_TITLE, tenureText: null,
+      todayKey: TODAY0,
       teamChipText: TEAMS[state.teamIndex] + " ▾",
       dp: dp, cellWidth: cellWidth,
       gpsFontPx: 7.5 * dp, gpsLetterSpacing: -0.35 * dp,
       attFontPx: 7.5 * dp, attLetterSpacing: -0.3 * dp,
-      memoCells: 0, gpsCells: 0, attCells: 0
+      memoCells: 0, gpsCells: 0, attCells: 0, lunarCells: 0, changeBadges: 0
     };
 
     const dayNumFont = size => pngFont(size, true);
@@ -3002,14 +3328,16 @@
         const inMonth = ymOf(dateKey) === ym;
         const isToday = dateKey === TODAY0;
         const alpha = inMonth ? 255 : 95;
+        // v1.24 1번: 음력 표기 — 달력 칸 아래쪽·왼쪽 정렬, 음력 1·6·11·16·21·26일 주기(5일 간격)
+        const lunarLabel = lunarLabelOf(dateKey);
 
         if (isToday) { ctx.fillStyle = PNG_COLORS.todayBackground; ctx.fillRect(cellLeft, rowTop, cellWidth, CELL_HEIGHT); }
         else if (!inMonth) { ctx.fillStyle = PNG_COLORS.outMonthBackground; ctx.fillRect(cellLeft, rowTop, cellWidth, CELL_HEIGHT); }
 
         const base = baseShift(state.teamIndex, dateKey);
-        const override = state.overrides[dateKey] || null;
+        const override = effectiveOverrides[dateKey] || null;
         const holidayName = hmap[dateKey] || null;
-        const autoSW = showAutoSpecialWorkBadge(state.teamIndex, dateKey, override, holidayName, state.attendanceDisplay);
+        const autoSW = includeAttendance && showAutoSpecialWorkBadge(state.teamIndex, dateKey, override, holidayName, state.attendanceDisplay);
         const changeLabel = override || (autoSW ? "특근" : null);
         const changeStroke = changeLabel ? badgeLabelOf(changeLabel) : null;
         const hasChange = !!changeLabel;
@@ -3120,16 +3448,19 @@
         }
         const memoTop = cursor + 4;
         if (includeMemo) {
-          const memoText = formatCalendarCellMemo(state.dayMemos[dateKey] || "", state.memoTimes[dateKey] || "");
+          // v1.25: 알람 세트마다 "시간 + 공백 1칸 + 알람 내용" 한 줄 · 자유 메모는 그 아래에 함께 표시
+          const memoText = formatCalendarCellMemo(state.dayMemos[dateKey] || "", state.memoAlarmEntries[dateKey] || []);
           if (memoText) {
             const memoWidth = Math.max(20, cellWidth - 20);
             const MEMO_FONT = 21;
             ctx.font = pngFont(MEMO_FONT, false);
             const lines = pngWrapLines(ctx, memoText, memoWidth, 5);
             const lineH = MEMO_FONT * 1.21; // v1.22 5번: 본 화면 메모 줄간격 비율(1.21배) → #FEF9C3 음영이 줄 전체를 또렷하게 덮음
+            // v1.24 1번: 음력 표기가 있는 칸은 맨 아래 음력 줄 자리를 남기고 메모를 자른다
+            const memoClipBottom = lunarLabel ? rowBottom - 26 * dp : rowBottom - 4;
             ctx.save();
             ctx.beginPath();
-            ctx.rect(cellLeft + 4, memoTop, cellWidth - 8, Math.max(0, rowBottom - 4 - memoTop));
+            ctx.rect(cellLeft + 4, memoTop, cellWidth - 8, Math.max(0, memoClipBottom - memoTop));
             ctx.clip();
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
@@ -3147,6 +3478,17 @@
             meta.memoCells += 1;
           }
         }
+
+        // v1.24 1번: 음력 표기 — 칸 아래쪽 왼쪽 정렬 (본 화면 DayCell 과 동일 규칙 · 7sp×dp 회색)
+        if (lunarLabel) {
+          ctx.font = pngFont(7 * dp, false);
+          ctx.fillStyle = pngWithAlpha(PNG_COLORS.textMuted, alpha);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+          ctx.fillText(lunarLabel, cellLeft + 2 * dp, rowBottom - 4.5 * dp);
+          meta.lunarCells += 1;
+        }
+        if (changeLabel) meta.changeBadges += 1;
       }
     }
 
@@ -3167,7 +3509,7 @@
       }
     }
 
-    // ── 하단 `N월 근태 (기간)` 8칸 요약표 + 동적 버전(v1.23) ──
+    // ── 하단 `N월 근태 (기간)` 8칸 요약표 + 동적 버전(v1.26) ──
     ctx.fillStyle = PNG_COLORS.gridLine;
     ctx.fillRect(P, footerTop, gridWidth, 2);
     ctx.font = pngFont(26, true);
@@ -3278,10 +3620,52 @@
   const BACKUP_KNOWN_KEYS = [
     "selectedTeam", "overrides", "attendanceOverrides", "dayMemos", "monthlyMemos", "memos", "events", "gpsRecords", "gpsSettings",
     "annualBase", "holidayCustom", "holidayHidden", "holidayCache", "halfDayParts", "teamsScale", "memoTimes",
+    "memoAlarmTimes", "memoAlarmEntries",
     "calendarEventIds", "preset", "presetId", "teamIndex", "attendanceDisplay", "overrideLabels", "companyHolidays",
     "extraHolidays", "calendarImportedEventIds", "shiftAlarmGroups", "shiftAlarmManualOffUsesRestGroup", "joinDate",
     "team", "monthMemos"
   ];
+
+  // v1.25: 백업 루트에서 날짜별 메모 알람 세트를 모아 정규화한다 — 새 memoAlarmEntries 우선 + 구버전 memoAlarmTimes · memoTimes 합침.
+  //   세 키 중 어느 것도 없으면 null (기존 값 유지). 반환: { entries, times, firstTimes }
+  function collectBackupMemoAlarms(root) {
+    if (!root || typeof root !== "object") return null;
+    const hasEntries = root.memoAlarmEntries && typeof root.memoAlarmEntries === "object" && !Array.isArray(root.memoAlarmEntries);
+    const hasTimes = root.memoAlarmTimes && typeof root.memoAlarmTimes === "object" && !Array.isArray(root.memoAlarmTimes);
+    const hasLegacy = root.memoTimes && typeof root.memoTimes === "object" && !Array.isArray(root.memoTimes);
+    if (!hasEntries && !hasTimes && !hasLegacy) return null;
+    const collected = new Map();
+    const add = (k, entry) => { if (!isValidDateKey(k)) return; if (!collected.has(k)) collected.set(k, []); collected.get(k).push(entry); };
+    if (hasEntries) {
+      for (const k of Object.keys(root.memoAlarmEntries)) {
+        const v = root.memoAlarmEntries[k];
+        if (Array.isArray(v)) { for (const item of v) { if (item && typeof item === "object") add(k, { time: item.time, label: item.label }); else if (typeof item === "string") add(k, { time: item, label: "" }); } }
+        else if (typeof v === "string") add(k, { time: v, label: "" });
+      }
+    }
+    if (hasTimes) {
+      for (const k of Object.keys(root.memoAlarmTimes)) {
+        const v = root.memoAlarmTimes[k];
+        if (Array.isArray(v)) { for (const t of v) add(k, { time: t, label: "" }); }
+        else if (typeof v === "string") add(k, { time: v, label: "" });
+      }
+    }
+    if (hasLegacy) {
+      for (const k of Object.keys(root.memoTimes)) {
+        if (typeof root.memoTimes[k] === "string" && root.memoTimes[k].trim()) add(k, { time: root.memoTimes[k], label: "" });
+      }
+    }
+    const entries = {}, times = {}, firstTimes = {};
+    for (const pair of collected) {
+      const k = pair[0], list = pair[1];
+      const normalized = normalizeMemoAlarmEntries(list);
+      if (!normalized.length) continue;
+      entries[k] = normalized;
+      times[k] = normalized.map(e => e.time);
+      firstTimes[k] = normalized[0].time;
+    }
+    return { entries: entries, times: times, firstTimes: firstTimes };
+  }
   function isBackupJsonObject(root) {
     if (!root || typeof root !== "object" || Array.isArray(root)) return false;
     return BACKUP_KNOWN_KEYS.some(k => Object.prototype.hasOwnProperty.call(root, k));
@@ -3312,7 +3696,10 @@
     const existing = String(state.dayMemos[m.date] || "");
     const merged = mergeMemoText(existing, m.memo);
     if (m.memo && merged !== existing) state.dayMemos[m.date] = merged;
-    if (m.alarm) state.memoTimes[m.date] = m.alarm;
+    if (m.alarm) {
+      // v1.25: 공유 메모로 받은 알람 시간은 기존 알람 세트를 지우지 않고 목록에 추가·정규화한다
+      setMemoAlarmEntriesFor(m.date, (state.memoAlarmEntries[m.date] || []).concat([{ time: m.alarm, label: "" }]));
+    }
     save();
     renderAll();
     return { date: m.date, memo: state.dayMemos[m.date] || "", alarm: state.memoTimes[m.date] || "" };
@@ -3445,13 +3832,12 @@
         }
       }
     }
-    if (root.memoTimes && typeof root.memoTimes === "object") {
-      next.memoTimes = {};
-      for (const k of Object.keys(root.memoTimes)) {
-        if (!isValidDateKey(k)) continue;
-        const t = normalizeTimeInput(root.memoTimes[k] || "");
-        if (parseHHMM(t) != null) next.memoTimes[k] = t;
-      }
+    // v1.25: 메모 알람 세트 전체 덮어쓰기 — memoAlarmEntries + memoAlarmTimes + memoTimes 를 합쳐 읽어 자동 마이그레이션 (세 키가 없으면 기존 값 유지)
+    const overwriteAlarms = collectBackupMemoAlarms(root);
+    if (overwriteAlarms) {
+      next.memoAlarmEntries = overwriteAlarms.entries;
+      next.memoAlarmTimes = overwriteAlarms.times;
+      next.memoTimes = overwriteAlarms.firstTimes;
     }
     if (root.gpsRecords && typeof root.gpsRecords === "object") {
       next.gpsRecords = {};
@@ -3647,12 +4033,16 @@
         }
       }
     }
-    // memoTimes (날짜 → 메모 알람 시간)
-    if (root.memoTimes && typeof root.memoTimes === "object") {
-      for (const k of Object.keys(root.memoTimes)) {
-        if (!isValidDateKey(k) || has(cur.memoTimes, k)) continue;
-        const t = normalizeTimeInput(root.memoTimes[k] || "");
-        if (parseHHMM(t) != null) { cur.memoTimes[k] = t; bump("memoTimes"); }
+    // v1.25: 메모 알람 세트 — memoAlarmEntries(새 키) + memoAlarmTimes + memoTimes 를 날짜별로 합쳐 정규화한다.
+    //   기존에 그 날짜 알람이 있으면 라벨 보존을 위해 기존 값을 유지하고, 없는 날짜만 백업에서 추가한다 (안드로이드 mergeBackupRoot 와 동일)
+    const backupAlarms = collectBackupMemoAlarms(root);
+    if (backupAlarms) {
+      for (const k of Object.keys(backupAlarms.entries)) {
+        if (has(cur.memoAlarmEntries, k)) continue;
+        cur.memoAlarmEntries[k] = backupAlarms.entries[k];
+        cur.memoAlarmTimes[k] = backupAlarms.times[k];
+        cur.memoTimes[k] = backupAlarms.firstTimes[k];
+        bump("memoAlarmEntries");
       }
     }
     // gpsRecords (날짜 → 출퇴근 기록)
@@ -3769,6 +4159,7 @@
       attendanceOverrideCount: Object.keys(state.attendanceOverrides).length,
       dayMemoCount: Object.keys(state.dayMemos).length,
       monthlyMemoCount: Object.keys(state.monthlyMemos).length,
+      memoAlarmDayCount: Object.keys(state.memoAlarmEntries).length,
       gpsRecordCount: Object.keys(state.gpsRecords).length,
       companyHolidayCount: state.companyHolidays.length
     };
@@ -3784,7 +4175,7 @@
       '<div class="restore-preview" id="restorePreview">' + esc(backupPreviewInfo(root)) + '</div>' +
       '<div class="setbox" id="restoreModeBox"><div class="setbox-title">복원 방식</div>' +
         '<label class="ropt-row" for="restoreModeMerge"><input type="radio" name="restoreMode" id="restoreModeMerge" value="merge" checked />' +
-          '<span class="bk-opt-text">빈 곳만 추가 (병합 · 기본)<span class="bk-opt-sub">지금 값이 있는 날짜·메모·기록은 그대로 두고, 비어 있는 항목만 백업에서 추가합니다. 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지하고 아래에 줄바꿈으로 덧붙입니다.</span></span></label>' +
+          '<span class="bk-opt-text">빈 곳만 추가 (병합 · 기본)<span class="bk-opt-sub">지금 값이 있는 날짜·메모·기록은 그대로 두고, 비어 있는 항목만 백업에서 추가합니다. 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지하고 아래에 줄바꿈으로 덧붙입니다. 메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 라벨 그대로 추가합니다.</span></span></label>' +
         '<label class="ropt-row" for="restoreModeOverwrite"><input type="radio" name="restoreMode" id="restoreModeOverwrite" value="overwrite" />' +
           '<span class="bk-opt-text">전체 덮어쓰기<span class="bk-opt-sub">지금 데이터를 백업 내용으로 교체합니다. (백업에 없는 항목은 지금 값 유지)</span></span></label>' +
       '</div>' +
@@ -3798,10 +4189,10 @@
       const summary = importJsonString(text, { mode: mode });
       if (!summary) { showToast("올바른 백업 파일이 아닙니다"); return; }
       if (summary.mode === "overwrite") {
-        showToast("백업 복원 완료 · " + summary.presetTitle + " · " + summary.teamLabel + " · 메모 " + summary.dayMemoCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일");
+        showToast("백업 복원 완료 · " + summary.presetTitle + " · " + summary.teamLabel + " · 메모 " + summary.dayMemoCount + "일 · 메모 알람 " + summary.memoAlarmDayCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일");
       } else {
         const ad = summary.added || {};
-        showToast("백업 병합 완료 · 새로 추가 메모 " + (ad.dayMemos || 0) + "일" + (ad.memoLineDates ? " (줄 덧붙임 " + ad.memoLineDates + "건)" : "") + " · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 기존 값 유지");
+        showToast("백업 병합 완료 · 새로 추가 메모 " + (ad.dayMemos || 0) + "일" + (ad.memoLineDates ? " (줄 덧붙임 " + ad.memoLineDates + "건)" : "") + " · 메모 알람 " + (ad.memoAlarmEntries || 0) + "일 · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 기존 값 유지");
       }
       openRestoreResultSheet(summary);
     });
@@ -3815,9 +4206,9 @@
       meta.push("복원 방식: <b>전체 덮어쓰기</b> — 지금 데이터를 백업 내용으로 교체했습니다.");
     } else {
       meta.push("복원 방식: <b>빈 곳만 추가 (병합 · 기본)</b> — 기존 값은 유지하고 비어 있던 항목만 추가했습니다. 같은 날짜 메모는 다른 줄만 아래에 줄바꿈으로 덧붙였습니다.");
-      meta.push("새로 추가: 메모 " + (ad.dayMemos || 0) + "일 · 월별 메모 " + (ad.monthlyMemos || 0) + "개" + (ad.memoLineDates ? " (줄 덧붙임 " + ad.memoLineDates + "건 포함)" : "") + " · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 근무 변경 " + (ad.overrides || 0) + "일 · 회사 기념일 " + (ad.companyHolidays || 0) + "개");
+      meta.push("새로 추가: 메모 " + (ad.dayMemos || 0) + "일 · 월별 메모 " + (ad.monthlyMemos || 0) + "개" + (ad.memoLineDates ? " (줄 덧붙임 " + ad.memoLineDates + "건 포함)" : "") + " · 메모 알람 " + (ad.memoAlarmEntries || 0) + "일 · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 근무 변경 " + (ad.overrides || 0) + "일 · 회사 기념일 " + (ad.companyHolidays || 0) + "개" + "<br/>메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 값을 추가하고, 있으면 기존 라벨을 그대로 유지합니다.");
     }
-    meta.push("현재 상태: 메모 " + summary.dayMemoCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일 · 회사 기념일 " + summary.companyHolidayCount + "개");
+    meta.push("현재 상태: 메모 " + summary.dayMemoCount + "일 · 메모 알람 " + (summary.memoAlarmDayCount || 0) + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일 · 회사 기념일 " + summary.companyHolidayCount + "개");
     $("sheet").classList.remove("fill", "ds-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
@@ -3840,6 +4231,38 @@
     $("restoreDoneBtn").addEventListener("click", closeSheet);
   }
 
+  // ───────────────────────── v1.24 5번: 오늘 날짜 실시간 갱신 ─────────────────────────
+  //  앱 시작 시 1회 고정하지 않고 getToday() + 자정 타이머 + visibilitychange/focus 복귀 시 메인 달력 · 전체 조 ·
+  //  월별 메모 모아보기 · 날짜 상세 시트 · PNG 모두에 오늘 날짜 테두리를 다시 반영한다.
+  let todayTimer = null;
+  function currentTodayKey() { return todayKey(); }
+  function updateDaySheetTitle() {
+    if (!dayDraft) return;
+    const el = $("dsTitle");
+    if (!el) return;
+    const d = parseYmd(dayDraft.date);
+    el.textContent = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW_KO[d.getDay()] + ")" + (dayDraft.date === TODAY0 ? " · 오늘" : "");
+  }
+  function refreshToday() {
+    const next = currentTodayKey();
+    if (next === TODAY0) return false;
+    TODAY0 = next;
+    TODAY_Y = +TODAY0.slice(0, 4);
+    TODAY_M = +TODAY0.slice(5, 7) - 1;
+    renderAll();
+    if (currentSheet === "overview") openOverviewSheet();
+    else if (currentSheet === "day" && dayDraft) updateDaySheetTitle();
+    return true;
+  }
+  function scheduleMidnightRefresh() {
+    if (todayTimer) clearTimeout(todayTimer);
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1, 0);
+    todayTimer = setTimeout(() => { refreshToday(); scheduleMidnightRefresh(); }, Math.max(1000, nextMidnight.getTime() - now.getTime()));
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshToday(); });
+  window.addEventListener("focus", () => refreshToday());
+
   // ───────────────────────── 이벤트 바인딩 ─────────────────────────
   function bindEvents() {
     $("gearBtn").addEventListener("click", openSettingsSheet);
@@ -3850,11 +4273,14 @@
     $("memoOverviewBtn").addEventListener("click", openOverviewSheet);
     $("menuBtn").addEventListener("click", openShareSheet);
 
+    // v1.24 2번: 월별 메모 — 입력은 로컬 초안만 바꾸고, 명시적 '저장'/'삭제' 버튼으로 저장한다 (자동 저장 안 함)
     $("monthMemo").addEventListener("input", e => {
-      const k = currentYm();
-      if (e.target.value.length) state.monthlyMemos[k] = e.target.value; else delete state.monthlyMemos[k];
-      save();
+      const d = currentMonthMemoDraft();
+      d.text = e.target.value;
+      syncMonthMemoUi();
     });
+    $("monthMemoSave").addEventListener("click", saveMonthMemo);
+    $("monthMemoDel").addEventListener("click", deleteMonthMemo);
 
     $("calGrid").addEventListener("click", e => {
       const cell = e.target.closest(".cell");
@@ -4003,6 +4429,7 @@
   renderAll();
   bindEvents();
   registerSW();
+  scheduleMidnightRefresh();
 
   // 테스트/검증용 공개 API
   window.__app = {
@@ -4024,6 +4451,12 @@
     mergeBackupInto, applyBackupOverwrite, openRestoreConfirmSheet, openRestoreResultSheet,
     openDaySheet, closeSheet, openOverviewSheet, openTeamSheet, openShareSheet, openSettingsSheet, openAnnualDialog,
     switchTab, changeMonth, goToday, renderAll,
+    // v1.24~v1.26 검증용 공개 API
+    lunarFromSolar, lunarLabelOf, isLunarDisplayDay, LUNAR_YEAR_DATA, LUNAR_BASE_SOLAR,
+    normalizeMemoAlarmEntries, memoAlarmLineOf, memoAlarmTimesOf, formatCalendarCellMemo, sanitizeMemoAlarmLabel,
+    MAX_MEMO_ALARMS_PER_DATE, collectBackupMemoAlarms, setMemoAlarmEntriesFor,
+    todayKey, getToday: () => TODAY0, refreshToday, scheduleMidnightRefresh,
+    saveMonthMemo, deleteMonthMemo, currentMonthMemoDraft, syncMonthMemoUi,
     OVERRIDE_KEYS, ATT_OV_KEYS, CYCLE, TEAMS, OFFSETS, PRESET_ANCHOR
   };
 })();
