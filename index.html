@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.19</title>
+<title>제이달력 v1.20</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -329,6 +329,10 @@
   }
   @keyframes sheet-up { from { transform: translateY(16px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
   .sheet.fill { height: 92dvh; display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(8px + var(--safe-b)); }
+  /* v1.20: 날짜 상세 시트 — 상단 헤더(.sheet-head, 저장 버튼 포함)는 스크롤 바깥 고정, 본문(.ds-scroll)만 스크롤 */
+  .sheet.ds-sheet { display: flex; flex-direction: column; max-height: 92dvh; overflow: hidden; padding-bottom: calc(8px + var(--safe-b)); }
+  .sheet.ds-sheet > .sheet-handle, .sheet.ds-sheet > .sheet-head { flex: 0 0 auto; }
+  .ds-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 12px; }
   .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: #CBD5E1; margin: 0 auto 10px; flex: 0 0 auto; }
   .sheet-head { display: flex; align-items: center; gap: 8px; }
   .sheet-head-col { flex: 1 1 auto; min-width: 0; }
@@ -421,6 +425,17 @@
   .btn.danger { color: var(--holiday); border-color: #FECACA; background: #fff; }
   .btn:active { opacity: .8; }
 
+  /* v1.20: 백업 복원 방식 선택(병합/전체 덮어쓰기) · 1회 되돌리기 */
+  .restore-preview { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 600; color: #334155; line-height: 1.45; margin-top: 10px; }
+  .ropt-row { display: flex; align-items: flex-start; gap: 9px; padding: 8px 0; cursor: pointer; }
+  .ropt-row + .ropt-row { border-top: 1px dashed var(--line); }
+  .ropt-row input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); flex: 0 0 auto; margin: 1px 0 0; }
+  .undo-box { border: 1px solid #FDE68A; background: #FFFBEB; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .undo-box .setbox-title { margin-bottom: 2px; }
+  .undo-box .note-small { margin-top: 0; }
+  #undoRestoreBtn { width: 100%; margin-top: 8px; }
+  .restore-meta { font-size: 11.5px; color: var(--sub); line-height: 1.5; }
+  .restore-meta b { color: var(--text); }
   /* v1.19: 날짜 상세 시트 상단 저장 버튼 · 백업 포함 항목 체크박스 */
   .sheet-head .ds-save-top { height: 34px; padding: 0 13px; flex: 0 0 auto; white-space: nowrap; font-size: 12.5px; }
   .sheet-head #dsBadge { flex: 0 0 auto; display: flex; align-items: center; }
@@ -589,15 +604,16 @@
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.19 — 제이달력 안드로이드 v1.19 (ShiftEngine.kt / Storage.kt) 포팅
+   제이달력 웹 v1.20 — 제이달력 안드로이드 v1.20 (ShiftEngine.kt / Storage.kt) 포팅
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.19";
+  const APP_VERSION = "1.20";
   const APP_ID = "com.jei.lgdshift";
   const STORE_KEY = "j_shift_web_v2";
   const LEGACY_KEY = "j_shift_web_v1";
+  const UNDO_KEY = "j_shift_web_undo_snapshot"; // v1.20: 백업 복원 직전 상태 1회 되돌리기 전용 스냅샷
   const PRESET_ID = "lgd_5_3";
   const PRESET_COMPANY = "LG디스플레이";
   const PRESET_SHORT = "5조 3교대";
@@ -1565,7 +1581,7 @@
       "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
     b = crits.map(c => '<div class="crit"><span class="dot">·</span><span>' + esc(c) + "</span></div>").join("");
-    h += card("근태 계산 기준 (v1.19 · 실제 출퇴근 기록 기준)", b);
+    h += card("근태 계산 기준 (v1.20 · 실제 출퇴근 기록 기준)", b);
 
     // 4) 이번 달 타일
     b = '<div class="stat-tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
@@ -1693,6 +1709,7 @@
     $("backdrop").classList.remove("open");
     $("sheet").innerHTML = "";
     $("sheet").classList.remove("fill");
+    $("sheet").classList.remove("ds-sheet");
   }
 
   // ── 날짜 상세 시트 ──
@@ -1715,6 +1732,8 @@
     const title = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW_KO[d.getDay()] + ")" + (dateKey === TODAY0 ? " · 오늘" : "");
     const holiday = holidaysMap()[dateKey] || null;
 
+    $("sheet").classList.remove("fill");
+    $("sheet").classList.add("ds-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
       '<div class="sheet-head">' +
@@ -1723,6 +1742,7 @@
         '<button class="btn-xs primary ds-save-top" id="dsSaveTop" type="button" aria-label="저장">저장</button>' +
         '<button class="x-btn" data-close aria-label="닫기">✕</button>' +
       "</div>" +
+      '<div class="ds-scroll" id="dsScroll">' +
       '<div class="hr"></div>' +
       '<div class="sec-title-row"><span class="sec-title">근무 변경</span><span class="sec-hint" id="dsLabelHint"></span></div>' +
       '<div class="chips" id="dsChips"></div>' +
@@ -1750,7 +1770,8 @@
       '<textarea id="dsMemo" placeholder="간단한 메모 입력..."></textarea>' +
       '<div class="memo-time-row"><span>메모 알람 시간</span><input class="time-input small" id="dsMemoTime" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="09:30" /></div>' +
       '<div class="note-small">웹 버전에서는 메모 알람이 울리지 않으며, 입력한 시간은 달력 칸 메모 앞에 표시됩니다.</div>' +
-      '<div class="btn-row"><button class="btn danger" id="dsReset">이 날 초기화</button><button class="btn primary" id="dsSave">저장</button></div>';
+      '<div class="btn-row"><button class="btn danger" id="dsReset">이 날 초기화</button><button class="btn primary" id="dsSave">저장</button></div>' +
+      "</div>";
 
     $("dsIn").value = dayDraft.inTime;
     $("dsOut").value = dayDraft.outTime;
@@ -2195,9 +2216,17 @@
 
   // ── 공유 및 백업 시트 (햄버거 ≡) ──
   function openShareSheet() {
+    const undoInfo = getUndoSnapshotInfo();
+    const undoBoxHtml = undoInfo ? (
+      '<div class="undo-box" id="undoRestoreBox"><div class="setbox-title">직전 상태로 되돌리기</div>' +
+        '<div class="note-small">백업을 복원하기 직전 상태가 보관되어 있습니다' + (undoInfo.savedAt ? " · " + esc(String(undoInfo.savedAt).replace("T", " ")) : "") + ' · ' + (undoInfo.mode === "overwrite" ? "전체 덮어쓰기" : "빈 곳만 추가(병합)") + ' 복원 전 상태입니다. 한 번만 되돌릴 수 있고, 되돌리면 스냅샷은 삭제됩니다.</div>' +
+        '<button class="btn" id="undoRestoreBtn" type="button">직전 상태로 되돌리기</button>' +
+      "</div>"
+    ) : "";
+    $("sheet").classList.remove("fill", "ds-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.19와 JSON 백업 호환</div></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.20와 JSON 백업 호환</div></div>' +
       '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
       '<div class="setbox" style="margin-top:12px"><div class="row-between">' +
         '<div style="flex:1 1 auto;min-width:0"><div style="font-size:12.5px;font-weight:700">근태정보 표시</div>' +
@@ -2205,6 +2234,7 @@
         '<label class="switch"><input type="checkbox" id="shareAttToggle"' + (state.attendanceDisplay ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label>' +
       "</div></div>" +
       '<div class="setbox bk-opt-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목</div>' + backupOptsRowsHtml("share") + "</div>" +
+      undoBoxHtml +
       '<div class="btn-row" style="flex-direction:column">' +
         (backupFileShareSupported()
           ? '<button class="btn primary" id="exportBtn">저장하고 바로 공유</button>' +
@@ -2212,7 +2242,7 @@
           : '<button class="btn primary" id="exportBtn">JSON 백업 내보내기</button>') +
         '<button class="btn" id="importBtn">JSON 백업 가져오기</button>' +
       "</div>" +
-      '<div class="note-small">' + (backupFileShareSupported() ? "이 브라우저는 파일 공유를 지원합니다. [저장하고 바로 공유]를 누르면 .json 파일을 저장한 뒤 공유 시트(카카오톡·에어드롭·파일에 저장 등)가 바로 열립니다. " : "") + "메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.19 백업 형식과 호환되어(수동 근태 attendanceOverrides 포함) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.</div>" +
+      '<div class="note-small">' + (backupFileShareSupported() ? "이 브라우저는 파일 공유를 지원합니다. [저장하고 바로 공유]를 누르면 .json 파일을 저장한 뒤 공유 시트(카카오톡·에어드롭·파일에 저장 등)가 바로 열립니다. " : "") + "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.20 백업 형식과 호환되어(수동 근태 attendanceOverrides 포함) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.</div>" +
       '<div class="setbox"><div class="setbox-title">아이폰(웹)에서 지원하지 않는 안드로이드 전용 기능</div>' +
         '<div class="note-small" style="margin-top:0">백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 iOS 웹 환경 한계로 제외되어 안드로이드 APK 버전에서만 지원됩니다. 출퇴근 시간은 날짜를 눌러 수동으로 입력할 수 있습니다.</div>' +
       "</div>" +
@@ -2230,6 +2260,9 @@
     $("exportBtn").addEventListener("click", () => { if (shareSupported) exportBackup("share"); else exportBackup("download"); });
     if ($("exportSaveOnlyBtn")) $("exportSaveOnlyBtn").addEventListener("click", () => exportBackup("download"));
     $("importBtn").addEventListener("click", () => $("importFile").click());
+    if ($("undoRestoreBtn")) $("undoRestoreBtn").addEventListener("click", () => {
+      if (undoLastRestore()) openShareSheet();
+    });
     $("openSettingsFromShare").addEventListener("click", openSettingsSheet);
   }
 
@@ -2335,8 +2368,8 @@
   }
 
   // ───────────────────────── JSON 백업 (Storage.kt v5 호환) ─────────────────────────
-  // v1.19: 백업·공유 포함 항목 — 메모 포함 / 근태 포함 (기본 ON = 본인 백업 편의 기준)
-  const BACKUP_OPT_DEFAULT = { memo: true, attendance: true };
+  // v1.20: 백업·공유 포함 항목 — 메모 포함 / 근태 포함 기본값 둘 다 OFF
+  const BACKUP_OPT_DEFAULT = { memo: false, attendance: false };
   let backupOpts = Object.assign({}, BACKUP_OPT_DEFAULT);
   function backupOptsRowsHtml(prefix) {
     return '<label class="bk-opt-row" for="' + prefix + 'BkMemo"><input type="checkbox" id="' + prefix + 'BkMemo"' + (backupOpts.memo ? " checked" : "") + " />" +
@@ -2350,7 +2383,10 @@
     const off = [];
     if (!backupOpts.memo) off.push("메모");
     if (!backupOpts.attendance) off.push("출퇴근 기록·수동 근태");
-    return off.join(" · ") + " 제외하고 백업합니다." + (!backupOpts.attendance ? " (출퇴근 시각·근태 항목은 JSON에 들어가지 않습니다)" : "");
+    let hint = off.join(" · ") + " 제외하고 백업합니다.";
+    if (!backupOpts.attendance) hint += " (출퇴근 시각·근태 항목은 JSON에 들어가지 않습니다)";
+    if (!backupOpts.memo) hint += " (메모·메모 알람 시간은 JSON에 들어가지 않습니다)";
+    return hint;
   }
   function bindBackupOpts(prefix) {
     const m = $(prefix + "BkMemo"), a = $(prefix + "BkAtt");
@@ -2540,13 +2576,37 @@
     return parts.join(" · ");
   }
 
-  function importJsonString(raw) {
-    let root;
-    try { root = JSON.parse(raw); } catch (e) { return null; }
-    if (!isBackupJsonObject(root)) return null;
+  // ───────────────────────── v1.20: 백업 복원 직전 1회 되돌리기 스냅샷 ─────────────────────────
+  function saveUndoSnapshot(mode) {
+    try {
+      localStorage.setItem(UNDO_KEY, JSON.stringify({ savedAt: localIsoNow(), mode: mode === "overwrite" ? "overwrite" : "merge", state: state }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function getUndoSnapshotInfo() {
+    try {
+      const raw = localStorage.getItem(UNDO_KEY);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (!o || !o.state || typeof o.state !== "object") return null;
+      return { savedAt: String(o.savedAt || ""), mode: o.mode === "overwrite" ? "overwrite" : "merge", state: o.state };
+    } catch (e) { return null; }
+  }
+  function hasUndoSnapshot() { return !!getUndoSnapshotInfo(); }
+  function clearUndoSnapshot() { try { localStorage.removeItem(UNDO_KEY); } catch (e) {} }
+  function undoLastRestore() {
+    const snap = getUndoSnapshotInfo();
+    if (!snap) { showToast("되돌릴 복원 스냅샷이 없습니다"); return false; }
+    state = normalizeState(snap.state);
+    save();
+    clearUndoSnapshot(); // 1회분 스냅샷 소비(삭제)
+    renderAll();
+    showToast("직전 상태로 되돌렸습니다");
+    return true;
+  }
 
-    const next = normalizeState(state); // 기존 값에서 시작 (백업에 없는 항목은 유지)
-
+  // v1.20: 전체 덮어쓰기(overwrite) — 기존 v1.19 importJsonString 동작 그대로 (백업에 있는 키만 교체, 없는 항목은 지금 값 유지)
+  function applyBackupOverwrite(next, root) {
     // 조: teamIndex 우선, 없으면 selectedTeam / team
     if (Object.prototype.hasOwnProperty.call(root, "teamIndex")) {
       next.teamIndex = clamp(parseInt(root.teamIndex, 10) || 0, 0, 4);
@@ -2654,8 +2714,6 @@
     if (Object.prototype.hasOwnProperty.call(root, "teamsScale") && root.teamsScale != null) {
       const v = Number(root.teamsScale);
       next.teamsScale = isFinite(v) && v >= 0 ? clamp(v, 0.5, 2.0) : 0.7;
-    } else if (root.teamsScale === undefined) {
-      // 없으면 기본 0.7 유지
     }
     if (Object.prototype.hasOwnProperty.call(root, "attendanceDisplay")) next.attendanceDisplay = !!root.attendanceDisplay;
     if (Object.prototype.hasOwnProperty.call(root, "joinDate")) next.joinDate = isValidDateKey(root.joinDate) ? String(root.joinDate).trim() : "";
@@ -2709,11 +2767,202 @@
     if (root.calendarEventIds && typeof root.calendarEventIds === "object") next.calendarEventIds = Object.assign({}, root.calendarEventIds);
     if (Array.isArray(root.shiftAlarmGroups)) next.shiftAlarmGroups = root.shiftAlarmGroups;
     if (Object.prototype.hasOwnProperty.call(root, "shiftAlarmManualOffUsesRestGroup")) next.shiftAlarmManualOffUsesRestGroup = !!root.shiftAlarmManualOffUsesRestGroup;
+    return next;
+  }
+
+  // v1.20: 빈 곳만 추가(병합 · 기본) — 맵/리스트는 키(날짜·월·구분) 단위로 기존 값이 있으면 유지하고 없는 키만 추가.
+  //        설정/스칼라 값은 기존 값 유지, 비어 있는 경우(빈 문자열·빈 배열·빈 캐시)에만 백업 값 적용.
+  function mergeBackupInto(cur, root) {
+    const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const added = {};
+    const bump = k => { added[k] = (added[k] || 0) + 1; };
+
+    // overrides (날짜 → 근무 변경)
+    if (root.overrides && typeof root.overrides === "object") {
+      for (const k of Object.keys(root.overrides)) {
+        if (!isValidDateKey(k) || has(cur.overrides, k)) continue;
+        const o = normalizeOverride(root.overrides[k]);
+        if (o) { cur.overrides[k] = o; bump("overrides"); }
+      }
+    }
+    // attendanceOverrides (날짜 → 수동 근태)
+    if (root.attendanceOverrides && typeof root.attendanceOverrides === "object") {
+      for (const k of Object.keys(root.attendanceOverrides)) {
+        if (!isValidDateKey(k) || has(cur.attendanceOverrides, k)) continue;
+        const o = normalizeAttendanceOverride(root.attendanceOverrides[k]);
+        if (o) { cur.attendanceOverrides[k] = o; bump("attendanceOverrides"); }
+      }
+    }
+    // halfDayParts (날짜 → 전반/후반)
+    if (root.halfDayParts && typeof root.halfDayParts === "object") {
+      for (const k of Object.keys(root.halfDayParts)) {
+        if (!isValidDateKey(k) || has(cur.halfDayParts, k)) continue;
+        const v = String(root.halfDayParts[k] || "").trim();
+        if (v === "전반" || v === "후반") { cur.halfDayParts[k] = v; bump("halfDayParts"); }
+      }
+    }
+    // overrideLabels (근무 변경 구분 → 이름)
+    if (root.overrideLabels && typeof root.overrideLabels === "object") {
+      for (const k of Object.keys(root.overrideLabels)) {
+        const o = normalizeOverride(k), v = normalizeLabel(root.overrideLabels[k]);
+        if (!o || !v || has(cur.overrideLabels, o)) continue;
+        cur.overrideLabels[o] = v; bump("overrideLabels");
+      }
+    }
+    // 날짜 메모: dayMemos (안드로이드) / 기존 웹 memos (날짜 키)
+    if (root.dayMemos && typeof root.dayMemos === "object") {
+      for (const k of Object.keys(root.dayMemos)) {
+        const v = root.dayMemos[k];
+        if (!isValidDateKey(k) || typeof v !== "string" || !v.trim()) continue;
+        if (cur.dayMemos[k] && String(cur.dayMemos[k]).trim()) continue;
+        cur.dayMemos[k] = v; bump("dayMemos");
+      }
+    }
+    // 월별 메모: monthlyMemos (v2+) / monthMemos (기존 웹)
+    const monthlySrc = (root.monthlyMemos && typeof root.monthlyMemos === "object") ? root.monthlyMemos
+      : ((root.monthMemos && typeof root.monthMemos === "object") ? root.monthMemos : null);
+    if (monthlySrc) {
+      for (const k of Object.keys(monthlySrc)) {
+        const v = monthlySrc[k];
+        if (!/^\d{4}-\d{2}$/.test(k) || typeof v !== "string" || !v.length) continue;
+        if (cur.monthlyMemos[k]) continue;
+        cur.monthlyMemos[k] = v; bump("monthlyMemos");
+      }
+    }
+    if (root.memos && typeof root.memos === "object" && !Array.isArray(root.memos)) {
+      const keys = Object.keys(root.memos);
+      const dateKeys = keys.filter(k => isValidDateKey(k));
+      if (dateKeys.length) { // 기존 웹(v1) 형식 → 날짜 메모
+        for (const k of keys) {
+          const v = root.memos[k];
+          if (!isValidDateKey(k) || typeof v !== "string" || !v.trim()) continue;
+          if (cur.dayMemos[k] && String(cur.dayMemos[k]).trim()) continue;
+          cur.dayMemos[k] = v; bump("dayMemos");
+        }
+      } else { // 안드로이드 v1 형식 → 월별 메모
+        for (const k of keys) {
+          const v = root.memos[k];
+          if (!k || typeof v !== "string" || !v.length || cur.monthlyMemos[k]) continue;
+          cur.monthlyMemos[k] = v; bump("monthlyMemos");
+        }
+      }
+    }
+    // memoTimes (날짜 → 메모 알람 시간)
+    if (root.memoTimes && typeof root.memoTimes === "object") {
+      for (const k of Object.keys(root.memoTimes)) {
+        if (!isValidDateKey(k) || has(cur.memoTimes, k)) continue;
+        const t = normalizeTimeInput(root.memoTimes[k] || "");
+        if (parseHHMM(t) != null) { cur.memoTimes[k] = t; bump("memoTimes"); }
+      }
+    }
+    // gpsRecords (날짜 → 출퇴근 기록)
+    if (root.gpsRecords && typeof root.gpsRecords === "object") {
+      for (const k of Object.keys(root.gpsRecords)) {
+        if (!isValidDateKey(k) || has(cur.gpsRecords, k)) continue;
+        const r = root.gpsRecords[k];
+        if (!r || typeof r !== "object") continue;
+        const inT = normalizeTimeInput(r.inTime || ""), outT = normalizeTimeInput(r.outTime || "");
+        if (!inT && !outT) continue;
+        cur.gpsRecords[k] = { inTime: inT, outTime: outT, inManual: !!r.inManual, outManual: !!r.outManual };
+        bump("gpsRecords");
+      }
+    }
+    // holidayCustom (날짜 → 공휴일 이름)
+    if (root.holidayCustom && typeof root.holidayCustom === "object") {
+      for (const k of Object.keys(root.holidayCustom)) {
+        if (!isValidDateKey(k) || has(cur.holidayCustom, k)) continue;
+        cur.holidayCustom[k] = String(root.holidayCustom[k] || "").trim().slice(0, 20) || "공휴일"; bump("holidayCustom");
+      }
+    }
+    // holidayHidden: 합집합(이미 숨긴 날짜 유지 + 백업의 새 날짜 추가)
+    if (Array.isArray(root.holidayHidden)) {
+      for (const v of root.holidayHidden) {
+        if (isValidDateKey(v) && cur.holidayHidden.indexOf(v) < 0) { cur.holidayHidden.push(v); bump("holidayHidden"); }
+      }
+    }
+    // holidayCache: 현재 캐시가 비어 있을 때만 백업 캐시 적용
+    if ((!cur.holidayCache || !cur.holidayCache.data || !Object.keys(cur.holidayCache.data).length) &&
+        root.holidayCache && typeof root.holidayCache === "object" && root.holidayCache.data) {
+      const data = {};
+      for (const k of Object.keys(root.holidayCache.data)) {
+        const v = root.holidayCache.data[k];
+        if (isValidDateKey(k) && String(v || "").trim()) data[k] = String(v).trim();
+      }
+      if (Object.keys(data).length) {
+        cur.holidayCache = { version: String(root.holidayCache.version || ""), updatedAt: String(root.holidayCache.updatedAt || ""), savedAt: Number(root.holidayCache.savedAt) || 0, endpoint: String(root.holidayCache.endpoint || ""), data };
+        bump("holidayCache");
+      }
+    }
+    // companyHolidays · extraHolidays: 날짜 키 단위 (이미 있는 날짜는 유지, 없는 날짜만 추가)
+    const addCompanyHoliday = (dk, name, yearlyRepeat) => {
+      if (!isValidDateKey(dk)) return;
+      if (cur.companyHolidays.some(c => c && c.date === dk)) return;
+      cur.companyHolidays.push({ date: dk, name: String(name || "").trim().slice(0, 20) || "임시공휴일", yearlyRepeat: !!yearlyRepeat });
+      bump("companyHolidays");
+    };
+    if (Array.isArray(root.companyHolidays)) {
+      for (const item of root.companyHolidays) {
+        if (item && typeof item === "object") addCompanyHoliday(String(item.date || item.dateKey || "").trim(), item.name, item.yearlyRepeat);
+        else if (typeof item === "string") { const dk = item.trim().slice(0, 10); addCompanyHoliday(dk, item.slice(10), false); }
+      }
+    } else if (root.companyHolidays && typeof root.companyHolidays === "object") {
+      for (const k of Object.keys(root.companyHolidays)) {
+        const v = root.companyHolidays[k];
+        if (typeof v === "string") addCompanyHoliday(k, v, false);
+        else if (v && typeof v === "object") addCompanyHoliday(k, v.name, v.yearlyRepeat);
+      }
+    } else if (root.extraHolidays && typeof root.extraHolidays === "object") {
+      for (const k of Object.keys(root.extraHolidays)) addCompanyHoliday(k, root.extraHolidays[k], false);
+    }
+    // calendarImportedEventIds · calendarEventIds: 합집합/키 단위 병합
+    if (Array.isArray(root.calendarImportedEventIds)) {
+      for (const id of root.calendarImportedEventIds) {
+        const n = Number(id);
+        if (n > 0 && cur.calendarImportedEventIds.indexOf(n) < 0) { cur.calendarImportedEventIds.push(n); bump("calendarImportedEventIds"); }
+      }
+    }
+    if (root.calendarEventIds && typeof root.calendarEventIds === "object") {
+      for (const k of Object.keys(root.calendarEventIds)) {
+        if (has(cur.calendarEventIds, k)) continue;
+        cur.calendarEventIds[k] = root.calendarEventIds[k]; bump("calendarEventIds");
+      }
+    }
+    // 설정·스칼라: 기존 값 유지. 단, 비어 있는 값만 백업 값 적용
+    if (Array.isArray(root.shiftAlarmGroups) && (!cur.shiftAlarmGroups || !cur.shiftAlarmGroups.length) && root.shiftAlarmGroups.length) {
+      cur.shiftAlarmGroups = root.shiftAlarmGroups; bump("shiftAlarmGroups");
+    }
+    if (!cur.joinDate && isValidDateKey(root.joinDate)) {
+      cur.joinDate = String(root.joinDate).trim(); bump("joinDate");
+    }
+    // 팀(teamIndex)·기본 연차 수(annualBase)·배율(teamsScale)·근태 표시(attendanceDisplay)·gpsSettings·
+    // shiftAlarmManualOffUsesRestGroup 등은 병합 시 항상 기존 값 유지한다.
+    return added;
+  }
+
+  function importJsonString(raw, opts) {
+    let root;
+    try { root = JSON.parse(raw); } catch (e) { return null; }
+    if (!isBackupJsonObject(root)) return null;
+
+    const mode = (opts && opts.mode === "overwrite") ? "overwrite" : "merge";
+    // v1.20: 복원(병합·덮어쓰기 공통) 실행 직전 전체 상태 스냅샷 1회분 자동 보관 (연속 복원 시 직전 1회분으로 갱신)
+    const snapSaved = saveUndoSnapshot(mode);
+
+    let next, added = null;
+    if (mode === "overwrite") {
+      next = applyBackupOverwrite(normalizeState(state), root); // 기존 값에서 시작 (백업에 없는 항목은 유지)
+    } else {
+      next = normalizeState(state);
+      added = mergeBackupInto(next, root);
+    }
 
     state = normalizeState(next);
     save();
     renderAll();
     return {
+      mode: mode,
+      undoSaved: snapSaved,
+      added: added,
       teamLabel: TEAMS[state.teamIndex],
       presetTitle: PRESET_SHORT,
       overrideCount: Object.keys(state.overrides).length,
@@ -2723,6 +2972,72 @@
       gpsRecordCount: Object.keys(state.gpsRecords).length,
       companyHolidayCount: state.companyHolidays.length
     };
+  }
+
+  // v1.20: 복원 확인 팝업(병합 · 기본 / 전체 덮어쓰기 선택) · 복원 결과(1회 되돌리기 버튼) 시트
+  function openRestoreConfirmSheet(root, text) {
+    $("sheet").classList.remove("fill", "ds-sheet");
+    $("sheet").innerHTML =
+      '<div class="sheet-handle"></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">JSON 백업 복원</div><div class="sheet-desc">복원 방식을 선택해 주세요</div></div>' +
+      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      '<div class="restore-preview" id="restorePreview">' + esc(backupPreviewInfo(root)) + '</div>' +
+      '<div class="setbox" id="restoreModeBox"><div class="setbox-title">복원 방식</div>' +
+        '<label class="ropt-row" for="restoreModeMerge"><input type="radio" name="restoreMode" id="restoreModeMerge" value="merge" checked />' +
+          '<span class="bk-opt-text">빈 곳만 추가 (병합 · 기본)<span class="bk-opt-sub">지금 값이 있는 날짜·메모·기록은 그대로 두고, 비어 있는 항목만 백업에서 추가합니다.</span></span></label>' +
+        '<label class="ropt-row" for="restoreModeOverwrite"><input type="radio" name="restoreMode" id="restoreModeOverwrite" value="overwrite" />' +
+          '<span class="bk-opt-text">전체 덮어쓰기<span class="bk-opt-sub">지금 데이터를 백업 내용으로 교체합니다. (백업에 없는 항목은 지금 값 유지)</span></span></label>' +
+      '</div>' +
+      '<div class="note-small" id="restoreUndoNote">복원을 실행하면 지금 상태를 1회 되돌리기용으로 먼저 보관합니다. 복원 후 <b>직전 상태로 되돌리기</b>로 되돌릴 수 있습니다.</div>' +
+      '<div class="btn-row"><button class="btn" id="restoreCancelBtn" type="button">취소</button><button class="btn primary" id="restoreRunBtn" type="button">복원 실행</button></div>';
+    openSheet("restore");
+    $("restoreCancelBtn").addEventListener("click", openShareSheet);
+    $("restoreRunBtn").addEventListener("click", () => {
+      const picked = document.querySelector('#restoreModeBox input[name="restoreMode"]:checked');
+      const mode = picked && picked.value === "overwrite" ? "overwrite" : "merge";
+      const summary = importJsonString(text, { mode: mode });
+      if (!summary) { showToast("올바른 백업 파일이 아닙니다"); return; }
+      if (summary.mode === "overwrite") {
+        showToast("백업 복원 완료 · " + summary.presetTitle + " · " + summary.teamLabel + " · 메모 " + summary.dayMemoCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일");
+      } else {
+        const ad = summary.added || {};
+        showToast("백업 병합 완료 · 새로 추가 메모 " + (ad.dayMemos || 0) + "일 · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 기존 값 유지");
+      }
+      openRestoreResultSheet(summary);
+    });
+  }
+
+  function openRestoreResultSheet(summary) {
+    const canUndo = hasUndoSnapshot();
+    const ad = summary.added || {};
+    const meta = [];
+    if (summary.mode === "overwrite") {
+      meta.push("복원 방식: <b>전체 덮어쓰기</b> — 지금 데이터를 백업 내용으로 교체했습니다.");
+    } else {
+      meta.push("복원 방식: <b>빈 곳만 추가 (병합 · 기본)</b> — 기존 값은 유지하고 비어 있던 항목만 추가했습니다.");
+      meta.push("새로 추가: 메모 " + (ad.dayMemos || 0) + "일 · 월별 메모 " + (ad.monthlyMemos || 0) + "개 · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 근무 변경 " + (ad.overrides || 0) + "일 · 회사 기념일 " + (ad.companyHolidays || 0) + "개");
+    }
+    meta.push("현재 상태: 메모 " + summary.dayMemoCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일 · 회사 기념일 " + summary.companyHolidayCount + "개");
+    $("sheet").classList.remove("fill", "ds-sheet");
+    $("sheet").innerHTML =
+      '<div class="sheet-handle"></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title" id="restoreResultTitle">백업을 복원했습니다</div>' +
+      '<div class="sheet-desc" id="restoreResultDesc">' + (summary.mode === "overwrite" ? "전체 덮어쓰기" : "빈 곳만 추가 (병합)") + ' · ' + esc(summary.presetTitle) + ' · ' + esc(summary.teamLabel) + '</div></div>' +
+      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      '<div class="setbox" id="restoreResultBox"><div class="setbox-title">복원 결과</div>' +
+        '<div class="restore-meta">' + meta.map(l => "<div>" + l + "</div>").join("") + '</div>' +
+      '</div>' +
+      (canUndo
+        ? '<div class="undo-box" id="undoRestoreBox"><div class="setbox-title">직전 상태로 되돌리기</div>' +
+            '<div class="note-small">복원 직전 상태를 1회 되돌리기용으로 보관했습니다. 아래 버튼을 누르면 원래 상태로 되돌리고 스냅샷은 소비(삭제)됩니다.</div>' +
+            '<button class="btn" id="undoRestoreBtn" type="button">직전 상태로 되돌리기</button></div>'
+        : '<div class="note-small" id="undoRestoreUnavailable">이 브라우저에서는 되돌리기 스냅샷을 저장하지 못했습니다.</div>') +
+      '<div class="btn-row"><button class="btn primary" id="restoreDoneBtn" type="button">닫기</button></div>';
+    openSheet("restoreResult");
+    if ($("undoRestoreBtn")) $("undoRestoreBtn").addEventListener("click", () => {
+      if (undoLastRestore()) closeSheet();
+    });
+    $("restoreDoneBtn").addEventListener("click", closeSheet);
   }
 
   // ───────────────────────── 이벤트 바인딩 ─────────────────────────
@@ -2866,19 +3181,9 @@
           $("importFile").value = "";
           return;
         }
-        if (!confirm("JSON 백업을 복원할까요?\n\n" + backupPreviewInfo(root) + "\n\n백업에 없는 항목은 지금 값을 유지합니다.")) {
-          $("importFile").value = "";
-          return;
-        }
-        const summary = importJsonString(text);
-        if (summary) {
-          closeSheet();
-          showToast("백업 복원 완료 · " + summary.presetTitle + " · " + summary.teamLabel + " · 메모 " + summary.dayMemoCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일");
-          switchTab(activeTab);
-        } else {
-          showToast("올바른 백업 파일이 아닙니다");
-        }
+        // v1.20: 복원 확인 팝업(병합 · 기본 / 전체 덮어쓰기 선택) → 복원 결과 시트(직전 상태로 되돌리기)
         $("importFile").value = "";
+        openRestoreConfirmSheet(root, text);
       };
       r.readAsText(f);
     });
@@ -2913,6 +3218,8 @@
     getBackupOpts: () => Object.assign({}, backupOpts), setBackupOpts: (o) => { backupOpts = Object.assign({}, BACKUP_OPT_DEFAULT, o || {}); },
     normalizeAttendanceOverride, applyAttendanceOverride,
     parseSingleMemoJson, applySingleMemo, mergeMemoText, isBackupJsonObject, backupPreviewInfo,
+    undoLastRestore, hasUndoSnapshot, getUndoSnapshotInfo, clearUndoSnapshot, saveUndoSnapshot, UNDO_KEY,
+    mergeBackupInto, applyBackupOverwrite, openRestoreConfirmSheet, openRestoreResultSheet,
     openDaySheet, closeSheet, openOverviewSheet, openTeamSheet, openShareSheet, openSettingsSheet, openAnnualDialog,
     switchTab, changeMonth, goToday, renderAll,
     OVERRIDE_KEYS, ATT_OV_KEYS, CYCLE, TEAMS, OFFSETS, PRESET_ANCHOR

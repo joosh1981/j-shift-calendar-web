@@ -1,6 +1,6 @@
-// 제이달력 웹 v1.19 — iOS PWA 자동 업데이트 서비스워커
+// 제이달력 웹 v1.20 — iOS PWA 자동 업데이트 서비스워커
 // 전략: network-first (네트워크 우선 → 성공하면 캐시에 복사, 실패·오프라인일 때만 캐시 폴백)
-const CACHE = 'j-shift-web-v119';
+const CACHE = 'j-shift-web-v120';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
