@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.17</title>
+<title>제이달력 v1.18</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -68,20 +68,31 @@
   .top-fixed { flex: 0 0 auto; background: #fff; }
   .topbar {
     display: flex; align-items: center; height: 44px; padding: 0 4px; gap: 0;
-    background: #fff; flex: 0 0 auto;
+    background: #fff; flex: 0 0 auto; min-width: 0;
   }
+  /* v1.18: 좁은 폭(360~430px)·글꼴 확대에서도 좌/우 아이콘 버튼(≡ 포함)이 찌그러지지 않게 고정 크기 보호 */
   .icon-btn {
-    width: 32px; height: 32px; border: none; background: transparent; color: var(--text);
+    width: 32px; height: 32px; min-width: 32px; min-height: 32px; aspect-ratio: 1 / 1;
+    border: none; background: transparent; color: var(--text);
     border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-    flex: 0 0 auto; padding: 0;
+    flex: 0 0 32px; flex-shrink: 0; padding: 0;
   }
   .icon-btn:active { background: var(--soft); }
-  .icon-btn svg { width: 20px; height: 20px; display: block; }
-  .icon-btn.small { width: 28px; height: 28px; }
-  .icon-btn.small svg { width: 18px; height: 18px; }
+  .icon-btn svg { width: 20px; height: 20px; min-width: 20px; min-height: 20px; flex: 0 0 20px; display: block; }
+  .icon-btn.small { width: 28px; height: 28px; min-width: 28px; min-height: 28px; flex: 0 0 28px; }
+  .icon-btn.small svg { width: 18px; height: 18px; min-width: 18px; min-height: 18px; flex: 0 0 18px; }
   .month-title {
-    font-size: clamp(16px, 5.1vw, 22px); font-weight: 800; letter-spacing: -0.3px;
-    white-space: nowrap; padding: 0 1px; color: var(--text);
+    font-size: clamp(15px, 5vw, 22px); font-weight: 800; letter-spacing: -0.3px;
+    white-space: nowrap; padding: 0 1px; color: var(--text); flex: 0 1 auto; min-width: 0;
+    overflow: hidden; text-overflow: clip;
+  }
+  .topbar .pill { flex: 0 0 auto; flex-shrink: 0; }
+  .topbar .pill.team { justify-content: center; min-width: 40px; }
+  @media (max-width: 380px) {
+    .topbar { padding: 0 2px; }
+    .topbar .month-title { font-size: clamp(14px, 4.6vw, 19px); letter-spacing: -0.4px; }
+    .topbar .pill { padding: 0 7px; font-size: 11.5px; }
+    .topbar .pill.team { padding: 0 6px; }
   }
   .pill {
     height: 26px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
@@ -188,6 +199,8 @@
   .cell-gps { font-size: 8px; line-height: 1.15; font-weight: 600; color: var(--gps-auto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; letter-spacing: -0.35px; }
   .cell-gps .manual { color: var(--gps-manual); }
   .cell-att { font-size: 8px; line-height: 1.15; font-weight: 700; color: var(--att-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; letter-spacing: -0.3px; }
+  .cell-att .manual { color: #8C5319; }
+  .preview-main .manual { color: #8C5319; }
   .cell-memo { flex: 1 1 auto; min-height: 0; margin-top: 2px; overflow: hidden; }
   .cell-memo span {
     font-size: 9.5px; line-height: 1.22; color: var(--memo-fg); font-weight: 400;
@@ -362,6 +375,30 @@
   .quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
   .quick-chip { height: 32px; border-radius: 999px; background: var(--soft); border: 1px solid #D9E2EE; font-size: 11.5px; font-weight: 600; color: #334155; cursor: pointer; }
   .preview { margin-top: 8px; background: var(--today-bg); border: 1px solid #FBD5B5; border-radius: 10px; padding: 9px 12px; }
+  /* v1.18: 일별 근태 6항목 수동 수정 */
+  .att-ov-wrap { margin-top: 6px; }
+  .att-ov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .att-ov-item { border: 1px solid var(--line); border-radius: 10px; padding: 6px 7px; background: #fff; min-width: 0; }
+  .att-ov-item.manual { border-color: var(--gps-manual); background: #FFF8F1; }
+  .att-ov-top { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: 0; height: 16px; }
+  .att-ov-label { font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .att-ov-item.manual .att-ov-label { color: var(--gps-manual); }
+  .att-ov-tag { border: none; background: transparent; padding: 0 1px; font-size: 9.5px; font-weight: 800; color: var(--gps-manual); white-space: nowrap; cursor: default; flex: 0 0 auto; }
+  .att-ov-tag[data-att-revert] { cursor: pointer; text-decoration: underline; }
+  .att-ov-input {
+    width: 100%; min-width: 0; height: 34px; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0 4px; margin-top: 3px;
+    font-size: 13.5px; font-weight: 700; color: var(--text); text-align: center; outline: none; background: #fff;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .att-ov-input::-webkit-outer-spin-button, .att-ov-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .att-ov-input:focus { border-color: var(--accent); }
+  .att-ov-input::placeholder { color: var(--muted); font-weight: 500; font-size: 11px; }
+  .att-ov-input.manual { color: var(--gps-manual); border-color: var(--gps-manual); background: #FFF8F1; font-weight: 800; }
+  .att-ov-auto { font-size: 9.5px; color: var(--muted); font-weight: 600; white-space: nowrap; margin-top: 3px; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+  .att-ov-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; }
+  .att-ov-hint { font-size: 10px; color: var(--sub); line-height: 1.35; flex: 1 1 auto; min-width: 0; }
+  .att-ov-revert-all { height: 36px; border-radius: 999px; border: 1px solid var(--gps-manual); background: #fff; color: var(--gps-manual); font-size: 12px; font-weight: 800; cursor: pointer; padding: 0 12px; flex: 0 0 auto; white-space: nowrap; }
+  .att-ov-revert-all:disabled { opacity: .45; border-color: var(--line); color: var(--muted); cursor: default; }
   .preview-main { font-size: 12.5px; font-weight: 700; color: #9A3412; line-height: 1.35; }
   .preview-main.err { color: var(--holiday); }
   .preview-sub { font-size: 10.5px; color: var(--sub); line-height: 1.35; margin-top: 2px; }
@@ -528,17 +565,17 @@
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 </div>
 
-<input type="file" id="importFile" accept=".json,application/json,text/plain" class="hidden" />
+<input type="file" id="importFile" accept=".json,.jshift,application/json,text/plain" class="hidden" />
 <div class="toast" id="toast"></div>
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.17 — 제이달력 안드로이드 v1.17 (ShiftEngine.kt / Storage.kt) 포팅
+   제이달력 웹 v1.18 — 제이달력 안드로이드 v1.18 (ShiftEngine.kt / Storage.kt) 포팅
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.17";
+  const APP_VERSION = "1.18";
   const APP_ID = "com.jei.lgdshift";
   const STORE_KEY = "j_shift_web_v2";
   const LEGACY_KEY = "j_shift_web_v1";
@@ -565,6 +602,16 @@
   const ANNUAL_MAX = 99;
 
   const OVERRIDE_KEYS = ["연차", "반휴", "공가", "하계휴가", "조출", "연장", "특근"];
+  // v1.18: 일별 근태 6항목 수동 수정 (자동 계산 우선 · 직접 고친 항목만 덮어쓰기)
+  const ATT_OV_KEYS = ["work", "py", "hy", "tg", "yg", "ys"];
+  const ATT_OV_META = {
+    work: { label: "출근", kind: "int", min: 0, max: 1 },
+    py: { label: "평연", kind: "half", min: 0, max: 99 },
+    hy: { label: "휴연", kind: "half", min: 0, max: 99 },
+    tg: { label: "특근", kind: "int", min: 0, max: 99 },
+    yg: { label: "야근", kind: "int", min: 0, max: 99 },
+    ys: { label: "야시", kind: "int", min: -99, max: 99 }
+  };
   const OVERRIDE_LEGACY = { "반차": "반휴", "대근": "특근", "교육": "공가", "하계": "하계휴가" };
   const OVERRIDE_COLORS = {
     "연차": "#10B981", "반휴": "#34D399", "공가": "#0EA5E9", "하계휴가": "#14B8A6",
@@ -631,6 +678,7 @@
     return {
       teamIndex: 2,
       overrides: {},
+      attendanceOverrides: {},
       halfDayParts: {},
       dayMemos: {},
       monthlyMemos: {},
@@ -664,8 +712,40 @@
     return null;
   }
   function round1(v) { return Math.round(v * 10) / 10; }
+  function roundHalf(v) { return Math.round(v * 2) / 2; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function normalizeLabel(raw) { return String(raw == null ? "" : raw).trim().slice(0, 4); }
+
+  // v1.18: attendanceOverrides[date] = { work?, py?, hy?, tg?, yg?, ys? } — 수동 수정된 항목만 저장
+  function normalizeAttendanceOverride(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const out = {};
+    const has = k => Object.prototype.hasOwnProperty.call(raw, k);
+    if (has("work")) { const n = Number(raw.work); if (isFinite(n)) out.work = clamp(Math.round(n), 0, 1); }
+    if (has("py")) { const n = Number(raw.py); if (isFinite(n)) out.py = roundHalf(clamp(n, 0, 99)); }
+    if (has("hy")) { const n = Number(raw.hy); if (isFinite(n)) out.hy = roundHalf(clamp(n, 0, 99)); }
+    if (has("tg")) { const n = Number(raw.tg); if (isFinite(n)) out.tg = clamp(Math.round(n), 0, 99); }
+    if (has("yg")) { const n = Number(raw.yg); if (isFinite(n)) out.yg = clamp(Math.round(n), 0, 99); }
+    if (has("ys")) { const n = Number(raw.ys); if (isFinite(n)) out.ys = clamp(Math.round(n), -99, 99); }
+    return Object.keys(out).length ? out : null;
+  }
+
+  function applyAttendanceOverride(att, ov) {
+    const r = Object.assign({}, att);
+    r.manual = null;
+    r.hasManual = false;
+    if (!ov || typeof ov !== "object") return r;
+    const m = {};
+    if (Object.prototype.hasOwnProperty.call(ov, "work")) { r.work = ov.work; r.worked = ov.work > 0; m.work = true; }
+    if (Object.prototype.hasOwnProperty.call(ov, "py")) { r.py = ov.py; m.py = true; }
+    if (Object.prototype.hasOwnProperty.call(ov, "hy")) { r.hy = ov.hy; m.hy = true; }
+    if (Object.prototype.hasOwnProperty.call(ov, "tg")) { r.tk = ov.tg; m.tg = true; }
+    if (Object.prototype.hasOwnProperty.call(ov, "yg")) { r.yg = ov.yg; m.yg = true; }
+    if (Object.prototype.hasOwnProperty.call(ov, "ys")) { r.ys = ov.ys; m.ys = true; }
+    r.manual = Object.keys(m).length ? m : null;
+    r.hasManual = !!r.manual;
+    return r;
+  }
 
   function normalizeState(s) {
     const out = defaultState();
@@ -680,6 +760,14 @@
         if (!isValidDateKey(k)) continue;
         const o = normalizeOverride(src.overrides[k]);
         if (o) out.overrides[k] = o;
+      }
+    }
+    out.attendanceOverrides = {};
+    if (src.attendanceOverrides && typeof src.attendanceOverrides === "object") {
+      for (const k of Object.keys(src.attendanceOverrides)) {
+        if (!isValidDateKey(k)) continue;
+        const o = normalizeAttendanceOverride(src.attendanceOverrides[k]);
+        if (o) out.attendanceOverrides[k] = o;
       }
     }
     out.halfDayParts = {};
@@ -869,7 +957,7 @@
     return digits.length >= 3 ? digits.slice(0, 2) + ":" + digits.slice(2) : digits;
   }
 
-  // v1.17: 초과 시간(분) → 0.5시간 단위 (60분 이하 0, 이후 30분 경계 초과마다 +0.5)
+  // v1.17 유지: 초과 시간(분) → 0.5시간 단위 (60분 이하 0, 이후 30분 경계 초과마다 +0.5)
   function calcExtraHours(minutes) {
     return minutes <= 60 ? 0 : Math.floor((minutes - 1) / 30) * 0.5;
   }
@@ -912,11 +1000,11 @@
     return r;
   }
 
-  function computeDayAttendance(base, shiftTime, dateKey, override, gps, holidayName) {
+  function computeDayAttendanceAuto(base, shiftTime, dateKey, override, gps, holidayName) {
     const inMin = gps ? parseHHMM(gps.inTime) : null;
     const outMin = gps ? parseHHMM(gps.outTime) : null;
     if (inMin == null && outMin == null) {
-      return { worked: false, py: 0, hy: 0, tk: 0, yg: 0, ys: 0, nightShift: false, evening: false, minutes: 0, nightOverlap: 0 };
+      return { worked: false, work: 0, py: 0, hy: 0, tk: 0, yg: 0, ys: 0, nightShift: false, evening: false, minutes: 0, nightOverlap: 0 };
     }
     let py = 0, hy = 0, tk = 0, yg = 0, ys = 0;
     const worked = inMin != null;
@@ -990,23 +1078,42 @@
     if (extraHrs > 0) {
       if (isHolidayOrSpecial) hy += extraHrs; else py += extraHrs;
     }
-    return { worked, py, hy, tk, yg, ys, nightShift, evening, minutes, nightOverlap };
+    return { worked, work: worked ? 1 : 0, py, hy, tk, yg, ys, nightShift, evening, minutes, nightOverlap };
   }
 
-  function dayAttendance(teamIndex, dateKey, override, gps, holidayName) {
+  // v1.18: 자동 계산 결과에 수동 수정값(attendanceOverrides[date])을 덮어쓴다. 없는 키는 자동값 그대로.
+  function computeDayAttendance(base, shiftTime, dateKey, override, gps, holidayName, attOv) {
+    return applyAttendanceOverride(computeDayAttendanceAuto(base, shiftTime, dateKey, override, gps, holidayName), attOv || null);
+  }
+
+  function dayAttendance(teamIndex, dateKey, override, gps, holidayName, attOv) {
     const base = baseShift(teamIndex, dateKey);
     const shiftTime = SHIFT_TIMES[base] || null;
     if (holidayName === undefined) holidayName = holidaysMap()[dateKey] || null;
-    return computeDayAttendance(base, shiftTime, dateKey, override, gps, holidayName);
+    if (attOv === undefined) attOv = (state.attendanceOverrides && state.attendanceOverrides[dateKey]) || null;
+    return computeDayAttendance(base, shiftTime, dateKey, override, gps, holidayName, attOv);
   }
 
   function attendanceLine(a) {
     const parts = [];
     if (a.py > 0) parts.push("평연 " + formatHours(a.py));
     if (a.hy > 0) parts.push("휴연 " + formatHours(a.hy));
-    if (a.tk > 0) parts.push("특근");
+    if (a.tk > 0) parts.push(a.tk === 1 ? "특근" : "특근 " + a.tk);
     if (a.yg > 0) parts.push("야근 " + a.yg);
     if (a.ys !== 0) parts.push("야시 " + (a.ys > 0 ? "+" : "") + a.ys);
+    return parts.join(" · ");
+  }
+
+  // v1.18: 수동 수정된 항목은 #8C5319 색상으로 구분 (달력 칸 표기용 HTML)
+  function attendanceLineHtml(a) {
+    const m = a.manual || {};
+    const parts = [];
+    const seg = (key, text) => (key in m) ? '<span class="manual">' + esc(text) + "</span>" : '<span class="auto">' + esc(text) + "</span>";
+    if (a.py > 0) parts.push(seg("py", "평연 " + formatHours(a.py)));
+    if (a.hy > 0) parts.push(seg("hy", "휴연 " + formatHours(a.hy)));
+    if (a.tk > 0) parts.push(seg("tg", a.tk === 1 ? "특근" : "특근 " + a.tk));
+    if (a.yg > 0) parts.push(seg("yg", "야근 " + a.yg));
+    if (a.ys !== 0) parts.push(seg("ys", "야시 " + (a.ys > 0 ? "+" : "") + a.ys));
     return parts.join(" · ");
   }
 
@@ -1042,17 +1149,19 @@
     };
   }
 
-  function attendancePeriod(teamIndex, targetYm, overrides, gpsRecords, annualBase) {
+  function attendancePeriod(teamIndex, targetYm, overrides, gpsRecords, annualBase, attendanceOverrides) {
     const prevYm = addMonths(targetYm, -1);
     const start = prevYm + "-20";
     const end = targetYm + "-19";
     const hmap = holidaysMap();
-    let work = 0, py = 0, hy = 0, tk = 0, yg = 0, ys = 0;
+    if (attendanceOverrides === undefined) attendanceOverrides = (state.attendanceOverrides || {});
+    let work = 0, py = 0, hy = 0, tk = 0, yg = 0, ys = 0, manualDays = 0;
     let date = start;
     while (date <= end) {
-      const r = dayAttendance(teamIndex, date, overrides[date] || null, gpsRecords[date] || null, hmap[date] || null);
-      if (r.worked) work += 1;
+      const r = dayAttendance(teamIndex, date, overrides[date] || null, gpsRecords[date] || null, hmap[date] || null, attendanceOverrides[date] || null);
+      work += r.work;
       py += r.py; hy += r.hy; tk += r.tk; yg += r.yg; ys += r.ys;
+      if (attendanceOverrides[date]) manualDays += 1;
       date = addDays(date, 1);
     }
     const leave = calcLeave(targetYm, end, overrides, annualBase);
@@ -1061,7 +1170,7 @@
       prevYm, targetYm,
       label: tm + "월 근태 (" + pm + "/20 ~ " + tm + "/19)",
       rangeText: pm + "/20 ~ " + tm + "/19",
-      summary: { work, py: round1(py), hy: round1(hy), tk, yg, ys },
+      summary: { work, py: round1(py), hy: round1(hy), tk, yg, ys, manualDays },
       leave
     };
   }
@@ -1224,7 +1333,7 @@
     const isBlue = dow === 6 && !isRed;
     const numCls = isRed ? "red" : (isBlue ? "blue" : "");
     const memoText = formatCalendarCellMemo(state.dayMemos[dateKey] || "", state.memoTimes[dateKey] || "");
-    const attText = state.attendanceDisplay ? attendanceLine(att) : "";
+    const attHtml = state.attendanceDisplay ? attendanceLineHtml(att) : "";
 
     let top;
     if (changeLabel) {
@@ -1241,7 +1350,7 @@
     let body = "";
     if (holiday) body += '<div class="cell-hol">' + esc(holiday) + "</div>";
     if (gps) body += '<div class="cell-gps">' + gpsLineHtml(gps) + "</div>";
-    if (attText) body += '<div class="cell-att">' + esc(attText) + "</div>";
+    if (attHtml) body += '<div class="cell-att">' + attHtml + "</div>";
     if (memoText) body += '<div class="cell-memo"><span>' + esc(memoText) + "</span></div>";
 
     return '<div class="cell' + (inMonth ? "" : " other") + (isToday ? " today" : "") + '" data-date="' + dateKey + '">' +
@@ -1249,7 +1358,7 @@
   }
 
   function attendanceBarHtml() {
-    const ap = attendancePeriod(state.teamIndex, currentYm(), state.overrides, state.gpsRecords, state.annualBase);
+    const ap = attendancePeriod(state.teamIndex, currentYm(), state.overrides, state.gpsRecords, state.annualBase, state.attendanceOverrides);
     const s = ap.summary, lv = ap.leave;
     const headers = ["출근", "평연", "휴연", "특근", "야근", "야시", "사용연차", "잔여연차"];
     const values = [
@@ -1381,7 +1490,7 @@
     const ym = currentYm();
     const ymP = ymParts(ym);
     const hmap = holidaysMap();
-    const ap = attendancePeriod(state.teamIndex, ym, state.overrides, state.gpsRecords, state.annualBase);
+    const ap = attendancePeriod(state.teamIndex, ym, state.overrides, state.gpsRecords, state.annualBase, state.attendanceOverrides);
     const att = ap.summary, leave = ap.leave;
     const monthCounts = countsForRange(state.teamIndex, ym + "-01", lastDayOfMonth(ym), state.overrides, state.dayMemos);
     const yearCounts = countsForRange(state.teamIndex, curYear + "-01-01", curYear + "-12-31", state.overrides, state.dayMemos);
@@ -1408,7 +1517,7 @@
       tile("사용연차", fmtNum(leave.usedPeriod), { tone: "blue", tappable: true }) +
       tile("잔여연차", fmtNum(leave.remaining), { tone: "green", tappable: true, neg: leave.remaining < 0 }) +
       "</div>";
-    b += '<div class="note-muted">실제 출퇴근 기록(수동·GPS) 기준 자동 집계입니다. 기록이 없는 날은 자동 집계에서 제외됩니다. · 사용연차/잔여연차 칸을 누르면 기본 연차 수를 바로 수정할 수 있습니다.</div>';
+    b += '<div class="note-muted">실제 출퇴근 기록(수동·GPS) 기준 자동 집계이며, 날짜 상세에서 직접 수정한 근태 항목(수동' + (att.manualDays > 0 ? " · 이번 기간 " + att.manualDays + "일" : "") + ')도 함께 반영됩니다. 기록과 수동 수정이 모두 없는 날은 자동 집계에서 제외됩니다. · 사용연차/잔여연차 칸을 누르면 기본 연차 수를 바로 수정할 수 있습니다.</div>';
     h += card((ymP.m + 1) + "월 근태 집계 (" + ap.rangeText + ")", b);
 
     // 2) 연차 현황
@@ -1428,15 +1537,16 @@
       "출근 = 실제 출근 시각이 기록된 날 수. 출근·퇴근 기록이 모두 없는 날은 자동 집계에서 제외합니다.",
       "야근 = 실제 기록 구간이 야간 시간대(22:00~06:00)에 4시간 이상 겹치고 20:00 이후 시작한 날 +1.",
       "야시 = 야간 근무일은 −1, 그 외 실제 기록이 22:00 이후까지 이어진 근무는 +1. (예: 후 15:00~23:00 → 야시 +1 / 야 23:00~07:00 → 야근 1, 야시 −1)",
-      "v1.17 평연·휴연 = 조출(기준 시작보다 빠른 출근)과 연장(기준 종료보다 늦은 퇴근)을 합산하지 않고 각각 따로 0.5시간 단위로 계산합니다. 60분 이하는 0, 이후 30분 경계를 초과할 때마다 0.5시간 (61~90분 → 1 · 91~120분 → 1.5 · 160분 → 2.5 · 270분 → 4 · 271분 → 4.5). 예) 야 23:00~07:00 기준 22:19~07:23 → 조출 41분·연장 23분 모두 0 / 21:58~07:55 → 조출 62분 → 1 / 22:55~11:31 → 연장 271분 → 4.5. 평일은 평연, 평일 공휴일·특근일은 휴연.",
+      "v1.17 유지 · 평연·휴연 = 조출(기준 시작보다 빠른 출근)과 연장(기준 종료보다 늦은 퇴근)을 합산하지 않고 각각 따로 0.5시간 단위로 계산합니다. 60분 이하는 0, 이후 30분 경계를 초과할 때마다 0.5시간 (61~90분 → 1 · 91~120분 → 1.5 · 160분 → 2.5 · 270분 → 4 · 271분 → 4.5). 예) 야 23:00~07:00 기준 22:19~07:23 → 조출 41분·연장 23분 모두 0 / 21:58~07:55 → 조출 62분 → 1 / 22:55~11:31 → 연장 271분 → 4.5. 평일은 평연, 평일 공휴일·특근일은 휴연.",
       "기준 근무 시간: 전 07:00~15:00 · 후 15:00~23:00 · 야 23:00~07:00. 자정을 넘긴 야간 기록은 전날(출근일) 칸에 기록합니다.",
       "v4.3 휴무일에 '특근'으로 출근하면 기본 8시간은 특근 1로만 집계하고 8시간 초과분만 휴연으로 계산합니다. (예: 22:30~07:05 = 8시간 35분 → 휴연 0 / 9시간 10분 → 휴연 1) '특근' 표시가 없는 휴무일 출근은 실제 출근~퇴근 시간 전체를 휴연으로 계산합니다.",
       "v4.3 특근 = '특근' 표시 + 실제 출근 기록이 있을 때 +1. 또한 근무일(전·후·야)이 토·일 제외 평일 공휴일(성탄절·신정 등)이고 실제 출근했으면 특근 +1, 그날 조출·연장 초과 시간만 휴연으로 계산합니다.",
       "사용연차 = 연차 1일 · 반휴 0.5일 차감 (공가·하계휴가 미차감) / 잔여연차 = 기본 연차 − 연차연도(12/20~익년 12/19) 누적 사용. 매년 12월 20일 리셋.",
-      "야근·야시 판정은 출근·퇴근 두 시각이 모두 기록되었을 때만 합니다. 미기록·수정은 날짜를 눌러 직접 입력·수정·삭제하세요."
+      "야근·야시 판정은 출근·퇴근 두 시각이 모두 기록되었을 때만 합니다. 미기록·수정은 날짜를 눌러 직접 입력·수정·삭제하세요.",
+      "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
     b = crits.map(c => '<div class="crit"><span class="dot">·</span><span>' + esc(c) + "</span></div>").join("");
-    h += card("근태 계산 기준 (v1.17 · 실제 출퇴근 기록 기준)", b);
+    h += card("근태 계산 기준 (v1.18 · 실제 출퇴근 기록 기준)", b);
 
     // 4) 이번 달 타일
     b = '<div class="stat-tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
@@ -1569,6 +1679,7 @@
   // ── 날짜 상세 시트 ──
   function openDaySheet(dateKey) {
     const rec = state.gpsRecords[dateKey] || null;
+    const savedAtt = (state.attendanceOverrides && state.attendanceOverrides[dateKey]) || {};
     dayDraft = {
       date: dateKey,
       override: state.overrides[dateKey] || null,
@@ -1577,8 +1688,10 @@
       outTime: rec ? rec.outTime : "",
       memo: state.dayMemos[dateKey] || "",
       memoTime: state.memoTimes[dateKey] || "",
-      existed: rec
+      existed: rec,
+      attOv: {}
     };
+    for (const key of ATT_OV_KEYS) dayDraft.attOv[key] = Object.prototype.hasOwnProperty.call(savedAtt, key) ? String(savedAtt[key]) : "";
     const d = parseYmd(dateKey);
     const title = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW_KO[d.getDay()] + ")" + (dateKey === TODAY0 ? " · 오늘" : "");
     const holiday = holidaysMap()[dateKey] || null;
@@ -1608,6 +1721,11 @@
       '<div class="preview"><div class="preview-main" id="dsPrevMain"></div><div class="preview-sub" id="dsPrevSub"></div></div>' +
       '<div class="note-small">출퇴근 기록과 메모는 조와 분리된 날짜 기준 저장소에 보관되어, 조를 바꿔도 그대로 유지됩니다. 미기록일은 자동 근태 집계에서 제외됩니다.</div>' +
       '<div class="hr"></div>' +
+      '<div class="sec-title-row"><span class="sec-title">근태 항목 수동 수정</span><span class="sec-hint" id="dsAttHint"></span></div>' +
+      '<div class="note-small" style="margin-top:0">기본은 출퇴근 시간 기반 자동 계산입니다. 직접 고친 항목만 <b style="color:var(--gps-manual)">수동(#8C5319)</b>으로 덮어쓰고, 비워 두면 자동값을 씁니다.</div>' +
+      '<div class="att-ov-wrap"><div class="att-ov-grid" id="dsAttGrid"></div>' +
+      '<div class="att-ov-foot"><span class="att-ov-hint" id="dsAttFootHint">직접 고친 항목만 저장 · 평연·휴연 0.5 단위 · 야시 -99~99</span><button class="att-ov-revert-all" id="dsAttRevertAll" type="button">자동 계산으로 되돌리기</button></div></div>' +
+      '<div class="hr"></div>' +
       '<div class="sec-title">메모</div>' +
       '<textarea id="dsMemo" placeholder="간단한 메모 입력..."></textarea>' +
       '<div class="memo-time-row"><span>메모 알람 시간</span><input class="time-input small" id="dsMemoTime" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="09:30" /></div>' +
@@ -1619,6 +1737,46 @@
     $("dsMemo").value = dayDraft.memo;
     $("dsMemoTime").value = dayDraft.memoTime;
     $("dsDesc").dataset.holiday = holiday || "";
+
+    // v1.18: 근태 6항목 수동 수정 입력 (비어 있으면 자동 계산값 사용)
+    $("dsAttGrid").innerHTML = ATT_OV_KEYS.map(key => {
+      const meta = ATT_OV_META[key];
+      const val = dayDraft.attOv[key];
+      const manual = val !== "";
+      return '<div class="att-ov-item' + (manual ? " manual" : "") + '" data-att-ov-item="' + key + '">' +
+        '<div class="att-ov-top"><span class="att-ov-label">' + meta.label + '</span><button class="att-ov-tag" type="button" data-att-tag="' + key + '"' + (manual ? ' data-att-revert="' + key + '"' : "") + '>' + (manual ? "수동 ↺" : "") + '</button></div>' +
+        '<input class="att-ov-input' + (manual ? " manual" : "") + '" id="dsAtt_' + key + '" data-att-key="' + key + '" type="number" inputmode="' + (meta.kind === "half" ? "decimal" : "numeric") + '" step="' + (meta.kind === "half" ? "0.5" : "1") + '" min="' + meta.min + '" max="' + meta.max + '" autocomplete="off" placeholder="0" value="' + esc(val) + '" />' +
+        '<div class="att-ov-auto" id="dsAttAuto_' + key + '"></div>' +
+        '</div>';
+    }).join("");
+    $("dsAttGrid").addEventListener("click", e => {
+      const b = e.target.closest("[data-att-revert]");
+      if (b) revertAttendanceOverrideItem(b.getAttribute("data-att-revert"));
+    });
+    ATT_OV_KEYS.forEach(key => {
+      const inp = $("dsAtt_" + key);
+      inp.addEventListener("input", e => {
+        dayDraft.attOv[key] = e.target.value.trim();
+        syncAttOverrideUi();
+        updateDaySheet();
+      });
+      inp.addEventListener("change", e => {
+        const raw = e.target.value.trim();
+        if (raw === "") { dayDraft.attOv[key] = ""; syncAttOverrideUi(); updateDaySheet(); return; }
+        const n = Number(raw);
+        if (!isFinite(n)) return;
+        const meta = ATT_OV_META[key];
+        // 0.5 단위 항목(평연·휴연)만 포커스아웃 시 0.5 경계로 보정한다. 정수 항목은 저장 시 검증한다.
+        if (meta.kind === "half" && n >= 0) {
+          const v = roundHalf(clamp(n, 0, meta.max));
+          e.target.value = String(v);
+          dayDraft.attOv[key] = String(v);
+          syncAttOverrideUi();
+          updateDaySheet();
+        }
+      });
+    });
+    $("dsAttRevertAll").addEventListener("click", revertAllAttendanceOverride);
 
     // 칩
     $("dsChips").innerHTML = ["기본"].concat(OVERRIDE_KEYS).map(k =>
@@ -1662,6 +1820,91 @@
 
   function nowHHMM() { const n = new Date(); return pad2(n.getHours()) + ":" + pad2(n.getMinutes()); }
 
+  // v1.18: 수동 수정 입력값 → attendanceOverrides 객체 (비어 있는 항목은 자동값 사용)
+  function draftAttendanceOverrideFromInputs() {
+    if (!dayDraft) return null;
+    const out = {};
+    for (const key of ATT_OV_KEYS) {
+      const raw = (dayDraft.attOv && dayDraft.attOv[key] != null) ? String(dayDraft.attOv[key]).trim() : "";
+      if (raw === "") continue;
+      const n = Number(raw);
+      if (!isFinite(n)) continue;
+      const meta = ATT_OV_META[key];
+      if (meta.kind === "half") out[key] = roundHalf(clamp(n, 0, meta.max));
+      else out[key] = clamp(Math.round(n), meta.min, meta.max);
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  function updateAttOverrideAutoHints(autoAtt) {
+    for (const key of ATT_OV_KEYS) {
+      const el = $("dsAtt_" + key), hint = $("dsAttAuto_" + key);
+      if (!el || !hint) continue;
+      let txt = "자동 --";
+      if (autoAtt) {
+        const raw = key === "work" ? autoAtt.work : key === "py" ? autoAtt.py : key === "hy" ? autoAtt.hy : key === "tg" ? autoAtt.tk : key === "yg" ? autoAtt.yg : autoAtt.ys;
+        const shown = (key === "py" || key === "hy") ? formatHours(raw) : ((key === "ys" && raw > 0 ? "+" : "") + raw);
+        txt = "자동 " + shown;
+      }
+      hint.textContent = txt;
+      el.placeholder = txt.replace("자동 ", "");
+    }
+  }
+
+  function syncAttOverrideUi() {
+    if (!dayDraft) return;
+    let count = 0;
+    for (const key of ATT_OV_KEYS) {
+      const manual = String(dayDraft.attOv[key] || "").trim() !== "";
+      if (manual) count++;
+      const item = document.querySelector('#dsAttGrid [data-att-ov-item="' + key + '"]');
+      const inp = $("dsAtt_" + key);
+      if (item) item.classList.toggle("manual", manual);
+      if (inp) inp.classList.toggle("manual", manual);
+      const tag = document.querySelector('#dsAttGrid [data-att-tag="' + key + '"]');
+      if (tag) {
+        tag.textContent = manual ? "수동 ↺" : "";
+        if (manual) tag.setAttribute("data-att-revert", key); else tag.removeAttribute("data-att-revert");
+      }
+    }
+    const hint = $("dsAttHint");
+    if (hint) hint.textContent = count ? "수동 항목 " + count + "개 · #8C5319" : "자동 계산";
+    const btn = $("dsAttRevertAll");
+    if (btn) btn.disabled = !(count || (state.attendanceOverrides && state.attendanceOverrides[dayDraft.date]));
+  }
+
+  function revertAttendanceOverrideItem(key) {
+    if (!dayDraft) return;
+    const k = dayDraft.date;
+    const cur = state.attendanceOverrides[k];
+    if (cur && Object.prototype.hasOwnProperty.call(cur, key)) {
+      delete cur[key];
+      if (!Object.keys(cur).length) delete state.attendanceOverrides[k];
+      save();
+      renderAll();
+    }
+    dayDraft.attOv[key] = "";
+    const el = $("dsAtt_" + key); if (el) el.value = "";
+    syncAttOverrideUi();
+    updateDaySheet();
+    showToast(ATT_OV_META[key].label + "을(를) 자동 계산으로 되돌렸습니다");
+  }
+
+  function revertAllAttendanceOverride() {
+    if (!dayDraft) return;
+    const k = dayDraft.date;
+    delete state.attendanceOverrides[k];
+    save();
+    for (const key of ATT_OV_KEYS) {
+      dayDraft.attOv[key] = "";
+      const el = $("dsAtt_" + key); if (el) el.value = "";
+    }
+    syncAttOverrideUi();
+    updateDaySheet();
+    renderAll();
+    showToast("근태 항목을 자동 계산으로 되돌렸습니다");
+  }
+
   function updateDaySheet() {
     if (!dayDraft) return;
     const k = dayDraft.date;
@@ -1699,6 +1942,7 @@
     } else $("dsSrc").innerHTML = "";
 
     // 미리보기
+    syncAttOverrideUi();
     const inRaw = $("dsIn").value.trim();
     const outRaw = $("dsOut").value.trim();
     const inValid = inRaw === "" || parseHHMM(inRaw) != null;
@@ -1708,23 +1952,29 @@
       main.textContent = "숫자 4자리로 입력해 주세요 (예: 2250 → 22:50).";
       main.classList.add("err");
       sub.textContent = "";
+      updateAttOverrideAutoHints(null);
       return;
     }
     main.classList.remove("err");
     const inT = normalizeTimeInput(inRaw), outT = normalizeTimeInput(outRaw);
     const previewGps = (inT || outT) ? { inTime: inT, outTime: outT } : null;
-    if (!previewGps) {
+    const autoAtt = dayAttendance(state.teamIndex, k, ov, previewGps, holiday, null);
+    updateAttOverrideAutoHints(autoAtt);
+    const a = applyAttendanceOverride(autoAtt, draftAttendanceOverrideFromInputs());
+    if (!previewGps && !a.hasManual) {
       main.textContent = "출퇴근 기록 없음 → 자동 근태 집계에서 제외";
     } else {
-      const a = dayAttendance(state.teamIndex, k, ov, previewGps, holiday);
       const parts = [];
-      if (a.worked) parts.push("출근 1일");
-      if (a.py > 0) parts.push("평연 " + formatHours(a.py));
-      if (a.hy > 0) parts.push("휴연 " + formatHours(a.hy));
-      if (a.tk > 0) parts.push("특근 +1");
-      if (a.yg > 0) parts.push("야근 +" + a.yg);
-      if (a.ys !== 0) parts.push("야시 " + (a.ys > 0 ? "+" : "") + a.ys);
-      main.textContent = "자동 근태 → " + (parts.length ? parts.join(" · ") : "집계 없음");
+      const mm = a.manual || {};
+      const seg = (key, text) => (key in mm) ? '<span class="manual">' + esc(text) + "</span>" : esc(text);
+      if (a.work > 0) parts.push(seg("work", "출근 " + a.work + "일"));
+      if (a.py > 0) parts.push(seg("py", "평연 " + formatHours(a.py)));
+      if (a.hy > 0) parts.push(seg("hy", "휴연 " + formatHours(a.hy)));
+      if (a.tk > 0) parts.push(seg("tg", "특근 +" + a.tk));
+      if (a.yg > 0) parts.push(seg("yg", "야근 +" + a.yg));
+      if (a.ys !== 0) parts.push(seg("ys", "야시 " + (a.ys > 0 ? "+" : "") + a.ys));
+      const prefix = a.hasManual ? "근태(수동 수정 반영) → " : "자동 근태 → ";
+      main.innerHTML = prefix + (parts.length ? parts.join(" · ") : "집계 없음");
     }
     let baseText;
     if (base === "휴" || base === "비") {
@@ -1756,9 +2006,35 @@
       showToast("메모 알람 시간은 09:30 형식으로 입력해 주세요");
       return;
     }
+    // v1.18: 근태 6항목 수동 수정값 검증·수집 (비어 있으면 자동 계산)
+    const attOv = {};
+    for (const key of ATT_OV_KEYS) {
+      const raw = (dayDraft.attOv[key] == null ? "" : String(dayDraft.attOv[key])).trim();
+      if (raw === "") continue;
+      const meta = ATT_OV_META[key];
+      const n = Number(raw);
+      if (!isFinite(n)) { showToast(meta.label + " 항목은 숫자로 입력해 주세요"); return; }
+      if (meta.kind === "half") {
+        if (n < 0 || n > 99) { showToast(meta.label + " 항목은 0~99 사이 0.5 단위로 입력해 주세요"); return; }
+        attOv[key] = roundHalf(n);
+      } else if (key === "ys") {
+        if (n !== Math.floor(n)) { showToast("야시 항목은 정수로 입력해 주세요 (예: -1, +1)"); return; }
+        if (n < -99 || n > 99) { showToast("야시 항목은 -99~99 사이 정수로 입력해 주세요"); return; }
+        attOv.ys = Math.round(n);
+      } else if (key === "work") {
+        if (n !== Math.floor(n)) { showToast("출근 항목은 정수로 입력해 주세요"); return; }
+        if (n < 0 || n > 1) { showToast("출근 항목은 0 또는 1만 입력할 수 있습니다"); return; }
+        attOv.work = Math.round(n);
+      } else {
+        if (n !== Math.floor(n)) { showToast(meta.label + " 항목은 정수로 입력해 주세요"); return; }
+        if (n < 0 || n > 99) { showToast(meta.label + " 항목은 0~99 사이 정수로 입력해 주세요"); return; }
+        attOv[key] = Math.round(n);
+      }
+    }
     // 근무 변경
     if (dayDraft.override) state.overrides[k] = dayDraft.override; else delete state.overrides[k];
     if (dayDraft.override === "반휴") state.halfDayParts[k] = dayDraft.half; else delete state.halfDayParts[k];
+    if (Object.keys(attOv).length) state.attendanceOverrides[k] = attOv; else delete state.attendanceOverrides[k];
     // 출퇴근 기록 (v1.7 수동 여부 규칙)
     const inT = normalizeTimeInput(inRaw), outT = normalizeTimeInput(outRaw);
     const existing = state.gpsRecords[k] || null;
@@ -1781,6 +2057,7 @@
     if (!dayDraft) return;
     const k = dayDraft.date;
     delete state.overrides[k];
+    delete state.attendanceOverrides[k];
     delete state.halfDayParts[k];
     delete state.gpsRecords[k];
     delete state.dayMemos[k];
@@ -1898,7 +2175,7 @@
   function openShareSheet() {
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.17과 JSON 백업 호환</div></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.18과 JSON 백업 호환</div></div>' +
       '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
       '<div class="setbox" style="margin-top:12px"><div class="row-between">' +
         '<div style="flex:1 1 auto;min-width:0"><div style="font-size:12.5px;font-weight:700">근태정보 표시</div>' +
@@ -1909,7 +2186,7 @@
         '<button class="btn primary" id="exportBtn">JSON 백업 내보내기</button>' +
         '<button class="btn" id="importBtn">JSON 백업 가져오기</button>' +
       "</div>" +
-      '<div class="note-small">메모와 근태 변경·출퇴근 기록은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5 백업 형식과 호환되어 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일도 이 웹 앱에서 가져올 수 있습니다.</div>' +
+      '<div class="note-small">메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.18 백업 형식과 호환되어(수동 근태 attendanceOverrides 포함) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.</div>' +
       '<div class="setbox"><div class="setbox-title">아이폰(웹)에서 지원하지 않는 안드로이드 전용 기능</div>' +
         '<div class="note-small" style="margin-top:0">백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 iOS 웹 환경 한계로 제외되어 안드로이드 APK 버전에서만 지원됩니다. 출퇴근 시간은 날짜를 눌러 수동으로 입력할 수 있습니다.</div>' +
       "</div>" +
@@ -1976,7 +2253,7 @@
       "</div>" +
 
       '<div class="setbox"><div class="setbox-title">전체 초기화</div>' +
-        '<div class="note-small" style="margin-top:0">메모·근무 변경·출퇴근 기록·공휴일 설정을 모두 비웁니다. 되돌릴 수 없으니 먼저 JSON 백업을 받아 두세요.</div>' +
+        '<div class="note-small" style="margin-top:0">메모·근무 변경·출퇴근 기록·근태 항목 수동 수정·공휴일 설정을 모두 비웁니다. 되돌릴 수 없으니 먼저 JSON 백업을 받아 두세요.</div>' +
         '<div class="row-between" style="margin-top:8px"><button class="btn-xs" id="setExport">백업 받기</button><button class="btn-xs" id="setResetAll" style="color:var(--holiday);border-color:#FECACA">전체 초기화</button></div>' +
       "</div>" +
       '<div style="height:12px"></div>';
@@ -2056,6 +2333,14 @@
     root.selectedTeam = legacyTeamName(state.teamIndex);
     root.teamIndex = state.teamIndex;
     root.overrides = Object.assign({}, state.overrides);
+    // v1.18: 일별 근태 6항목 수동 수정 (날짜 → 수동 수정된 항목만)
+    root.attendanceOverrides = {};
+    for (const k of Object.keys(state.attendanceOverrides || {})) {
+      const o = state.attendanceOverrides[k];
+      if (!o || typeof o !== "object") continue;
+      const c = normalizeAttendanceOverride(o);
+      if (c) root.attendanceOverrides[k] = c;
+    }
     root.overrideLabels = Object.assign({}, state.overrideLabels);
     root.halfDayParts = Object.assign({}, state.halfDayParts);
     root.dayMemos = Object.assign({}, state.dayMemos);
@@ -2098,18 +2383,69 @@
   }
 
   // 안드로이드 Storage.kt importJson + 기존 웹 백업 호환
+  const BACKUP_KNOWN_KEYS = [
+    "selectedTeam", "overrides", "attendanceOverrides", "dayMemos", "monthlyMemos", "memos", "events", "gpsRecords", "gpsSettings",
+    "annualBase", "holidayCustom", "holidayHidden", "holidayCache", "halfDayParts", "teamsScale", "memoTimes",
+    "calendarEventIds", "preset", "presetId", "teamIndex", "attendanceDisplay", "overrideLabels", "companyHolidays",
+    "extraHolidays", "calendarImportedEventIds", "shiftAlarmGroups", "shiftAlarmManualOffUsesRestGroup", "joinDate",
+    "team", "monthMemos"
+  ];
+  function isBackupJsonObject(root) {
+    if (!root || typeof root !== "object" || Array.isArray(root)) return false;
+    return BACKUP_KNOWN_KEYS.some(k => Object.prototype.hasOwnProperty.call(root, k));
+  }
+
+  // v1.18: 단일 일정 메모 JSON (안드로이드 MemoShare — {app:"jshift", type:"memo", version:1, date, memo, alarm})
+  function parseSingleMemoJson(root) {
+    if (!root || typeof root !== "object" || Array.isArray(root)) return null;
+    if (String(root.app || "") !== "jshift" || String(root.type || "") !== "memo") return null;
+    const date = String(root.date || "").trim();
+    if (!isValidDateKey(date)) return null;
+    const memo = String(root.memo == null ? "" : root.memo).trim().slice(0, 2000);
+    const alarmRaw = String(root.alarm == null ? "" : root.alarm).trim();
+    const alarm = alarmRaw && parseHHMM(normalizeTimeInput(alarmRaw)) != null ? normalizeTimeInput(alarmRaw) : "";
+    if (!memo && !alarm) return null;
+    return { date, memo, alarm };
+  }
+  function mergeMemoText(existing, incoming) {
+    const oldT = String(existing == null ? "" : existing).trim();
+    const newT = String(incoming == null ? "" : incoming).trim();
+    if (!newT) return oldT;
+    if (!oldT) return newT;
+    if (oldT === newT || oldT.indexOf(newT) >= 0) return oldT;
+    return oldT + "\n" + newT;
+  }
+  function applySingleMemo(m) {
+    if (!m || !isValidDateKey(m.date)) return null;
+    const existing = String(state.dayMemos[m.date] || "");
+    const merged = mergeMemoText(existing, m.memo);
+    if (m.memo && merged !== existing) state.dayMemos[m.date] = merged;
+    if (m.alarm) state.memoTimes[m.date] = m.alarm;
+    save();
+    renderAll();
+    return { date: m.date, memo: state.dayMemos[m.date] || "", alarm: state.memoTimes[m.date] || "" };
+  }
+  function backupPreviewInfo(root) {
+    const cnt = o => (o && typeof o === "object") ? Object.keys(o).length : 0;
+    const parts = [];
+    if (root.version != null) parts.push("형식 v" + root.version);
+    if (root.exportedAt) parts.push("내보낸 시각 " + String(root.exportedAt).replace("T", " "));
+    let dateMemoCount = cnt(root.dayMemos);
+    if (!dateMemoCount && root.memos && typeof root.memos === "object") {
+      const ks = Object.keys(root.memos);
+      if (ks.some(k => isValidDateKey(k))) dateMemoCount = ks.filter(k => isValidDateKey(k)).length;
+    }
+    parts.push("날짜 메모 " + dateMemoCount + "개");
+    parts.push("출퇴근 기록 " + cnt(root.gpsRecords) + "개");
+    parts.push("근무 변경 " + cnt(root.overrides) + "개");
+    parts.push("수동 근태 " + cnt(root.attendanceOverrides) + "일");
+    return parts.join(" · ");
+  }
+
   function importJsonString(raw) {
     let root;
     try { root = JSON.parse(raw); } catch (e) { return null; }
-    if (!root || typeof root !== "object" || Array.isArray(root)) return null;
-    const hasAny = [
-      "selectedTeam", "overrides", "dayMemos", "monthlyMemos", "memos", "events", "gpsRecords", "gpsSettings",
-      "annualBase", "holidayCustom", "holidayHidden", "holidayCache", "halfDayParts", "teamsScale", "memoTimes",
-      "calendarEventIds", "preset", "presetId", "teamIndex", "attendanceDisplay", "overrideLabels", "companyHolidays",
-      "extraHolidays", "calendarImportedEventIds", "shiftAlarmGroups", "shiftAlarmManualOffUsesRestGroup", "joinDate",
-      "team", "monthMemos"
-    ].some(k => Object.prototype.hasOwnProperty.call(root, k));
-    if (!hasAny) return null;
+    if (!isBackupJsonObject(root)) return null;
 
     const next = normalizeState(state); // 기존 값에서 시작 (백업에 없는 항목은 유지)
 
@@ -2129,6 +2465,15 @@
         if (!isValidDateKey(k)) continue;
         const o = normalizeOverride(root.overrides[k]);
         if (o) next.overrides[k] = o;
+      }
+    }
+    // v1.18: attendanceOverrides (없는 v1~v5 백업은 기존 값 유지)
+    if (root.attendanceOverrides && typeof root.attendanceOverrides === "object") {
+      next.attendanceOverrides = {};
+      for (const k of Object.keys(root.attendanceOverrides)) {
+        if (!isValidDateKey(k)) continue;
+        const o = normalizeAttendanceOverride(root.attendanceOverrides[k]);
+        if (o) next.attendanceOverrides[k] = o;
       }
     }
     if (root.halfDayParts && typeof root.halfDayParts === "object") {
@@ -2274,6 +2619,7 @@
       teamLabel: TEAMS[state.teamIndex],
       presetTitle: PRESET_SHORT,
       overrideCount: Object.keys(state.overrides).length,
+      attendanceOverrideCount: Object.keys(state.attendanceOverrides).length,
       dayMemoCount: Object.keys(state.dayMemos).length,
       monthlyMemoCount: Object.keys(state.monthlyMemos).length,
       gpsRecordCount: Object.keys(state.gpsRecords).length,
@@ -2389,16 +2735,47 @@
       if (an) openAnnualDialog();
     });
 
-    // 파일 가져오기
+    // 파일 가져오기 (v1.18: 단일 메모 JSON / 전체 백업 JSON 분기 + 각각 확인 후 반영)
     $("importFile").addEventListener("change", e => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        const summary = importJsonString(String(r.result || ""));
+        const text = String(r.result || "");
+        let root = null;
+        try { root = JSON.parse(text); } catch (err) { root = null; }
+        const single = parseSingleMemoJson(root);
+        if (single) {
+          const cur = String(state.dayMemos[single.date] || "");
+          const merged = mergeMemoText(cur, single.memo);
+          const lines = ["제이달력 일정 메모를 이 날짜에 반영할까요?", "", "날짜: " + single.date + " (" + DOW_KO[dowOf(single.date)] + ")"];
+          if (single.memo) lines.push("메모: " + single.memo.slice(0, 200));
+          if (single.alarm) lines.push("알람 시간: " + single.alarm);
+          if (cur && merged !== cur) lines.push("", "기존 메모 뒤에 줄을 바꿔 이어 붙입니다.");
+          if (confirm(lines.join("\n"))) {
+            applySingleMemo(single);
+            closeSheet();
+            const d = parseYmd(single.date);
+            curYear = d.getFullYear(); curMonth = d.getMonth();
+            switchTab("calendar");
+            showToast(single.date + " 메모를 반영했습니다");
+          }
+          $("importFile").value = "";
+          return;
+        }
+        if (!isBackupJsonObject(root)) {
+          showToast("제이달력 일정/백업 파일이 아닙니다");
+          $("importFile").value = "";
+          return;
+        }
+        if (!confirm("JSON 백업을 복원할까요?\n\n" + backupPreviewInfo(root) + "\n\n백업에 없는 항목은 지금 값을 유지합니다.")) {
+          $("importFile").value = "";
+          return;
+        }
+        const summary = importJsonString(text);
         if (summary) {
           closeSheet();
-          showToast("백업 복원 완료 · " + summary.presetTitle + " · " + summary.teamLabel + " · 메모 " + summary.dayMemoCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일");
+          showToast("백업 복원 완료 · " + summary.presetTitle + " · " + summary.teamLabel + " · 메모 " + summary.dayMemoCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일");
           switchTab(activeTab);
         } else {
           showToast("올바른 백업 파일이 아닙니다");
@@ -2431,13 +2808,15 @@
     setState: (s) => { state = normalizeState(s); save(); renderAll(); },
     calcExtraHours, formatHours, fmtNum,
     parseHHMM, normalizeTimeInput, formatMinutes,
-    baseShift, computeDayAttendance, dayAttendance, attendanceLine,
+    baseShift, computeDayAttendance, computeDayAttendanceAuto, dayAttendance, attendanceLine, attendanceLineHtml,
     calcLeave, attendancePeriod, countsForRange, attendancePeriodFor: attendancePeriod,
     showAutoSpecialWorkBadge, holidaysMap, gridWeeks, calcLeaveFor: calcLeave,
     exportJsonString, importJsonString,
+    normalizeAttendanceOverride, applyAttendanceOverride,
+    parseSingleMemoJson, applySingleMemo, mergeMemoText, isBackupJsonObject, backupPreviewInfo,
     openDaySheet, closeSheet, openOverviewSheet, openTeamSheet, openShareSheet, openSettingsSheet, openAnnualDialog,
     switchTab, changeMonth, goToday, renderAll,
-    OVERRIDE_KEYS, CYCLE, TEAMS, OFFSETS, PRESET_ANCHOR
+    OVERRIDE_KEYS, ATT_OV_KEYS, CYCLE, TEAMS, OFFSETS, PRESET_ANCHOR
   };
 })();
 </script>
