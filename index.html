@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.20</title>
+<title>제이달력 v1.23</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -604,12 +604,12 @@
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.20 — 제이달력 안드로이드 v1.20 (ShiftEngine.kt / Storage.kt) 포팅
+   제이달력 웹 v1.23 — 제이달력 안드로이드 v1.23 (ShiftEngine.kt / Storage.kt / CalendarShareHelper.kt) 포팅
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.20";
+  const APP_VERSION = "1.23";
   const APP_ID = "com.jei.lgdshift";
   const STORE_KEY = "j_shift_web_v2";
   const LEGACY_KEY = "j_shift_web_v1";
@@ -1129,6 +1129,17 @@
     return computeDayAttendance(base, shiftTime, dateKey, override, gps, holidayName, attOv);
   }
 
+  // v1.21: 달력 PNG 날짜 칸 근태 한 줄 — 항목별 조각(수동/자동 색상 구분용). 안드로이드 ShiftEngine.attendanceLineParts 와 동일 규칙
+  function attendanceLineParts(a) {
+    const parts = [];
+    if (a.py > 0) parts.push({ text: "평연 " + formatHours(a.py), field: "py" });
+    if (a.hy > 0) parts.push({ text: "휴연 " + formatHours(a.hy), field: "hy" });
+    if (a.tk > 0) parts.push({ text: a.tk === 1 ? "특근" : "특근 " + a.tk, field: "tg" });
+    if (a.yg > 0) parts.push({ text: "야근 " + a.yg, field: "yg" });
+    if (a.ys !== 0) parts.push({ text: "야시 " + (a.ys > 0 ? "+" : "") + a.ys, field: "ys" });
+    return parts;
+  }
+
   function attendanceLine(a) {
     const parts = [];
     if (a.py > 0) parts.push("평연 " + formatHours(a.py));
@@ -1191,12 +1202,15 @@
     const hmap = holidaysMap();
     if (attendanceOverrides === undefined) attendanceOverrides = (state.attendanceOverrides || {});
     let work = 0, py = 0, hy = 0, tk = 0, yg = 0, ys = 0, manualDays = 0;
+    // v1.21: 달력 PNG 요약표 수동 항목 색상 구분용 — 기간 중 수동 수정된 항목 모음(안드로이드 AttendancePeriod.manualFields)
+    const manualFields = {};
     let date = start;
     while (date <= end) {
       const r = dayAttendance(teamIndex, date, overrides[date] || null, gpsRecords[date] || null, hmap[date] || null, attendanceOverrides[date] || null);
       work += r.work;
       py += r.py; hy += r.hy; tk += r.tk; yg += r.yg; ys += r.ys;
       if (attendanceOverrides[date]) manualDays += 1;
+      if (r.manual) for (const mk of Object.keys(r.manual)) if (r.manual[mk]) manualFields[mk] = true;
       date = addDays(date, 1);
     }
     const leave = calcLeave(targetYm, end, overrides, annualBase);
@@ -1206,6 +1220,7 @@
       label: tm + "월 근태 (" + pm + "/20 ~ " + tm + "/19)",
       rangeText: pm + "/20 ~ " + tm + "/19",
       summary: { work, py: round1(py), hy: round1(hy), tk, yg, ys, manualDays },
+      manualFields,
       leave
     };
   }
@@ -1581,7 +1596,7 @@
       "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
     b = crits.map(c => '<div class="crit"><span class="dot">·</span><span>' + esc(c) + "</span></div>").join("");
-    h += card("근태 계산 기준 (v1.20 · 실제 출퇴근 기록 기준)", b);
+    h += card("근태 계산 기준 (v1.23 · 실제 출퇴근 기록 기준)", b);
 
     // 4) 이번 달 타일
     b = '<div class="stat-tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
@@ -2226,7 +2241,7 @@
     $("sheet").classList.remove("fill", "ds-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.20와 JSON 백업 호환</div></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.23와 JSON 백업 호환</div></div>' +
       '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
       '<div class="setbox" style="margin-top:12px"><div class="row-between">' +
         '<div style="flex:1 1 auto;min-width:0"><div style="font-size:12.5px;font-weight:700">근태정보 표시</div>' +
@@ -2234,6 +2249,15 @@
         '<label class="switch"><input type="checkbox" id="shareAttToggle"' + (state.attendanceDisplay ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label>' +
       "</div></div>" +
       '<div class="setbox bk-opt-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목</div>' + backupOptsRowsHtml("share") + "</div>" +
+      '<div class="setbox" id="imgShareBox"><div class="setbox-title">달력 이미지(PNG) 저장 · 공유</div>' +
+        '<div class="note-small" style="margin-top:0" id="shareImgOptText">' + esc(imageOptsText()) + '</div>' +
+        '<div class="btn-row" style="flex-direction:column">' +
+          (imageShareSupported()
+            ? '<button class="btn primary" id="shareImageBtn">달력 이미지 저장하고 바로 공유</button>' +
+              '<button class="btn" id="saveImageOnlyBtn">이미지 저장만 (.png 다운로드)</button>'
+            : '<button class="btn primary" id="shareImageBtn">달력 이미지(PNG) 저장</button>') +
+        '</div>' +
+      '</div>' +
       undoBoxHtml +
       '<div class="btn-row" style="flex-direction:column">' +
         (backupFileShareSupported()
@@ -2242,7 +2266,7 @@
           : '<button class="btn primary" id="exportBtn">JSON 백업 내보내기</button>') +
         '<button class="btn" id="importBtn">JSON 백업 가져오기</button>' +
       "</div>" +
-      '<div class="note-small">' + (backupFileShareSupported() ? "이 브라우저는 파일 공유를 지원합니다. [저장하고 바로 공유]를 누르면 .json 파일을 저장한 뒤 공유 시트(카카오톡·에어드롭·파일에 저장 등)가 바로 열립니다. " : "") + "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.20 백업 형식과 호환되어(수동 근태 attendanceOverrides 포함) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.</div>" +
+      '<div class="note-small">' + (backupFileShareSupported() ? "이 브라우저는 파일 공유를 지원합니다. [저장하고 바로 공유]를 누르면 .json 파일을 저장한 뒤 공유 시트(카카오톡·에어드롭·파일에 저장 등)가 바로 열립니다. " : "") + "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.23 백업 형식과 호환되어(수동 근태 attendanceOverrides 포함) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.</div>" +
       '<div class="setbox"><div class="setbox-title">아이폰(웹)에서 지원하지 않는 안드로이드 전용 기능</div>' +
         '<div class="note-small" style="margin-top:0">백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 iOS 웹 환경 한계로 제외되어 안드로이드 APK 버전에서만 지원됩니다. 출퇴근 시간은 날짜를 눌러 수동으로 입력할 수 있습니다.</div>' +
       "</div>" +
@@ -2260,6 +2284,11 @@
     $("exportBtn").addEventListener("click", () => { if (shareSupported) exportBackup("share"); else exportBackup("download"); });
     if ($("exportSaveOnlyBtn")) $("exportSaveOnlyBtn").addEventListener("click", () => exportBackup("download"));
     $("importBtn").addEventListener("click", () => $("importFile").click());
+    const imgOpts = () => ({ ym: currentYm(), includeMemo: !!backupOpts.memo, includeAttendance: !!backupOpts.attendance });
+    if ($("shareImageBtn")) $("shareImageBtn").addEventListener("click", () => {
+      exportCalendarImage(imageShareSupported() ? "share" : "download", imgOpts());
+    });
+    if ($("saveImageOnlyBtn")) $("saveImageOnlyBtn").addEventListener("click", () => exportCalendarImage("download", imgOpts()));
     if ($("undoRestoreBtn")) $("undoRestoreBtn").addEventListener("click", () => {
       if (undoLastRestore()) openShareSheet();
     });
@@ -2314,7 +2343,7 @@
         '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.<br/>※ iOS 웹 환경 한계로 백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 안드로이드 APK 버전에서만 지원됩니다.</div>' +
       "</div>" +
 
-      '<div class="setbox bk-opt-box"><div class="setbox-title" style="margin-bottom:4px">JSON 백업 포함 항목</div>' + backupOptsRowsHtml("set") + "</div>" +
+      '<div class="setbox bk-opt-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목 (JSON · 달력 이미지)</div>' + backupOptsRowsHtml("set") + "</div>" +
 
       '<div class="setbox"><div class="setbox-title">전체 초기화</div>' +
         '<div class="note-small" style="margin-top:0">메모·근무 변경·출퇴근 기록·근태 항목 수동 수정·공휴일 설정을 모두 비웁니다. 되돌릴 수 없으니 먼저 JSON 백업을 받아 두세요.</div>' +
@@ -2373,26 +2402,33 @@
   let backupOpts = Object.assign({}, BACKUP_OPT_DEFAULT);
   function backupOptsRowsHtml(prefix) {
     return '<label class="bk-opt-row" for="' + prefix + 'BkMemo"><input type="checkbox" id="' + prefix + 'BkMemo"' + (backupOpts.memo ? " checked" : "") + " />" +
-        '<span class="bk-opt-text">메모 포함<span class="bk-opt-sub">날짜 메모 · 월별 메모 · 메모 알람 시간</span></span></label>' +
+        '<span class="bk-opt-text">메모 포함<span class="bk-opt-sub">날짜 메모 · 월별 메모 · 메모 알람 시간 · 달력 이미지(PNG) 메모</span></span></label>' +
       '<label class="bk-opt-row" for="' + prefix + 'BkAtt"><input type="checkbox" id="' + prefix + 'BkAtt"' + (backupOpts.attendance ? " checked" : "") + " />" +
-        '<span class="bk-opt-text">근태 포함<span class="bk-opt-sub">출퇴근 기록(gpsRecords) · 수동 근태(attendanceOverrides)</span></span></label>' +
+        '<span class="bk-opt-text">근태 포함 (이미지·JSON 백업)<span class="bk-opt-sub">출퇴근 기록(gpsRecords) · 수동 근태(attendanceOverrides) · 달력 이미지(PNG) 출퇴근 시간·근태·연차</span></span></label>' +
       '<div class="note-small" id="' + prefix + 'BkHint">' + esc(backupOptsHint()) + "</div>";
   }
   function backupOptsHint() {
-    if (backupOpts.memo && backupOpts.attendance) return "둘 다 ON · 일정 변경·메모·출퇴근 기록·수동 근태를 모두 백업합니다.";
+    if (backupOpts.memo && backupOpts.attendance) return "둘 다 ON · 일정 변경·메모·출퇴근 기록·수동 근태를 모두 백업하고, 달력 이미지(PNG)에도 메모와 출퇴근 시간·근태·연차를 표시합니다.";
     const off = [];
     if (!backupOpts.memo) off.push("메모");
     if (!backupOpts.attendance) off.push("출퇴근 기록·수동 근태");
     let hint = off.join(" · ") + " 제외하고 백업합니다.";
-    if (!backupOpts.attendance) hint += " (출퇴근 시각·근태 항목은 JSON에 들어가지 않습니다)";
-    if (!backupOpts.memo) hint += " (메모·메모 알람 시간은 JSON에 들어가지 않습니다)";
+    if (!backupOpts.attendance) hint += " (출퇴근 시각·근태 항목은 JSON에 들어가지 않고, 달력 이미지에서는 출퇴근 시간·근태 값을 비웁니다 · 요약표 틀·라벨은 유지)";
+    if (!backupOpts.memo) hint += " (메모·메모 알람 시간은 JSON에 들어가지 않고, 달력 이미지에서도 월별·날짜 메모를 빼고 그립니다)";
     return hint;
   }
   function bindBackupOpts(prefix) {
     const m = $(prefix + "BkMemo"), a = $(prefix + "BkAtt");
-    const refresh = () => { const h = $(prefix + "BkHint"); if (h) h.textContent = backupOptsHint(); };
+    const refresh = () => {
+      const h = $(prefix + "BkHint"); if (h) h.textContent = backupOptsHint();
+      const im = $("shareImgOptText"); if (im) im.textContent = imageOptsText();
+    };
     if (m) m.addEventListener("change", e => { backupOpts.memo = e.target.checked; refresh(); });
     if (a) a.addEventListener("change", e => { backupOpts.attendance = e.target.checked; refresh(); });
+  }
+  function imageOptsText() {
+    return "지금 보고 있는 " + curYear + ". " + pad2(curMonth + 1) + " 달력 화면 전체를 이미지로 만듭니다 · 메모 " + (backupOpts.memo ? "ON (월별 메모 바 · 날짜 메모 #FEF9C3 음영)" : "OFF (월별 메모 바 생략 · 날짜 메모 제외)") +
+      " · 근태 " + (backupOpts.attendance ? "ON (출퇴근 시간·근태 한 줄·하단 요약표 숫자 표시)" : "OFF (출퇴근·근태 한 줄 제외 · 하단 요약표는 틀·라벨만 유지하고 값 공백)") + " · 위 두 체크박스를 따릅니다.";
   }
   function presetJson() {
     return {
@@ -2514,6 +2550,728 @@
       else showToast("JSON 백업을 저장했습니다 · 공유 시트를 열지 못했습니다");
       return { downloaded: true, share: res };
     });
+  }
+
+  // ───────────────────────── v1.21~v1.23: 달력 이미지(PNG) 저장 · 공유 (CalendarShareHelper.kt 이식) ─────────────────────────
+  //  - 1080px 폭 Canvas 2D 로 실제 달력 화면 전체 구성을 그린다.
+  //    상단: YYYY. MM + 내 조 칩 → [월별 메모 바: 주황 #EA580C 굵게 · 최대 2줄 · 메모 포함 OFF 면 통째로 생략] →
+  //          서브타이틀(LG디스플레이 · 5조 3교대 — 내 조 중복 없음) + 근속(주황) + 우상단 s.h joo 서명 1곳
+  //    중간: 요일 헤더 → 달력 전체(두 자리 날짜 + 이중 배지 · 최소 간격 minTopGap · 메모 #FEF9C3 음영 · 출퇴근·근태 한 줄)
+  //    하단: N월 근태 8칸 요약표 + 우측 v1.23 + 푸터 `제이달력 v1.23` (우측 s.h joo 중복 없음)
+  //  - `메모 포함` OFF → 월별 메모 바 통째로 생략(빈 공간 없음) + 날짜 칸 메모 제외.
+  //  - `근태 포함` OFF → 날짜 칸 출퇴근 시간·근태 한 줄 제외 + 하단 요약표는 틀·라벨만 유지하고 값 8칸 공백.
+  const PNG_WIDTH = 1080;
+  const PNG_PADDING = 40;
+  const PNG_CELL_HEIGHT = 272;
+  const PNG_WEEKDAY_HEIGHT = 54;
+  const PNG_FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif';
+  const PNG_SIGNATURE_FONT = '"Snell Roundhand", "Apple Chancery", "Segoe Script", cursive';
+  const PNG_COLORS = {
+    background: "#FFFFFF", coolBackground: "#F8FAFC", gridLine: "#E2E8F0",
+    textPrimary: "#0F172A", textSecondary: "#475569", textMuted: "#94A3B8",
+    slate: "#4A6FA5", navy: "#1F2D4A", amber: "#D99B26", accent: "#EA580C", accentLight: "#F97316",
+    todayBackground: "#FFF3E8", holiday: "#DC2626", saturday: "#4A6FA5", rose: "#B87A86", roseBackground: "#F5E7EA",
+    softBackground: "#F1F5F9", outMonthBackground: "#FAFBFC",
+    gpsAuto: "#64748B", gpsManual: "#8C5319", attLine: "#0F766E", dayMemo: "#1E293B", memoHighlight: "#FEF9C3",
+    teamChipBackground: "#EEF3F9", teamChipBorder: "#BFD0E4", teamChipText: "#1F2D4A",
+    attBorder: "#E2E8F0", attDivider: "#F1F5F9", attHeadBackground: "#F1F5F9", attHeadText: "#64748B",
+    attTitleText: "#475569", attValueText: "#0F172A", attAccentBackground: "#F0F9FF", attAccentText: "#0C4A6E"
+  };
+  const PNG_BADGE_COLORS = {
+    "전": { bg: "#D99B26", fg: "#1F2D4A" },
+    "후": { bg: "#4A6FA5", fg: "#FFFFFF" },
+    "야": { bg: "#1F2D4A", fg: "#FFFFFF" },
+    "휴": { bg: "#F5E7EA", fg: "#B87A86" },
+    "주": { bg: "#0D9488", fg: "#FFFFFF" },
+    "비": { bg: "#E2E8F0", fg: "#64748B" },
+    "연차": { bg: "#10B981", fg: "#FFFFFF", isOverride: true },
+    "반휴": { bg: "#34D399", fg: "#FFFFFF", isOverride: true },
+    "공가": { bg: "#0EA5E9", fg: "#FFFFFF", isOverride: true },
+    "하계휴가": { bg: "#14B8A6", fg: "#FFFFFF", isOverride: true },
+    "조출": { bg: "#F59E0B", fg: "#1F2D4A", isOverride: true },
+    "연장": { bg: "#8B5CF6", fg: "#FFFFFF", isOverride: true },
+    "특근": { bg: "#F97316", fg: "#FFFFFF", isOverride: true }
+  };
+  function pngFont(px, bold) { return (bold ? "700 " : "400 ") + px + "px " + PNG_FONT_FAMILY; }
+  function pngHexToRgba(hex, a) {
+    const h = String(hex).replace("#", "");
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  }
+  function pngWithAlpha(hex, alpha) {
+    if (alpha == null || alpha >= 255) return hex;
+    return pngHexToRgba(hex, Math.max(0, alpha) / 255);
+  }
+  function pngRoundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+  function pngFillRoundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth) {
+    pngRoundRectPath(ctx, x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 2; ctx.stroke(); }
+  }
+  function pngEllipsize(ctx, text, maxWidth) {
+    const s = String(text == null ? "" : text);
+    if (ctx.measureText(s).width <= maxWidth) return s;
+    const ell = "…";
+    let lo = 0, hi = s.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (ctx.measureText(s.slice(0, mid) + ell).width <= maxWidth) lo = mid; else hi = mid - 1;
+    }
+    return lo <= 0 ? ell : s.slice(0, lo) + ell;
+  }
+  function pngWrapLines(ctx, text, maxWidth, maxLines) {
+    const src = String(text == null ? "" : text).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const lines = [];
+    for (const para of src.split("\n")) {
+      if (!para.length) { lines.push(""); continue; }
+      let line = "";
+      for (const ch of Array.from(para)) {
+        if (line === "" || ctx.measureText(line + ch).width <= maxWidth) line += ch;
+        else { lines.push(line); line = ch; }
+      }
+      lines.push(line);
+    }
+    if (lines.length <= maxLines) return lines;
+    const out = lines.slice(0, maxLines);
+    out[maxLines - 1] = pngEllipsize(ctx, out[maxLines - 1] + "…", maxWidth);
+    return out;
+  }
+  // 안드로이드 Paint.letterSpacing 은 '글자 크기 대비 em 비율' 이다 (v1.23 핫픽스: dp 를 곱하면 안 됨).
+  // 여기서는 글자 하나씩 그리며 픽셀 간격 = -(비율 × 글자 크기) 로 계산한다 — 과도한 음수 자간(겹침·역순) 방지.
+  function pngMeasureSpaced(ctx, text, spacing) {
+    const chars = Array.from(String(text == null ? "" : text));
+    let w = 0;
+    for (let i = 0; i < chars.length; i++) w += ctx.measureText(chars[i]).width + (i < chars.length - 1 ? spacing : 0);
+    return w;
+  }
+  function pngDrawSpaced(ctx, text, x, y, spacing) {
+    const chars = Array.from(String(text == null ? "" : text));
+    if (!chars.length) return 0;
+    let cx = x;
+    for (let i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], cx, y);
+      cx += ctx.measureText(chars[i]).width + spacing;
+    }
+    return cx - x - spacing;
+  }
+  function pngEllipsizeSpaced(ctx, text, maxWidth, spacing) {
+    const s = String(text == null ? "" : text);
+    if (pngMeasureSpaced(ctx, s, spacing) <= maxWidth) return s;
+    const ell = "…";
+    let acc = "";
+    for (const ch of Array.from(s)) {
+      if (pngMeasureSpaced(ctx, acc + ch + ell, spacing) > maxWidth) break;
+      acc += ch;
+    }
+    return acc + ell;
+  }
+
+  function pngDrawSignature(ctx, rightX, baseline, size) {
+    ctx.save();
+    ctx.font = "italic 700 " + size + "px " + PNG_SIGNATURE_FONT;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    const prefix = "s.h ", accent = "j", suffix = "oo";
+    const wPrefix = ctx.measureText(prefix).width;
+    const wAccent = ctx.measureText(accent).width;
+    const wSuffix = ctx.measureText(suffix).width;
+    const total = wPrefix + wAccent + wSuffix;
+    ctx.translate(rightX, baseline);
+    ctx.rotate(-3 * Math.PI / 180);
+    let x = -total;
+    ctx.fillStyle = PNG_COLORS.slate;
+    ctx.fillText(prefix, x, 0); x += wPrefix;
+    ctx.fillStyle = PNG_COLORS.accent;
+    ctx.lineWidth = Math.max(0.6, size * 0.028);
+    ctx.strokeStyle = PNG_COLORS.accent;
+    ctx.strokeText(accent, x, 0);
+    ctx.fillText(accent, x, 0); x += wAccent;
+    ctx.fillStyle = PNG_COLORS.slate;
+    ctx.fillText(suffix, x, 0);
+    ctx.restore();
+  }
+
+  function pngDrawBadge(ctx, cx, cy, label, alpha, o) {
+    o = o || {};
+    const colors = PNG_BADGE_COLORS[label] || { bg: null, fg: PNG_COLORS.textPrimary, isOverride: false };
+    const display = o.displayText != null ? o.displayText : label;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (colors.isOverride) {
+      ctx.font = pngFont(o.fontSize || 21, true);
+      const textWidth = ctx.measureText(display).width;
+      const width = o.fixedWidth != null ? o.fixedWidth : Math.max(textWidth + 14, 44);
+      const boxHeight = o.height != null ? o.height : 34;
+      const cornerRadius = o.cornerRadius != null ? o.cornerRadius : 6;
+      pngFillRoundRect(ctx, cx - width / 2, cy - boxHeight / 2, width, boxHeight, cornerRadius, pngWithAlpha(colors.bg, alpha));
+    } else {
+      if (colors.bg) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, o.radius || 24, 0, Math.PI * 2);
+        ctx.fillStyle = pngWithAlpha(colors.bg, alpha);
+        ctx.fill();
+      }
+      ctx.font = pngFont(o.fontSize || 24, true);
+    }
+    ctx.fillStyle = pngWithAlpha(colors.fg, alpha);
+    ctx.fillText(display, cx, cy);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
+
+  // 날짜 칸 출퇴근 시간 한 줄 — 자동 #64748B · 수동 #8C5319 (구간별 색상)
+  function pngDrawGpsLine(ctx, left, baseline, maxRight, gps, alpha, dp) {
+    const fs = 7.5 * dp;
+    const sp = -0.35 * dp;
+    ctx.font = pngFont(fs, true);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    const inText = gps.inTime || "--:--";
+    const outText = gps.outTime || "";
+    const display = inText + "~" + outText;
+    if (pngMeasureSpaced(ctx, display, sp) > maxRight - left) {
+      ctx.fillStyle = pngWithAlpha(PNG_COLORS.gpsAuto, alpha);
+      pngDrawSpaced(ctx, pngEllipsizeSpaced(ctx, display, maxRight - left, sp), left, baseline, sp);
+      return;
+    }
+    const inColor = gps.inManual ? PNG_COLORS.gpsManual : PNG_COLORS.gpsAuto;
+    const sepColor = (gps.inManual || gps.outManual) ? PNG_COLORS.gpsManual : PNG_COLORS.gpsAuto;
+    const outColor = gps.outManual ? PNG_COLORS.gpsManual : PNG_COLORS.gpsAuto;
+    let x = left;
+    ctx.fillStyle = pngWithAlpha(inColor, alpha);
+    x += pngDrawSpaced(ctx, inText, x, baseline, sp);
+    ctx.fillStyle = pngWithAlpha(sepColor, alpha);
+    x += pngDrawSpaced(ctx, "~", x, baseline, sp);
+    ctx.fillStyle = pngWithAlpha(outColor, alpha);
+    pngDrawSpaced(ctx, outText, x, baseline, sp);
+  }
+
+  // 날짜 칸 근태 한 줄 — 수동 수정 항목 #8C5319 · 자동 항목 #0F766E, " · " 구분
+  function pngDrawAttendanceLine(ctx, left, baseline, maxRight, parts, manual, alpha, dp) {
+    const fs = 7.5 * dp;
+    const sp = -0.3 * dp;
+    ctx.font = pngFont(fs, true);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    let x = left;
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      ctx.fillStyle = pngWithAlpha(manual && manual[part.field] ? PNG_COLORS.gpsManual : PNG_COLORS.attLine, alpha);
+      if (i > 0) {
+        const sep = " · ";
+        const sepW = pngMeasureSpaced(ctx, sep, sp);
+        if (x + sepW > maxRight) break;
+        x += pngDrawSpaced(ctx, sep, x, baseline, sp);
+      }
+      const remaining = maxRight - x;
+      if (remaining <= 0) break;
+      if (pngMeasureSpaced(ctx, part.text, sp) <= remaining) {
+        x += pngDrawSpaced(ctx, part.text, x, baseline, sp);
+      } else {
+        pngDrawSpaced(ctx, pngEllipsizeSpaced(ctx, part.text, remaining, sp), x, baseline, sp);
+        break;
+      }
+    }
+  }
+
+  // 하단 `N월 근태` 8칸 요약표 — 틀·라벨 8개는 항상 유지, 값은 근태 포함 ON 일 때만
+  function pngDrawAttendanceSummaryTable(ctx, tableTop, headerRowHeight, valueRowHeight, attendance, includeAttendance) {
+    const colCount = 8;
+    const tableLeft = PNG_PADDING;
+    const tableRight = PNG_WIDTH - PNG_PADDING;
+    const colWidth = (tableRight - tableLeft) / colCount;
+    const valueRowTop = tableTop + headerRowHeight;
+    const tableBottom = valueRowTop + valueRowHeight;
+    const headerLabels = ["출근", "평연", "휴연", "특근", "야근", "야시", "사용연차", "잔여연차"];
+    const summary = attendance.summary, leave = attendance.leave;
+    const values = includeAttendance ? [
+      String(summary.work), formatHours(summary.py), formatHours(summary.hy), String(summary.tk),
+      String(summary.yg), String(summary.ys), fmtNum(leave.usedPeriod), fmtNum(leave.remaining)
+    ] : ["", "", "", "", "", "", "", ""];
+    const manualFields = attendance.manualFields || {};
+    const manualIndexes = [0, 1, 2, 3, 4, 5].filter(i => manualFields[ATT_OV_KEYS[i]]);
+    const negativeIndexes = [];
+    if (summary.ys < 0) negativeIndexes.push(5);
+    if (leave.remaining < 0) negativeIndexes.push(7);
+
+    for (let i = 0; i < colCount; i++) {
+      const x = tableLeft + i * colWidth;
+      ctx.fillStyle = i >= 6 ? PNG_COLORS.attAccentBackground : PNG_COLORS.attHeadBackground;
+      ctx.fillRect(x, tableTop, colWidth, headerRowHeight);
+      ctx.fillStyle = i >= 6 ? PNG_COLORS.attAccentBackground : PNG_COLORS.background;
+      ctx.fillRect(x, valueRowTop, colWidth, valueRowHeight);
+    }
+    ctx.fillStyle = PNG_COLORS.attDivider;
+    for (let i = 1; i < colCount; i++) ctx.fillRect(tableLeft + i * colWidth - 0.75, tableTop, 1.5, tableBottom - tableTop);
+    ctx.strokeStyle = PNG_COLORS.attBorder;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tableLeft, tableTop, tableRight - tableLeft, tableBottom - tableTop);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const headY = (tableTop + valueRowTop) / 2;
+    const valueY = (valueRowTop + tableBottom) / 2;
+    for (let i = 0; i < colCount; i++) {
+      const cx = tableLeft + i * colWidth + colWidth / 2;
+      ctx.font = pngFont(21, true);
+      ctx.fillStyle = i >= 6 ? PNG_COLORS.attAccentText : PNG_COLORS.attHeadText;
+      ctx.fillText(headerLabels[i], cx, headY);
+      const value = values[i];
+      if (value) {
+        ctx.font = pngFont(28, true);
+        if (manualIndexes.indexOf(i) >= 0) ctx.fillStyle = PNG_COLORS.gpsManual;
+        else if (negativeIndexes.indexOf(i) >= 0) ctx.fillStyle = PNG_COLORS.holiday;
+        else ctx.fillStyle = PNG_COLORS.attValueText;
+        ctx.fillText(value, cx, valueY);
+      }
+    }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
+
+  // v1.21: 달력 PNG 렌더 — opts: { ym, includeMemo, includeAttendance } (미지정 시 현재 달 · 체크박스 backupOpts)
+  function renderCalendarPng(opts) {
+    opts = opts || {};
+    const ym = opts.ym || currentYm();
+    const includeMemo = opts.includeMemo != null ? !!opts.includeMemo : !!backupOpts.memo;
+    const includeAttendance = opts.includeAttendance != null ? !!opts.includeAttendance : !!backupOpts.attendance;
+    const weeks = gridWeeks(ym);
+    const W = PNG_WIDTH, P = PNG_PADDING;
+    const gridLeft = P, gridWidth = W - P * 2, cellWidth = gridWidth / 7;
+    const CELL_HEIGHT = PNG_CELL_HEIGHT, WEEKDAY_HEIGHT = PNG_WEEKDAY_HEIGHT;
+    const dp = cellWidth / 50.57;
+    const hmap = holidaysMap();
+    const yp = ymParts(ym);
+
+    const canvas = document.createElement("canvas");
+    let ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("canvas 2d context unavailable");
+
+    // ── 1) 상단 구성 계산: YYYY. MM → [월별 메모 바] → 서브타이틀(패턴명 + 근속 + 서명) → 요일 헤더 ──
+    const monthMemoText = includeMemo ? String(state.monthlyMemos[ym] || "").trim() : "";
+    const MONTH_MEMO_FONT = 26;
+    const monthMemoLineH = MONTH_MEMO_FONT * 1.15;
+    let monthMemoLines = [];
+    let memoBarHeight = 0;
+    if (monthMemoText) {
+      ctx.font = pngFont(MONTH_MEMO_FONT, true);
+      monthMemoLines = pngWrapLines(ctx, monthMemoText, Math.max(120, gridWidth - 36), 2);
+      memoBarHeight = 20 + monthMemoLines.length * monthMemoLineH + 20;
+    }
+    const topBarHeight = 112;
+    const subtitleHeight = 78;
+    const headerBottom = topBarHeight + memoBarHeight + subtitleHeight;
+    const gridTop = headerBottom + WEEKDAY_HEIGHT;
+    const gridHeight = weeks.length * CELL_HEIGHT;
+    const footerTop = gridTop + gridHeight;
+
+    // ── 2) 하단 N월 근태 요약표 높이 계산 ──
+    const attendanceTop = footerTop + 18;
+    const attendanceHeaderHeight = 46;
+    const tableTop = attendanceTop + attendanceHeaderHeight;
+    const tableRowHeight = 48;
+    const tableValueRowHeight = 58;
+    const tableBottom = tableTop + tableRowHeight + tableValueRowHeight;
+    const brandBaseline = tableBottom + 58;
+    const totalHeight = Math.round(brandBaseline + 28);
+
+    canvas.width = W;
+    canvas.height = totalHeight;
+    ctx = canvas.getContext("2d");
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    // 배경: 쿨 화이트(#F8FAFC) + 달력 영역(헤더 + 그리드)은 흰색(#FFFFFF)
+    ctx.fillStyle = PNG_COLORS.coolBackground;
+    ctx.fillRect(0, 0, W, totalHeight);
+    ctx.fillStyle = PNG_COLORS.background;
+    ctx.fillRect(P * 0.5, 0, W - P, footerTop);
+
+    // ── 최상단: YYYY. MM + 내 조 칩 ──
+    const titleText = yp.y + ". " + pad2(yp.m + 1);
+    ctx.font = pngFont(56, true);
+    ctx.fillStyle = PNG_COLORS.textPrimary;
+    ctx.fillText(titleText, P, 78);
+    (function drawTeamChip() {
+      const label = TEAMS[state.teamIndex] + " ▾";
+      ctx.font = pngFont(26, true);
+      const textWidth = ctx.measureText(label).width;
+      const chipWidth = textWidth + 32;
+      const chipHeight = 42;
+      const rightX = W - P;
+      const left = rightX - chipWidth;
+      const top = 56 - chipHeight / 2;
+      pngFillRoundRect(ctx, left, top, chipWidth, chipHeight, chipHeight / 2, PNG_COLORS.teamChipBackground, PNG_COLORS.teamChipBorder, 2);
+      ctx.fillStyle = PNG_COLORS.teamChipText;
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, left + 16, 56);
+      ctx.textBaseline = "alphabetic";
+    })();
+
+    // ── 월별 메모 바 (메모 포함 ON 일 때만 · YYYY. MM 아래 · 주황 #EA580C 굵게 · 최대 2줄) ──
+    let cursorY = topBarHeight;
+    if (monthMemoLines.length) {
+      const barLeft = P, barTop = cursorY + 8, barRight = W - P, barBottom = cursorY + memoBarHeight - 8;
+      pngFillRoundRect(ctx, barLeft, barTop, barRight - barLeft, barBottom - barTop, 16, PNG_COLORS.softBackground, PNG_COLORS.gridLine, 2);
+      ctx.font = pngFont(MONTH_MEMO_FONT, true);
+      ctx.fillStyle = PNG_COLORS.accent;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      let ty = barTop + 16;
+      for (const line of monthMemoLines) {
+        ctx.fillText(line, barLeft + 18, ty + monthMemoLineH / 2);
+        ty += monthMemoLineH;
+      }
+      ctx.textBaseline = "alphabetic";
+      cursorY += memoBarHeight;
+    }
+
+    // ── 서브타이틀 줄: 패턴명(LG디스플레이 · 5조 3교대) / 근속 / s.h joo 서명 ──
+    //  v1.22: 우상단 내 조 칩이 이미 있어 `· 내 조 C조` 중복을 제거하고 본 화면처럼 패턴명만 표시한다.
+    const subtitleBaseline = cursorY + 50;
+    const tenureText = computeTenure();
+    const signatureSize = 44;
+    const signatureReserve = 152;
+    ctx.font = pngFont(25, true);
+    const tenureWidth = tenureText ? ctx.measureText(tenureText).width : 0;
+    const subtitleRightLimit = W - P - signatureReserve - (tenureText ? tenureWidth + 18 : 0);
+    const subtitleMaxWidth = Math.max(120, subtitleRightLimit - P);
+    ctx.font = pngFont(27, true);
+    ctx.fillStyle = PNG_COLORS.textSecondary;
+    ctx.fillText(pngEllipsize(ctx, PRESET_TITLE, subtitleMaxWidth), P, subtitleBaseline);
+    if (tenureText) {
+      ctx.font = pngFont(25, true);
+      ctx.fillStyle = PNG_COLORS.accent;
+      ctx.fillText(tenureText, W - P - signatureReserve - 18 - tenureWidth, subtitleBaseline);
+    }
+    pngDrawSignature(ctx, W - P, subtitleBaseline, signatureSize);
+
+    // 구분선
+    ctx.fillStyle = PNG_COLORS.gridLine;
+    ctx.fillRect(P, headerBottom, gridWidth, 2);
+
+    // ── 요일 헤더 ──
+    ctx.font = pngFont(30, true);
+    ctx.textAlign = "center";
+    for (let i = 0; i < 7; i++) {
+      const cx = gridLeft + cellWidth * i + cellWidth / 2;
+      ctx.fillStyle = i === 0 ? PNG_COLORS.holiday : (i === 6 ? PNG_COLORS.saturday : PNG_COLORS.textSecondary);
+      ctx.fillText(DOW_KO[i], cx, gridTop - 18);
+    }
+    ctx.textAlign = "left";
+
+    // ── 날짜 셀 ──
+    const effectiveGps = includeAttendance ? state.gpsRecords : {};
+    const effectiveAttOv = includeAttendance ? state.attendanceOverrides : {};
+    const attendance = attendancePeriod(state.teamIndex, ym, state.overrides, effectiveGps, state.annualBase, effectiveAttOv);
+    const meta = {
+      signatureDraws: 1, footerWatermark: false, weeks: weeks.length,
+      includeMemo, includeAttendance, memoBarHeight, monthMemoLines: monthMemoLines.slice(),
+      titleText, height: totalHeight, width: W,
+      subtitleText: PRESET_TITLE, tenureText: tenureText,
+      teamChipText: TEAMS[state.teamIndex] + " ▾",
+      dp: dp, cellWidth: cellWidth,
+      gpsFontPx: 7.5 * dp, gpsLetterSpacing: -0.35 * dp,
+      attFontPx: 7.5 * dp, attLetterSpacing: -0.3 * dp,
+      memoCells: 0, gpsCells: 0, attCells: 0
+    };
+
+    const dayNumFont = size => pngFont(size, true);
+    const changeHeight = 11.76 * dp;
+    const changeMinWidth = 14 * dp;
+    const badgeGap = 0.5 * dp;
+    const minTopGap = 3;
+
+    for (let weekIndex = 0; weekIndex < weeks.length; weekIndex++) {
+      const week = weeks[weekIndex];
+      const rowTop = gridTop + weekIndex * CELL_HEIGHT;
+      const rowBottom = rowTop + CELL_HEIGHT;
+      for (let col = 0; col < 7; col++) {
+        const dateKey = week[col];
+        const cellLeft = gridLeft + col * cellWidth;
+        const cellRight = cellLeft + cellWidth;
+        const inMonth = ymOf(dateKey) === ym;
+        const isToday = dateKey === TODAY0;
+        const alpha = inMonth ? 255 : 95;
+
+        if (isToday) { ctx.fillStyle = PNG_COLORS.todayBackground; ctx.fillRect(cellLeft, rowTop, cellWidth, CELL_HEIGHT); }
+        else if (!inMonth) { ctx.fillStyle = PNG_COLORS.outMonthBackground; ctx.fillRect(cellLeft, rowTop, cellWidth, CELL_HEIGHT); }
+
+        const base = baseShift(state.teamIndex, dateKey);
+        const override = state.overrides[dateKey] || null;
+        const holidayName = hmap[dateKey] || null;
+        const autoSW = showAutoSpecialWorkBadge(state.teamIndex, dateKey, override, holidayName, state.attendanceDisplay);
+        const changeLabel = override || (autoSW ? "특근" : null);
+        const changeStroke = changeLabel ? badgeLabelOf(changeLabel) : null;
+        const hasChange = !!changeLabel;
+
+        // v1.22 1번: 윗줄(날짜 숫자 · 오늘 주황 박스 · 변경 배지 · 기본 원형 배지) — 360dp 폰 날짜 칸(약 50.57dp) 기준 비율
+        const topRowCenterY = rowTop + 2 * dp + 8.5 * dp;
+        const numberText = String(+dateKey.slice(8, 10));
+        let numberFontSize = (hasChange ? 10 : 11) * dp;
+        const datePadH = (hasChange ? 1.5 : 4) * dp;
+        const datePadV = 1 * dp;
+        const baseRadius = (hasChange ? 7.5 : 9.5) * dp;
+        const baseCx = cellRight - 2 * dp - baseRadius;
+        let changeFontSize = 7.56 * dp;
+        let changePadH = 0.5 * dp;
+        const dateBoxWidth = fontSize => { ctx.font = dayNumFont(fontSize); return ctx.measureText(numberText).width + datePadH * 2; };
+        const changeBadgeWidth = (fontSize, padH) => {
+          if (changeStroke == null) return 0;
+          ctx.font = pngFont(fontSize, true);
+          return Math.max(ctx.measureText(changeStroke).width + padH * 2, changeMinWidth);
+        };
+        const topRowGap = (nFont, cFont, cPad) => {
+          const boxRight = cellLeft + 2 * dp + dateBoxWidth(nFont);
+          if (!hasChange) return cellRight - 2 * dp - boxRight;
+          const changeLeft = baseCx - baseRadius - badgeGap - changeBadgeWidth(cFont, cPad);
+          return changeLeft - boxRight;
+        };
+        if (hasChange && topRowGap(numberFontSize, changeFontSize, changePadH) < minTopGap) {
+          changeFontSize = 7.0 * dp;
+          changePadH = 0.25 * dp;
+          if (topRowGap(numberFontSize, changeFontSize, changePadH) < minTopGap) {
+            changeFontSize = 6.5 * dp;
+            if (topRowGap(numberFontSize, changeFontSize, changePadH) < minTopGap) {
+              numberFontSize = 9.0 * dp;
+            }
+          }
+        }
+
+        // 날짜 숫자 (왼쪽 위 · 오늘이면 주황 박스)
+        ctx.font = dayNumFont(numberFontSize);
+        const numberWidth = ctx.measureText(numberText).width;
+        const numberBoxLeft = cellLeft + 2 * dp;
+        const numberBoxWidth = numberWidth + datePadH * 2;
+        const numberBoxHeight = numberFontSize + datePadV * 2;
+        const numberBoxTop = topRowCenterY - numberBoxHeight / 2;
+        const dow = dowOf(dateKey);
+        const isRed = dow === 0 || !!holidayName;
+        const isBlue = dow === 6 && !isRed;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        if (isToday) {
+          pngFillRoundRect(ctx, numberBoxLeft, numberBoxTop, numberBoxWidth, numberBoxHeight, 5 * dp, PNG_COLORS.accent);
+          ctx.fillStyle = PNG_COLORS.background;
+        } else {
+          ctx.fillStyle = pngWithAlpha(isRed ? PNG_COLORS.holiday : (isBlue ? PNG_COLORS.saturday : PNG_COLORS.textPrimary), alpha);
+        }
+        ctx.fillText(numberText, numberBoxLeft + datePadH, topRowCenterY);
+        ctx.textBaseline = "alphabetic";
+
+        // 교대 배지 (오른쪽 위) — [변경 배지(둥근 사각형)] + (기본 전·후·야·휴 원형) 나란히
+        if (hasChange) {
+          const baseStroke = badgeLabelOf(base);
+          pngDrawBadge(ctx, baseCx, topRowCenterY, base, alpha, {
+            radius: baseRadius,
+            fontSize: (baseStroke.length >= 2 ? 7.2 : 9.0) * dp
+          });
+          const changeWidth = changeBadgeWidth(changeFontSize, changePadH);
+          const changeCx = baseCx - baseRadius - badgeGap - changeWidth / 2;
+          pngDrawBadge(ctx, changeCx, topRowCenterY, changeLabel, alpha, {
+            displayText: changeStroke,
+            fixedWidth: changeWidth,
+            fontSize: changeFontSize,
+            height: changeHeight,
+            cornerRadius: 5 * dp
+          });
+        } else {
+          const baseStroke = badgeLabelOf(base);
+          pngDrawBadge(ctx, baseCx, topRowCenterY, base, alpha, {
+            radius: baseRadius,
+            fontSize: (baseStroke.length >= 2 ? 8.4 : 10.5) * dp
+          });
+        }
+
+        // 공휴일 → 출퇴근 시간(근태 포함 ON) → 근태 한 줄(근태 포함 ON) → 메모(메모 포함 ON) 순서로 한 줄씩
+        let cursor = rowTop + 62;
+        if (holidayName) {
+          ctx.font = pngFont(20, true);
+          ctx.fillStyle = pngWithAlpha(PNG_COLORS.holiday, alpha);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+          ctx.fillText(pngEllipsize(ctx, holidayName, Math.max(20, cellWidth - 24)), cellLeft + 14, cursor + 12);
+          cursor += 26;
+        }
+        const gpsRaw = includeAttendance ? effectiveGps[dateKey] : null;
+        const gps = (gpsRaw && (gpsRaw.inTime || gpsRaw.outTime)) ? gpsRaw : null;
+        const dayAtt = includeAttendance ? dayAttendance(state.teamIndex, dateKey, override, gps, holidayName, effectiveAttOv[dateKey] || null) : null;
+        if (includeAttendance && gps) {
+          pngDrawGpsLine(ctx, cellLeft + 2 * dp, cursor + 13, cellRight - 2 * dp, gps, alpha, dp);
+          meta.gpsCells += 1;
+          cursor += 25;
+        }
+        if (includeAttendance && dayAtt) {
+          const parts = attendanceLineParts(dayAtt);
+          if (parts.length) {
+            pngDrawAttendanceLine(ctx, cellLeft + 2 * dp, cursor + 13, cellRight - 2 * dp, parts, dayAtt.manual || {}, alpha, dp);
+            meta.attCells += 1;
+            cursor += 25;
+          }
+        }
+        const memoTop = cursor + 4;
+        if (includeMemo) {
+          const memoText = formatCalendarCellMemo(state.dayMemos[dateKey] || "", state.memoTimes[dateKey] || "");
+          if (memoText) {
+            const memoWidth = Math.max(20, cellWidth - 20);
+            const MEMO_FONT = 21;
+            ctx.font = pngFont(MEMO_FONT, false);
+            const lines = pngWrapLines(ctx, memoText, memoWidth, 5);
+            const lineH = MEMO_FONT * 1.21; // v1.22 5번: 본 화면 메모 줄간격 비율(1.21배) → #FEF9C3 음영이 줄 전체를 또렷하게 덮음
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(cellLeft + 4, memoTop, cellWidth - 8, Math.max(0, rowBottom - 4 - memoTop));
+            ctx.clip();
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            let ly = memoTop;
+            for (const line of lines) {
+              if (line) {
+                const lw = ctx.measureText(line).width;
+                pngFillRoundRect(ctx, cellLeft + 10 - 2, ly + 0.5, lw + 4, lineH - 1, 6, pngWithAlpha(PNG_COLORS.memoHighlight, alpha));
+                ctx.fillStyle = pngWithAlpha(PNG_COLORS.dayMemo, alpha);
+                ctx.fillText(line, cellLeft + 10, ly + lineH / 2);
+              }
+              ly += lineH;
+            }
+            ctx.restore();
+            meta.memoCells += 1;
+          }
+        }
+      }
+    }
+
+    // 그리드 선
+    ctx.fillStyle = PNG_COLORS.gridLine;
+    for (let i = 0; i <= weeks.length; i++) ctx.fillRect(gridLeft, gridTop + i * CELL_HEIGHT - 0.75, gridWidth, 1.5);
+    for (let i = 0; i <= 7; i++) ctx.fillRect(gridLeft + i * cellWidth - 0.75, gridTop, 1.5, gridHeight);
+    // 오늘 강조 테두리를 그리드 선 위에 다시 한 번 그려 선명하게
+    for (let weekIndex = 0; weekIndex < weeks.length; weekIndex++) {
+      for (let col = 0; col < 7; col++) {
+        if (weeks[weekIndex][col] === TODAY0) {
+          const cellLeft = gridLeft + col * cellWidth;
+          const rowTop = gridTop + weekIndex * CELL_HEIGHT;
+          ctx.strokeStyle = PNG_COLORS.accent;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(cellLeft + 1.5, rowTop + 1.5, cellWidth - 3, CELL_HEIGHT - 3);
+        }
+      }
+    }
+
+    // ── 하단 `N월 근태 (기간)` 8칸 요약표 + 동적 버전(v1.23) ──
+    ctx.fillStyle = PNG_COLORS.gridLine;
+    ctx.fillRect(P, footerTop, gridWidth, 2);
+    ctx.font = pngFont(26, true);
+    ctx.fillStyle = PNG_COLORS.attTitleText;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(attendance.label, P + 4, attendanceTop + 36);
+    ctx.font = pngFont(24, true);
+    ctx.fillStyle = PNG_COLORS.attHeadText;
+    ctx.textAlign = "right";
+    ctx.fillText("v" + APP_VERSION, W - P - 4, attendanceTop + 36);
+    ctx.textAlign = "left";
+    pngDrawAttendanceSummaryTable(ctx, tableTop, tableRowHeight, tableValueRowHeight, attendance, includeAttendance);
+
+    // ── 브랜드 푸터 (v1.22 4번: s.h joo 서명은 우상단 1곳만 — 하단 푸터 우측 중복 워터마크 없음) ──
+    ctx.font = pngFont(21, false);
+    ctx.fillStyle = PNG_COLORS.textMuted;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("제이달력 v" + APP_VERSION, P, brandBaseline);
+
+    meta.attendanceLabel = attendance.label;
+    meta.attendanceValues = includeAttendance ? [
+      String(attendance.summary.work), formatHours(attendance.summary.py), formatHours(attendance.summary.hy),
+      String(attendance.summary.tk), String(attendance.summary.yg), String(attendance.summary.ys),
+      fmtNum(attendance.leave.usedPeriod), fmtNum(attendance.leave.remaining)
+    ] : ["", "", "", "", "", "", "", ""];
+    meta.attendanceManualIndexes = [0, 1, 2, 3, 4, 5].filter(i => (attendance.manualFields || {})[ATT_OV_KEYS[i]]);
+    meta.tableTop = tableTop; meta.footerTop = footerTop; meta.gridTop = gridTop; meta.headerBottom = headerBottom;
+    meta.brandBaseline = brandBaseline;
+    return { canvas, meta };
+  }
+
+  // v1.21: 달력 PNG 파일명 — 안드로이드 CalendarShareHelper.cacheFileName 과 동일 (j_shift_calendar_YYYY_MM.png)
+  function calendarPngFileName(ym) {
+    const p = ymParts(ym || currentYm());
+    return "j_shift_calendar_" + p.y + "_" + pad2(p.m + 1) + ".png";
+  }
+  function pngDataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl).split(",");
+    const bin = atob(parts[1] || "");
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: "image/png" });
+  }
+  // 동기 생성(toDataURL) → 사용자 탭 제스처 안에서 곧바로 navigator.share 호출 가능 (iOS Safari 제스처 만료 방지)
+  function calendarPngFile(opts) {
+    const res = renderCalendarPng(opts);
+    const dataUrl = res.canvas.toDataURL("image/png");
+    const blob = pngDataUrlToBlob(dataUrl);
+    const ym = (opts && opts.ym) || currentYm();
+    return new File([blob], calendarPngFileName(ym), { type: "image/png" });
+  }
+  function imageShareSupported() {
+    try {
+      if (!navigator.share || !navigator.canShare) return false;
+      const probe = new File([new Uint8Array([137, 80, 78, 71])], "probe.png", { type: "image/png" });
+      return !!navigator.canShare({ files: [probe] });
+    } catch (e) { return false; }
+  }
+  function triggerBlobDownload(blob, filename) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  // v1.21: 달력 이미지(PNG) 공유 — navigator.share({files}) 지원 시 공유 시트, 미지원·실패 시 .png 다운로드 폴백.
+  //        공유 취소(AbortError)·제스처 만료(NotAllowedError)는 에러 없이 조용히 처리한다.
+  function exportCalendarImage(mode, opts) {
+    let file;
+    try { file = calendarPngFile(opts); }
+    catch (e) { showToast("달력 이미지를 만들지 못했습니다"); return Promise.resolve({ downloaded: false, share: "error" }); }
+    const filename = file.name;
+    if (mode === "download") {
+      triggerBlobDownload(file, filename);
+      showToast("달력 이미지를 저장했습니다");
+      return Promise.resolve({ downloaded: true, share: "skipped", filename: filename });
+    }
+    if (!imageShareSupported()) {
+      triggerBlobDownload(file, filename);
+      showToast("달력 이미지를 저장했습니다");
+      return Promise.resolve({ downloaded: true, share: "unsupported", filename: filename });
+    }
+    try {
+      return Promise.resolve(navigator.share({ files: [file], title: "제이달력 · " + PRESET_SHORT })).then(() => {
+        showToast("달력 이미지를 공유했습니다");
+        return { downloaded: false, share: "shared", filename: filename };
+      }).catch(err => {
+        const n = err && err.name;
+        if (n === "AbortError" || n === "NotAllowedError" || n === "InvalidStateError") {
+          showToast("달력 이미지 공유를 취소했습니다");
+          return { downloaded: false, share: "cancelled", filename: filename };
+        }
+        triggerBlobDownload(file, filename);
+        showToast("달력 이미지를 저장했습니다 · 공유 시트를 열지 못했습니다");
+        return { downloaded: true, share: "error", filename: filename };
+      });
+    } catch (e) {
+      triggerBlobDownload(file, filename);
+      showToast("달력 이미지를 저장했습니다");
+      return Promise.resolve({ downloaded: true, share: "error", filename: filename });
+    }
   }
 
   // 안드로이드 Storage.kt importJson + 기존 웹 백업 호환
@@ -2770,7 +3528,52 @@
     return next;
   }
 
+  // v1.22: 줄 단위 메모 병합 — 안드로이드 Storage.kt mergeMemoLines 이식.
+  //  - 줄바꿈을 정규화(CRLF/CR → LF)하고, 각 줄의 앞뒤 공백을 제거(trim)한 값으로 비교한다. 빈 줄은 새로 추가하지 않는다.
+  //  - 기존 메모의 줄(trim 기준)과 완전히 동일한 백업 줄은 중복 추가하지 않는다.
+  //  - 추가할 새 줄이 없으면 기존 문자열을 한 글자도 바꾸지 않고 그대로 돌려준다.
+  //  - 추가할 때는 기존 메모 끝의 공백·줄바꿈을 정리한 뒤 "\n" + 새 줄들(백업 순서 유지)로 이어 붙인다. 기존 메모가 비어 있으면 새 줄들만 넣는다.
+  function mergeMemoLines(existing, incoming) {
+    const existingRaw = String(existing == null ? "" : existing);
+    const normalizedExisting = existingRaw.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const seen = new Set();
+    for (const line of normalizedExisting.split("\n")) {
+      const t = line.trim();
+      if (t) seen.add(t);
+    }
+    const additions = [];
+    const normalizedIncoming = String(incoming == null ? "" : incoming).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    for (const rawLine of normalizedIncoming.split("\n")) {
+      const line = rawLine.trim();
+      if (line && !seen.has(line)) { seen.add(line); additions.push(line); }
+    }
+    if (!additions.length) return existingRaw;
+    const base = normalizedExisting.replace(/\s+$/, "");
+    const joined = additions.join("\n");
+    return base ? base + "\n" + joined : joined;
+  }
+  // v1.22: 메모 맵(날짜/월 키 → 메모 문자열)에 줄 단위 병합으로 반영. 기존 key가 비어 있으면 백업 메모 그대로.
+  function mergeMemoIntoMap(dstMap, k, incoming, added) {
+    const existing = Object.prototype.hasOwnProperty.call(dstMap, k) ? dstMap[k] : null;
+    if (existing == null || !String(existing).trim()) {
+      dstMap[k] = incoming;
+      if (added) added[kindOfMemoKey(k)] = (added[kindOfMemoKey(k)] || 0) + 1;
+      return;
+    }
+    const joined = mergeMemoLines(existing, incoming);
+    if (joined !== existing) {
+      dstMap[k] = joined;
+      if (added) {
+        const kind = kindOfMemoKey(k);
+        added[kind] = (added[kind] || 0) + 1;
+        added.memoLineDates = (added.memoLineDates || 0) + 1;
+      }
+    }
+  }
+  function kindOfMemoKey(k) { return /^\d{4}-\d{2}$/.test(k) ? "monthlyMemos" : "dayMemos"; }
+
   // v1.20: 빈 곳만 추가(병합 · 기본) — 맵/리스트는 키(날짜·월·구분) 단위로 기존 값이 있으면 유지하고 없는 키만 추가.
+  //        v1.22: dayMemos·monthlyMemos(레거시 memos 포함)는 같은 키라도 줄 단위 병합(기존 유지 + 다른 줄만 \n 추가).
   //        설정/스칼라 값은 기존 값 유지, 비어 있는 경우(빈 문자열·빈 배열·빈 캐시)에만 백업 값 적용.
   function mergeBackupInto(cur, root) {
     const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -2809,41 +3612,38 @@
         cur.overrideLabels[o] = v; bump("overrideLabels");
       }
     }
-    // 날짜 메모: dayMemos (안드로이드) / 기존 웹 memos (날짜 키)
+    // 날짜 메모: dayMemos (안드로이드) / 기존 웹 memos (날짜 키) — v1.22: 같은 날짜도 줄 단위 병합(기존 유지 + 다른 줄만 "\n" 추가)
     if (root.dayMemos && typeof root.dayMemos === "object") {
       for (const k of Object.keys(root.dayMemos)) {
         const v = root.dayMemos[k];
         if (!isValidDateKey(k) || typeof v !== "string" || !v.trim()) continue;
-        if (cur.dayMemos[k] && String(cur.dayMemos[k]).trim()) continue;
-        cur.dayMemos[k] = v; bump("dayMemos");
+        mergeMemoIntoMap(cur.dayMemos, k, v, added);
       }
     }
-    // 월별 메모: monthlyMemos (v2+) / monthMemos (기존 웹)
+    // 월별 메모: monthlyMemos (v2+) / monthMemos (기존 웹) — 같은 월도 줄 단위 병합
     const monthlySrc = (root.monthlyMemos && typeof root.monthlyMemos === "object") ? root.monthlyMemos
       : ((root.monthMemos && typeof root.monthMemos === "object") ? root.monthMemos : null);
     if (monthlySrc) {
       for (const k of Object.keys(monthlySrc)) {
         const v = monthlySrc[k];
-        if (!/^\d{4}-\d{2}$/.test(k) || typeof v !== "string" || !v.length) continue;
-        if (cur.monthlyMemos[k]) continue;
-        cur.monthlyMemos[k] = v; bump("monthlyMemos");
+        if (!/^\d{4}-\d{2}$/.test(k) || typeof v !== "string" || !v.trim()) continue;
+        mergeMemoIntoMap(cur.monthlyMemos, k, v, added);
       }
     }
     if (root.memos && typeof root.memos === "object" && !Array.isArray(root.memos)) {
       const keys = Object.keys(root.memos);
       const dateKeys = keys.filter(k => isValidDateKey(k));
-      if (dateKeys.length) { // 기존 웹(v1) 형식 → 날짜 메모
+      if (dateKeys.length) { // 기존 웹(v1) 형식 → 날짜 메모 (줄 단위 병합)
         for (const k of keys) {
           const v = root.memos[k];
           if (!isValidDateKey(k) || typeof v !== "string" || !v.trim()) continue;
-          if (cur.dayMemos[k] && String(cur.dayMemos[k]).trim()) continue;
-          cur.dayMemos[k] = v; bump("dayMemos");
+          mergeMemoIntoMap(cur.dayMemos, k, v, added);
         }
-      } else { // 안드로이드 v1 형식 → 월별 메모
+      } else { // 안드로이드 v1 형식 → 월별 메모 (줄 단위 병합)
         for (const k of keys) {
           const v = root.memos[k];
-          if (!k || typeof v !== "string" || !v.length || cur.monthlyMemos[k]) continue;
-          cur.monthlyMemos[k] = v; bump("monthlyMemos");
+          if (!k || typeof v !== "string" || !v.trim()) continue;
+          mergeMemoIntoMap(cur.monthlyMemos, k, v, added);
         }
       }
     }
@@ -2984,7 +3784,7 @@
       '<div class="restore-preview" id="restorePreview">' + esc(backupPreviewInfo(root)) + '</div>' +
       '<div class="setbox" id="restoreModeBox"><div class="setbox-title">복원 방식</div>' +
         '<label class="ropt-row" for="restoreModeMerge"><input type="radio" name="restoreMode" id="restoreModeMerge" value="merge" checked />' +
-          '<span class="bk-opt-text">빈 곳만 추가 (병합 · 기본)<span class="bk-opt-sub">지금 값이 있는 날짜·메모·기록은 그대로 두고, 비어 있는 항목만 백업에서 추가합니다.</span></span></label>' +
+          '<span class="bk-opt-text">빈 곳만 추가 (병합 · 기본)<span class="bk-opt-sub">지금 값이 있는 날짜·메모·기록은 그대로 두고, 비어 있는 항목만 백업에서 추가합니다. 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지하고 아래에 줄바꿈으로 덧붙입니다.</span></span></label>' +
         '<label class="ropt-row" for="restoreModeOverwrite"><input type="radio" name="restoreMode" id="restoreModeOverwrite" value="overwrite" />' +
           '<span class="bk-opt-text">전체 덮어쓰기<span class="bk-opt-sub">지금 데이터를 백업 내용으로 교체합니다. (백업에 없는 항목은 지금 값 유지)</span></span></label>' +
       '</div>' +
@@ -3001,7 +3801,7 @@
         showToast("백업 복원 완료 · " + summary.presetTitle + " · " + summary.teamLabel + " · 메모 " + summary.dayMemoCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일");
       } else {
         const ad = summary.added || {};
-        showToast("백업 병합 완료 · 새로 추가 메모 " + (ad.dayMemos || 0) + "일 · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 기존 값 유지");
+        showToast("백업 병합 완료 · 새로 추가 메모 " + (ad.dayMemos || 0) + "일" + (ad.memoLineDates ? " (줄 덧붙임 " + ad.memoLineDates + "건)" : "") + " · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 기존 값 유지");
       }
       openRestoreResultSheet(summary);
     });
@@ -3014,8 +3814,8 @@
     if (summary.mode === "overwrite") {
       meta.push("복원 방식: <b>전체 덮어쓰기</b> — 지금 데이터를 백업 내용으로 교체했습니다.");
     } else {
-      meta.push("복원 방식: <b>빈 곳만 추가 (병합 · 기본)</b> — 기존 값은 유지하고 비어 있던 항목만 추가했습니다.");
-      meta.push("새로 추가: 메모 " + (ad.dayMemos || 0) + "일 · 월별 메모 " + (ad.monthlyMemos || 0) + "개 · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 근무 변경 " + (ad.overrides || 0) + "일 · 회사 기념일 " + (ad.companyHolidays || 0) + "개");
+      meta.push("복원 방식: <b>빈 곳만 추가 (병합 · 기본)</b> — 기존 값은 유지하고 비어 있던 항목만 추가했습니다. 같은 날짜 메모는 다른 줄만 아래에 줄바꿈으로 덧붙였습니다.");
+      meta.push("새로 추가: 메모 " + (ad.dayMemos || 0) + "일 · 월별 메모 " + (ad.monthlyMemos || 0) + "개" + (ad.memoLineDates ? " (줄 덧붙임 " + ad.memoLineDates + "건 포함)" : "") + " · 출퇴근 " + (ad.gpsRecords || 0) + "일 · 수동 근태 " + (ad.attendanceOverrides || 0) + "일 · 근무 변경 " + (ad.overrides || 0) + "일 · 회사 기념일 " + (ad.companyHolidays || 0) + "개");
     }
     meta.push("현재 상태: 메모 " + summary.dayMemoCount + "일 · 출퇴근 " + summary.gpsRecordCount + "일 · 수동 근태 " + summary.attendanceOverrideCount + "일 · 회사 기념일 " + summary.companyHolidayCount + "개");
     $("sheet").classList.remove("fill", "ds-sheet");
@@ -3217,7 +4017,9 @@
     exportJsonString, importJsonString, buildBackupObject, exportBackup, shareBackupText, backupFileShareSupported,
     getBackupOpts: () => Object.assign({}, backupOpts), setBackupOpts: (o) => { backupOpts = Object.assign({}, BACKUP_OPT_DEFAULT, o || {}); },
     normalizeAttendanceOverride, applyAttendanceOverride,
-    parseSingleMemoJson, applySingleMemo, mergeMemoText, isBackupJsonObject, backupPreviewInfo,
+    parseSingleMemoJson, applySingleMemo, mergeMemoText, mergeMemoLines, isBackupJsonObject, backupPreviewInfo,
+    renderCalendarPng, calendarPngFileName, calendarPngFile, imageShareSupported, exportCalendarImage,
+    attendanceLineParts, imageOptsText,
     undoLastRestore, hasUndoSnapshot, getUndoSnapshotInfo, clearUndoSnapshot, saveUndoSnapshot, UNDO_KEY,
     mergeBackupInto, applyBackupOverwrite, openRestoreConfirmSheet, openRestoreResultSheet,
     openDaySheet, closeSheet, openOverviewSheet, openTeamSheet, openShareSheet, openSettingsSheet, openAnnualDialog,
