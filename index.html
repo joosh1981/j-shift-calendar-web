@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.40</title>
+<title>제이달력 v1.43</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -742,6 +742,72 @@
   .preset-current-sub { font-size: 10.5px; color: var(--sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .preset-current-pattern { margin-top: 2px; font-size: 10px; color: #7C2D12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.6px; }
 
+  /* ═══════════════════════════════════════════════════════════════
+     v1.41~v1.43: 앱 모드 3종 · GENERAL 하단 3탭 · ☰ 공유 및 백업 컴팩트 + 모드 세그먼트 · 온보딩 · 안전 여백(100dvh)
+     ═══════════════════════════════════════════════════════════════ */
+  /* v1.43: 하단 안전 여백 · 100dvh (모든 모드 공통 — iPhone 홈 인디케이터 겹침 0) */
+  .app { height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; max-height: 100dvh; padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
+  .tabbar { padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .sheet { max-height: 92vh; max-height: 92dvh; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .sheet.fill, .sheet.ds-sheet { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .help-card { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .tabbar[data-mode="general"] .tab .tab-pill { padding-left: 8px; padding-right: 8px; }
+
+  /* 앱 모드 세그먼트 (☰ 공유 및 백업 맨 위 · 가로 3분할 · 주황 #F97316 강조) */
+  .mode-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; padding: 3px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+  .mode-seg-btn { height: 34px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--sub); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; }
+  .mode-seg-btn.sel { background: #F97316; border-color: #F97316; color: #FFFFFF; font-weight: 800; box-shadow: 0 1px 4px rgba(249, 115, 22, .35); }
+  .mode-seg-btn:not(.sel):active { background: #FFFFFF; }
+  .mode-seg-note { margin-top: 4px; font-size: 10px; line-height: 1.35; color: var(--muted); font-weight: 600; }
+  .mode-seg-note b { color: #C2410C; font-weight: 800; }
+
+  /* ☰ 공유 및 백업 시트 컴팩트 (JSON 백업 내보내기/가져오기까지 스크롤 없이 한 화면 · 360~390px) */
+  .sheet.share-sheet { padding: 6px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .sheet.share-sheet .sheet-handle { margin-bottom: 6px; }
+  .sheet.share-sheet .sheet-head { gap: 6px; }
+  .sheet.share-sheet .sheet-title { font-size: 17px; line-height: 1.2; }
+  .sheet.share-sheet .sheet-desc { font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet.share-sheet .setbox { padding: 8px 10px; margin-top: 6px; border-radius: 11px; }
+  .sheet.share-sheet .setbox-title { font-size: 11.5px; margin-bottom: 4px; }
+  .sheet.share-sheet .bk-opt-row { padding: 4px 0; gap: 8px; }
+  .sheet.share-sheet .bk-opt-text { font-size: 12px; line-height: 1.25; }
+  .sheet.share-sheet .bk-opt-sub { font-size: 9.5px; line-height: 1.25; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet.share-sheet .btn-row { margin-top: 6px; gap: 6px; }
+  .sheet.share-sheet .share-json-btns { margin-top: 8px; }
+  .sheet.share-sheet .btn { height: 40px; font-size: 13px; border-radius: 10px; }
+  .sheet.share-sheet .note-small { font-size: 10px; line-height: 1.38; margin-top: 4px; }
+  .sheet.share-sheet #shareImgBox .note-small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* 설정 상단 현재 모드 1줄 안내 */
+  .cur-mode-box { padding: 9px 11px; margin-top: 8px; }
+  .cur-mode-text { font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .cur-mode-text b { color: #C2410C; font-weight: 800; }
+  .cur-mode-note { margin-top: 2px; font-size: 9.5px; line-height: 1.3; }
+
+  /* 신규 사용자 첫 실행 온보딩 (전체 화면 · 바깥 클릭으로 닫히지 않음) */
+  .onboarding { position: fixed; inset: 0; z-index: 100; background: #FFFFFF; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .onboarding.hidden { display: none !important; }
+  .onb-inner { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--safe-t) + 20px) 20px calc(var(--safe-b) + 16px); }
+  .onb-eyebrow { font-size: 12.5px; font-weight: 800; color: #F97316; }
+  .onb-title { margin-top: 6px; font-size: 23px; line-height: 1.25; font-weight: 900; color: var(--text); letter-spacing: -0.3px; }
+  .onb-desc { margin-top: 4px; font-size: 12.5px; line-height: 18px; color: var(--sub); word-break: keep-all; }
+  .onb-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .onb-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: #FFFFFF; cursor: pointer; }
+  .onb-card.sel { border: 2px solid #F97316; background: #FFF7ED; padding: 11px 13px; }
+  .onb-icon { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; background: var(--soft); color: var(--sub); display: inline-flex; align-items: center; justify-content: center; }
+  .onb-icon svg { width: 24px; height: 24px; }
+  .onb-card.sel .onb-icon { background: #F97316; color: #FFFFFF; }
+  .onb-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .onb-label { font-size: 16px; font-weight: 900; color: var(--text); }
+  .onb-card.sel .onb-label { color: #9A3412; }
+  .onb-one { font-size: 11.5px; line-height: 15px; color: var(--sub); }
+  .onb-check { flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%; background: #F97316; color: #FFFFFF; font-size: 14px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; visibility: hidden; }
+  .onb-card.sel .onb-check { visibility: visible; }
+  .onb-bullets { margin-top: 14px; font-size: 11px; line-height: 17px; color: var(--muted); word-break: keep-all; }
+  .onb-start { margin-top: 14px; height: 48px; border: none; border-radius: 14px; background: #F97316; color: #FFFFFF; font-size: 15px; font-weight: 900; cursor: pointer; width: 100%; }
+  .onb-start:active { opacity: .85; }
+  .onb-skip { margin-top: 6px; height: 40px; border: none; background: transparent; color: var(--sub); font-size: 12.5px; font-weight: 700; cursor: pointer; width: 100%; }
+
 </style>
 </head>
 <body>
@@ -777,7 +843,7 @@
     <button class="month-memo-btn del" id="monthMemoDel" type="button" disabled>삭제</button>
   </div>
 
-  <div class="subtitle">
+  <div class="subtitle" id="subtitleRow">
     <span class="preset-name" id="presetName">LG디스플레이 · 5조 3교대</span>
     <span class="tenure hidden" id="tenureText"></span>
     <span class="signature">s.h <span class="j">j</span>oo</span>
@@ -819,49 +885,44 @@
   </main>
 </div>
 
-<nav class="tabbar" id="tabbar">
-  <button class="tab active" data-tab="calendar">
-    <span class="tab-pill">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h2.2M13.8 14H16M8 17.2h2.2M13.8 17.2H16"/></svg>
-      <span>달력</span>
-    </span>
-  </button>
-  <button class="tab" data-tab="teams">
-    <span class="tab-pill">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.6 14.4a4.6 4.6 0 0 1 5.4 4.6"/></svg>
-      <span>전체 조</span>
-    </span>
-  </button>
-  <button class="tab" data-tab="pay">
-    <span class="tab-pill">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/></svg>
-      <span>급여</span>
-    </span>
-  </button>
-  <button class="tab" data-tab="stats">
-    <span class="tab-pill">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15" y="9" width="3" height="8.5" rx="1"/></svg>
-      <span>통계</span>
-    </span>
-  </button>
-</nav>
+<nav class="tabbar" id="tabbar" data-mode="shift"></nav>
 
 <div class="backdrop" id="backdrop">
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 </div>
 
 <input type="file" id="importFile" accept=".json,.jshift,application/json,text/plain" class="hidden" />
+<div class="onboarding hidden" id="onboarding" role="dialog" aria-modal="true" aria-labelledby="onbTitle"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.40 — 제이달력 안드로이드 v1.40 (ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt) 포팅
+   제이달력 웹 v1.43 — 제이달력 안드로이드 v1.42 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.40";
+  const APP_VERSION = "1.43";
   const APP_ID = "com.jei.lgdshift";
+
+  // ───────────────────────── v1.41~v1.43: 앱 모드 3종 (SHIFT / DAYTIME / GENERAL) ─────────────────────────
+  //  · SHIFT   (교대근무)  : 기존 v1.40 그대로 — 하단 4탭(달력 | 전체 조 | 급여 | 통계), 전·후·야·휴 교대 배지, 교대근무 설정
+  //  · DAYTIME (주간근무)  : 월~금 주(09:00~18:00) / 토·일·공휴일 휴 — 하단 3탭(달력 | 급여 | 통계), 교대 배지·전체 조·교대 설정 숨김
+  //  · GENERAL (일상 달력) : 하단 3탭(달력 | 모아보기 | 공유·백업), 급여·통계·전체 조·교대/근태 배지·출퇴근·하단 근태 요약표·근속년수 숨김
+  //  ★ 모드를 바꿔도 저장된 메모·알람·기념일·근태·출퇴근·급여 데이터는 절대 삭제하지 않고 표시/숨김만 전환한다.
+  const APP_MODES = {
+    shift: { key: "shift", label: "교대근무", oneLiner: "전·후·야 교대 근무표 · 전체 조 · 급여 · 통계" },
+    daytime: { key: "daytime", label: "주간근무", oneLiner: "월~금 주간 근무 기준 · 연차·특근·급여·통계" },
+    general: { key: "general", label: "일상 달력", oneLiner: "메모·알람 중심의 넓고 가벼운 일상 달력" }
+  };
+  const APP_MODE_ORDER = ["shift", "daytime", "general"];
+  const APP_MODE_KEYS = ["shift", "daytime", "general"];
+  const APP_MODE_DEFAULT = "shift";
+  const DAYTIME_START_MINUTE = 9 * 60;
+  const DAYTIME_END_MINUTE = 18 * 60;
+  const DAYTIME_TIME = { start: DAYTIME_START_MINUTE, end: DAYTIME_END_MINUTE, label: "09:00~18:00" };
+  let appModeOnboardingPending = false;
+
   const STORE_KEY = "j_shift_web_v2";
   const LEGACY_KEY = "j_shift_web_v1";
   const UNDO_KEY = "j_shift_web_undo_snapshot"; // v1.20: 백업 복원 직전 상태 1회 되돌리기 전용 스냅샷
@@ -1042,7 +1103,8 @@
       shiftAlarmManualOffUsesRestGroup: true,
       calendarEventIds: {},
       calendarImportedEventIds: [],
-      presetId: PRESET_ID
+      presetId: PRESET_ID,
+      appMode: APP_MODE_DEFAULT
     };
   }
 
@@ -1241,6 +1303,8 @@
     out.calendarEventIds = (src.calendarEventIds && typeof src.calendarEventIds === "object") ? src.calendarEventIds : {};
     out.calendarImportedEventIds = Array.isArray(src.calendarImportedEventIds) ? src.calendarImportedEventIds : [];
     out.presetId = (typeof src.presetId === "string" && presetExists(src.presetId)) ? src.presetId : PRESET_ID;
+    // v1.41: 앱 모드(저장값 없음 = v1.40 이하 기존 사용자 → SHIFT 유지)
+    out.appMode = APP_MODE_KEYS.indexOf(src.appMode) >= 0 ? src.appMode : APP_MODE_DEFAULT;
     return out;
   }
 
@@ -1252,8 +1316,42 @@
   }
   function legacyTeamName(index) { return ["A", "B", "C", "D", "E"][index] || "C"; }
 
+  // ───────────────────────── v1.41~v1.43: 모드 헬퍼 ─────────────────────────
+  function appModeKey() { return (state && APP_MODE_KEYS.indexOf(state.appMode) >= 0) ? state.appMode : APP_MODE_DEFAULT; }
+  function appModeInfo(mode) { return APP_MODES[mode || appModeKey()] || APP_MODES[APP_MODE_DEFAULT]; }
+  function appModeLabel(mode) { return appModeInfo(mode).label; }
+  function isShiftMode() { return appModeKey() === "shift"; }
+  function isDaytimeMode() { return appModeKey() === "daytime"; }
+  function isGeneralMode() { return appModeKey() === "general"; }
+  function visibleTabsFor(mode) {
+    mode = mode || appModeKey();
+    if (mode === "shift") return ["calendar", "teams", "pay", "stats"];
+    if (mode === "daytime") return ["calendar", "pay", "stats"];
+    return ["calendar"];
+  }
+  function modeShowsShiftBadges(mode) { return (mode || appModeKey()) === "shift"; }
+  function modeShowsShiftSettings(mode) { return (mode || appModeKey()) === "shift"; }
+  function modeShowsAttendance(mode) { return (mode || appModeKey()) !== "general"; }
+  function modeShowsGps(mode) { return (mode || appModeKey()) !== "general"; }
+  function modeShowsTenure(mode) { return (mode || appModeKey()) !== "general"; }
+  function modeShowsPresetSubtitle(mode) { return (mode || appModeKey()) !== "general"; }
+
+  /** localStorage 에 이 앱의 기존 데이터/설정 키가 하나라도 있는지 — 기존 사용자(v1.40 이하) 판정용 */
+  function hasExistingAppStorageKeys() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k === STORE_KEY || k === LEGACY_KEY || k === UNDO_KEY) return true;
+        if (k.indexOf("j_shift_") === 0 || k.indexOf("j_salary_") === 0) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   let state = defaultState();
   function loadState() {
+    const hadExisting = hasExistingAppStorageKeys();
     let loaded = null;
     try {
       const raw2 = localStorage.getItem(STORE_KEY);
@@ -1275,6 +1373,8 @@
     } catch (e) { loaded = null; }
     state = normalizeState(loaded);
     if (loaded) save();
+    // v1.41: 기존 데이터/설정 키가 하나도 없는 완전 신규 사용자에서만 첫 실행 온보딩을 띄운다
+    appModeOnboardingPending = !hadExisting && !loaded;
   }
   function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1290,6 +1390,41 @@
     const idx = ((raw + pattern.length) % pattern.length);
     return pattern[idx];
   }
+
+  // ───────────────────────── v1.41: 주간근무(DAYTIME) 기준 (ShiftEngine.kt 1:1) ─────────────────────────
+  //  · 월~금 평일 근무(주) / 토·일·공휴일 휴무(휴) — 저장된 교대 프리셋·조는 절대 바꾸지 않는다(가상 주간 프리셋).
+  //  · 기존 SHIFT 함수(baseShift 등)는 한 글자도 바꾸지 않는다(SHIFT 회귀 0건).
+  function daytimeWorkday(dateKey, holidayName) {
+    if (holidayName === undefined) holidayName = holidaysMap()[dateKey] || null;
+    const dw = dowOf(dateKey);
+    if (dw === 0 || dw === 6) return false;
+    return !(holidayName && String(holidayName).trim() !== "");
+  }
+  function daytimeBaseShift(dateKey, holidayName) {
+    if (holidayName === undefined) holidayName = holidaysMap()[dateKey] || null;
+    return daytimeWorkday(dateKey, holidayName) ? "주" : "휴";
+  }
+  function daytimeDayAttendance(dateKey, override, gps, holidayName, attOv) {
+    if (holidayName === undefined) holidayName = holidaysMap()[dateKey] || null;
+    const base = daytimeBaseShift(dateKey, holidayName);
+    const time = base === "주" ? DAYTIME_TIME : null;
+    return computeDayAttendance(base, time, dateKey, override, gps, holidayName, attOv);
+  }
+  function baseShiftForMode(teamIndex, dateKey, holidayName, mode) {
+    mode = mode || appModeKey();
+    if (mode === "daytime") return daytimeBaseShift(dateKey, holidayName);
+    return baseShift(teamIndex, dateKey);
+  }
+  function presetTimeForMode(base, mode) {
+    mode = mode || appModeKey();
+    if (mode === "daytime") return base === "주" ? DAYTIME_TIME : null;
+    return presetTimeFor(base) || null;
+  }
+  function shiftDescriptionForMode(base) {
+    if (isDaytimeMode()) return base === "주" ? "주간근무" : (base === "휴" ? "휴무" : base);
+    return shiftDescription(base);
+  }
+
   function isRestCode(code) { return code === "휴" || code === "비"; }
   function shortShiftName(label) {
     return ({ "전": "오전", "후": "오후", "야": "야간", "주": "주간", "비": "비번", "휴": "휴무" })[label] || label;
@@ -1391,6 +1526,84 @@
       delete state.memoTimes[dateKey];
     }
     return normalized;
+  }
+
+
+  // ───────────────────────── v1.42: GENERAL(일상 달력) 근태성 메모 알람 숨김 필터 (AttendanceMemoFilter.kt 1:1 이식) ─────────────────────────
+  //  · 표시 시점에만 적용하는 순수 필터 — 원본 데이터(dayMemos · memoAlarmEntries)는 절대 수정·삭제하지 않는다.
+  //  · SHIFT · DAYTIME 에서는 적용하지 않는다(v1.41 동작 그대로 → 복귀하면 그대로 다시 표시).
+  //  · 부분 문자열 매칭 없이 '단독 키워드 · 명확한 토큰 경계'만 근태성으로 판정한다.
+  //    → "병원 전날"(토큰 전날≠전) · "야구 경기"(야구≠야) · "주간 회의" · "연장선 공사"(연장선≠연장) · "야간 개장" 은 모두 통과(숨기지 않음).
+  const ATT_FILTER = {
+    STRONG: ["조출", "연장", "특근", "연차", "반휴", "반차", "공가", "하계휴가", "휴무", "비번", "야근", "야시", "평연", "휴연", "당직", "조출근무", "연장근무", "특근근무", "주간근무", "야간근무", "교대근무"],
+    CONTEXT: ["전", "후", "야", "주간", "야간", "교대", "하계"],
+    MODIFIERS: ["근무", "출근", "퇴근", "조", "알람", "휴가"],
+    DURATION: /^\d+(\.\d+)?\s*(시간|분|시|h|m)?$/,
+    SHIFT_COMPOUND: /^(전|후|야)(근무|출근|퇴근|조|알람)$/,
+    ATTENDANCE_COMPOUND: /^(조출|연장|특근|연차|반휴|반차|공가|하계|휴무|비번|야근|야간|주간|교대)(근무|출근|퇴근|휴가|일|조|알람|시간|분|수당)$/,
+    TOKEN_SPLIT: /[\s,，、·/|()\[\]{}:;~\-–—>→<>]+/,
+    DECO: "\"'“”‘’()[]{}.,!~·-:;"
+  };
+  ATT_FILTER.STRONG_SET = {}; for (const kw of ATT_FILTER.STRONG) ATT_FILTER.STRONG_SET[kw] = true;
+  ATT_FILTER.CONTEXT_SET = {}; for (const kw of ATT_FILTER.CONTEXT) ATT_FILTER.CONTEXT_SET[kw] = true;
+  ATT_FILTER.MODIFIER_SET = {}; for (const kw of ATT_FILTER.MODIFIERS) ATT_FILTER.MODIFIER_SET[kw] = true;
+
+  function attFilterNormalize(text) {
+    let s2 = String(text == null ? "" : text).trim();
+    let changed = true;
+    while (changed && s2.length) {
+      changed = false;
+      if (ATT_FILTER.DECO.indexOf(s2[0]) >= 0) { s2 = s2.slice(1); changed = true; }
+      if (s2.length && ATT_FILTER.DECO.indexOf(s2[s2.length - 1]) >= 0) { s2 = s2.slice(0, -1); changed = true; }
+    }
+    return s2.replace(/\s+/g, " ").trim();
+  }
+  function attFilterTokens(text) {
+    return attFilterNormalize(text).split(ATT_FILTER.TOKEN_SPLIT).map(t => t.trim()).filter(t => t.length > 0);
+  }
+  function isAttendanceText(raw) {
+    const norm = attFilterNormalize(raw);
+    if (!norm) return false;
+    // ① 라벨 전체가 키워드와 정확히 일치
+    if (ATT_FILTER.STRONG_SET[norm] || ATT_FILTER.CONTEXT_SET[norm]) return true;
+    // ④ 붙여 쓴 짧은 근태 합성어 정확 일치 (전근무 · 야출근 · 연장근무 · 하계휴가 · 휴무일 · 특근수당)
+    if (ATT_FILTER.SHIFT_COMPOUND.test(norm) || ATT_FILTER.ATTENDANCE_COMPOUND.test(norm)) return true;
+    const parts = attFilterTokens(norm);
+    if (!parts.length) return false;
+    // ② 명확한 근태 키워드가 토큰 경계로 들어 있음
+    if (parts.some(p => ATT_FILTER.STRONG_SET[p])) return true;
+    // ③ 한 글자·애매한 키워드는 모든 토큰이 근태 표현(키워드 + 수식어 + 시간·수량)일 때만
+    const hasContext = parts.some(p => ATT_FILTER.CONTEXT_SET[p]);
+    if (hasContext && parts.every(p => ATT_FILTER.CONTEXT_SET[p] || ATT_FILTER.STRONG_SET[p] || ATT_FILTER.MODIFIER_SET[p] || ATT_FILTER.DURATION.test(p))) return true;
+    return false;
+  }
+  /** 알람 울림 본문 폴백(MemoAlarmRules.alarmBody): 내용이 비면 세트 1개일 때 자유 메모 첫 줄 → "메모 알람" */
+  function memoAlarmBodyOf(entry, dayMemo, alarmCount) {
+    const label = sanitizeMemoAlarmLabel(entry && entry.label);
+    if (label) return label;
+    if (alarmCount <= 1) {
+      const lines = String(dayMemo == null ? "" : dayMemo).split(/\r\n|\n|\r/).map(x => x.trim()).filter(x => x.length > 0);
+      if (lines.length) return lines[0].slice(0, MEMO_ALARM_MAX_LABEL);
+    }
+    return "메모 알람";
+  }
+  /** GENERAL 에서 근태성 메모 알람 세트를 뺀 목록(새 목록만 반환 · 원본 불변) · SHIFT·DAYTIME 은 입력 그대로 */
+  function visibleMemoAlarmEntries(mode, dayMemo, entries) {
+    if (mode !== "general") return entries;
+    const normalized = normalizeMemoAlarmEntries(entries);
+    if (!normalized.length) return normalized;
+    return normalized.filter(entry => !isAttendanceText(memoAlarmBodyOf(entry, dayMemo, normalized.length)));
+  }
+  function visibleMemoAlarmEntriesMap(mode, dayMemos, entriesMap) {
+    if (mode !== "general") return entriesMap;
+    const out = {};
+    for (const k of Object.keys(entriesMap || {})) out[k] = visibleMemoAlarmEntries(mode, (dayMemos || {})[k] || "", entriesMap[k] || []);
+    return out;
+  }
+  function hiddenMemoAlarmCount(mode, dayMemo, entries) {
+    if (mode !== "general") return 0;
+    const normalized = normalizeMemoAlarmEntries(entries);
+    return normalized.length - visibleMemoAlarmEntries(mode, dayMemo, normalized).length;
   }
 
   // v1.17 유지: 초과 시간(분) → 0.5시간 단위 (60분 이하 0, 이후 30분 경계 초과마다 +0.5)
@@ -1522,11 +1735,14 @@
     return applyAttendanceOverride(computeDayAttendanceAuto(base, shiftTime, dateKey, override, gps, holidayName), attOv || null);
   }
 
-  function dayAttendance(teamIndex, dateKey, override, gps, holidayName, attOv) {
-    const base = baseShift(teamIndex, dateKey);
-    const shiftTime = presetTimeFor(base) || null;
+  function dayAttendance(teamIndex, dateKey, override, gps, holidayName, attOv, appMode) {
     if (holidayName === undefined) holidayName = holidaysMap()[dateKey] || null;
     if (attOv === undefined) attOv = (state.attendanceOverrides && state.attendanceOverrides[dateKey]) || null;
+    const mode = appMode || appModeKey();
+    // v1.41: DAYTIME — 월~금 주간(09:00~18:00) / 토·일·공휴일 휴무 기준(프리셋·조 무시)
+    if (mode === "daytime") return daytimeDayAttendance(dateKey, override, gps, holidayName, attOv);
+    const base = baseShift(teamIndex, dateKey);
+    const shiftTime = presetTimeFor(base) || null;
     return computeDayAttendance(base, shiftTime, dateKey, override, gps, holidayName, attOv);
   }
 
@@ -1626,7 +1842,9 @@
     };
   }
 
-  function showAutoSpecialWorkBadge(teamIndex, dateKey, override, holidayName, attendanceDisplay) {
+  function showAutoSpecialWorkBadge(teamIndex, dateKey, override, holidayName, attendanceDisplay, appMode) {
+    // v1.41: DAYTIME 은 공휴일이 휴무 기준 · GENERAL 은 교대/근태 배지 숨김 → 자동 특근 배지 없음 (SHIFT 만)
+    if ((appMode || appModeKey()) !== "shift") return false;
     if (!attendanceDisplay) return false;
     const dow = dowOf(dateKey);
     if (dow === 0 || dow === 6) return false;
@@ -1636,8 +1854,11 @@
     return b === "전" || b === "후" || b === "야" || b === "주";
   }
 
-  function countsForRange(teamIndex, start, end, overrides, dayMemos) {
+  function countsForRange(teamIndex, start, end, overrides, dayMemos, appMode) {
     const c = { jeon: 0, hu: 0, ya: 0, ju: 0, bi: 0, hyu: 0, annual: 0, halfDay: 0, officialLeave: 0, summerVacation: 0, earlyIn: 0, overtime: 0, specialWork: 0, memoCount: 0, totalDays: 0 };
+    const mode = appMode || appModeKey();
+    const daytime = mode === "daytime";
+    const hmap = daytime ? holidaysMap() : null;
     let date = start;
     while (date <= end) {
       c.totalDays++;
@@ -1651,7 +1872,8 @@
         else if (ov === "연장") c.overtime++;
         else if (ov === "특근") c.specialWork++;
       } else {
-        const b = baseShift(teamIndex, date);
+        // v1.41: DAYTIME — 월~금 평일 근무(주) / 토·일·공휴일 휴무(휴)
+        const b = daytime ? daytimeBaseShift(date, hmap[date] || null) : baseShift(teamIndex, date);
         if (b === "전") c.jeon++;
         else if (b === "후") c.hu++;
         else if (b === "야") c.ya++;
@@ -1698,6 +1920,7 @@
   let statsExpandedTeam = null;
   let statsCritText = "";
   let currentSheet = null;      // 'day' | 'overview' | 'team' | 'share' | 'settings' | 'annual'
+  let onboardingSelected = "general"; // v1.41: 신규 온보딩 초기 선택 = 일상 달력(GENERAL)
   let dayDraft = null;
   let tenureNow = null;
 
@@ -1714,6 +1937,144 @@
   }
 
   function currentYm() { return ymKey(curYear, curMonth); }
+
+  // ───────────────────────── v1.41~v1.43: 모드 UI · 하단 탭 · 신규 온보딩 ─────────────────────────
+  const TAB_ICON_CALENDAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h2.2M13.8 14H16M8 17.2h2.2M13.8 17.2H16"/></svg>';
+  const TAB_ICON_TEAMS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.6 14.4a4.6 4.6 0 0 1 5.4 4.6"/></svg>';
+  const TAB_ICON_PAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/></svg>';
+  const TAB_ICON_STATS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15" y="9" width="3" height="8.5" rx="1"/></svg>';
+  const TAB_ICON_OVERVIEW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>';
+  const TAB_ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v5.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>';
+
+  function tabbarItemsFor(mode) {
+    if (mode === "general") {
+      // v1.43: GENERAL — 한 손 조작 가능한 하단 3탭 (달력 | 모아보기 | 공유·백업)
+      return [
+        { tab: "calendar", label: "달력", icon: TAB_ICON_CALENDAR },
+        { tab: "overview", action: "overview", label: "모아보기", icon: TAB_ICON_OVERVIEW },
+        { tab: "share", action: "share", label: "공유·백업", icon: TAB_ICON_SHARE }
+      ];
+    }
+    if (mode === "daytime") {
+      return [
+        { tab: "calendar", label: "달력", icon: TAB_ICON_CALENDAR },
+        { tab: "pay", label: "급여", icon: TAB_ICON_PAY },
+        { tab: "stats", label: "통계", icon: TAB_ICON_STATS }
+      ];
+    }
+    return [
+      { tab: "calendar", label: "달력", icon: TAB_ICON_CALENDAR },
+      { tab: "teams", label: "전체 조", icon: TAB_ICON_TEAMS },
+      { tab: "pay", label: "급여", icon: TAB_ICON_PAY },
+      { tab: "stats", label: "통계", icon: TAB_ICON_STATS }
+    ];
+  }
+  function renderTabbar() {
+    const nav = $("tabbar");
+    if (!nav) return;
+    const mode = appModeKey();
+    const items = tabbarItemsFor(mode);
+    nav.dataset.mode = mode;
+    nav.style.gridTemplateColumns = "repeat(" + items.length + ", minmax(0, 1fr))";
+    nav.innerHTML = items.map(it => {
+      const active = !it.action && it.tab === activeTab;
+      return '<button class="tab' + (active ? " active" : "") + '" type="button" data-tab="' + esc(it.tab) + '"' +
+        (it.action ? ' data-tab-action="' + esc(it.action) + '"' : "") +
+        ' aria-label="' + esc(it.label) + '"><span class="tab-pill">' + it.icon + "<span>" + esc(it.label) + "</span></span></button>";
+    }).join("");
+  }
+  function syncModeUi() {
+    const mode = appModeKey();
+    const app = $("app");
+    if (app) app.dataset.mode = mode;
+    document.body.dataset.appMode = mode;
+    const allowed = visibleTabsFor(mode);
+    if (allowed.indexOf(activeTab) < 0) activeTab = "calendar"; // 숨겨진 탭 자동 보정
+    const teamChip = $("teamChip");
+    if (teamChip) teamChip.classList.toggle("hidden", !modeShowsShiftSettings(mode));
+    const attBar = $("attendanceBar");
+    if (attBar) attBar.classList.toggle("hidden", !modeShowsAttendance(mode));
+    renderTabbar();
+  }
+  function updateViewVisibility() {
+    $("topFixed").classList.toggle("hidden", activeTab !== "calendar");
+    $("viewCalendar").classList.toggle("hidden", activeTab !== "calendar");
+    $("viewTeams").classList.toggle("hidden", activeTab !== "teams");
+    $("viewPay").classList.toggle("hidden", activeTab !== "pay");
+    $("viewStats").classList.toggle("hidden", activeTab !== "stats");
+    document.querySelectorAll("#tabbar .tab").forEach(t => {
+      const isAction = !!t.getAttribute("data-tab-action");
+      t.classList.toggle("active", !isAction && t.getAttribute("data-tab") === activeTab);
+    });
+  }
+  /** v1.41: 앱 모드 전환 — appMode 한 값만 바꿔 저장한다(다른 데이터는 절대 삭제하지 않음 · 표시/숨김만 전환) */
+  function selectAppMode(mode) {
+    if (APP_MODE_KEYS.indexOf(mode) < 0) return false;
+    const changed = mode !== appModeKey();
+    state.appMode = mode;
+    save();
+    appModeOnboardingPending = false;
+    closeOnboarding();
+    renderAll();
+    if (changed) showToast("앱 모드를 ‘" + appModeLabel(mode) + "’(으)로 바꿨습니다 · 저장 데이터는 그대로 보존됩니다");
+    return changed;
+  }
+
+  // ───────────────────────── v1.41: 완전 신규 사용자 첫 실행 온보딩 ─────────────────────────
+  const ONB_ICON_SHIFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3"/><path d="M2.8 19.5a5.7 5.7 0 0 1 11.4 0"/><circle cx="16.5" cy="9" r="2.5"/><path d="M15 14.6a4.9 4.9 0 0 1 6.2 4.9"/></svg>';
+  const ONB_ICON_DAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5.5V7"/><path d="M3 12h18"/></svg>';
+  const ONB_ICON_GEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+  function onbIconFor(mode) { return mode === "shift" ? ONB_ICON_SHIFT : (mode === "daytime" ? ONB_ICON_DAY : ONB_ICON_GEN); }
+  function onboardingOpen() { const el = $("onboarding"); return !!el && !el.classList.contains("hidden"); }
+  function closeOnboarding() {
+    const el = $("onboarding");
+    if (!el) return;
+    el.classList.add("hidden");
+    el.innerHTML = "";
+  }
+  function renderOnboardingSelection() {
+    const el = $("onboarding");
+    if (!el) return;
+    el.querySelectorAll("[data-onb-mode]").forEach(btn => {
+      const sel = btn.getAttribute("data-onb-mode") === onboardingSelected;
+      btn.classList.toggle("sel", sel);
+      btn.setAttribute("aria-pressed", sel ? "true" : "false");
+    });
+    const st = $("onbStart");
+    if (st) st.textContent = "‘" + appModeLabel(onboardingSelected) + "’ 모드로 시작하기";
+  }
+  function openOnboarding() {
+    const el = $("onboarding");
+    if (!el) return;
+    onboardingSelected = "general"; // 초기 선택 = 일상 달력(GENERAL)
+    el.classList.remove("hidden");
+    el.innerHTML =
+      '<div class="onb-inner">' +
+        '<div class="onb-eyebrow">제이달력 시작하기</div>' +
+        '<div class="onb-title" id="onbTitle">어떻게 사용하실 건가요?</div>' +
+        '<div class="onb-desc">사용 목적에 맞는 모드를 하나 고르면 달력과 메뉴가 맞춰져요. 언제든 ☰ 공유 및 백업 시트 맨 위에서 바꿀 수 있고, 저장된 메모·알람·급여 데이터는 그대로 유지됩니다.</div>' +
+        '<div class="onb-cards">' +
+          APP_MODE_ORDER.map(k => {
+            const m = APP_MODES[k];
+            return '<button class="onb-card" type="button" data-onb-mode="' + k + '" aria-pressed="false">' +
+              '<span class="onb-icon">' + onbIconFor(k) + "</span>" +
+              '<span class="onb-text"><span class="onb-label">' + esc(m.label) + '</span><span class="onb-one">' + esc(m.oneLiner) + "</span></span>" +
+              '<span class="onb-check">✓</span></button>';
+          }).join("") +
+        "</div>" +
+        '<div class="onb-bullets">· 교대근무: 전·후·야 교대 근무표와 전체 조·급여·통계<br/>· 주간근무: 월~금 주간 근무 기준 — 연차·특근·급여·통계<br/>· 일상 달력: 메모·알람 중심의 넓은 달력 (근무·급여 메뉴 숨김)</div>' +
+        '<button class="onb-start" id="onbStart" type="button"></button>' +
+        '<button class="onb-skip" id="onbSkip" type="button">건너뛰기 · 일상 달력으로 시작</button>' +
+      "</div>";
+    el.querySelectorAll("[data-onb-mode]").forEach(btn => btn.addEventListener("click", () => {
+      onboardingSelected = btn.getAttribute("data-onb-mode");
+      renderOnboardingSelection();
+    }));
+    $("onbStart").addEventListener("click", () => { selectAppMode(onboardingSelected); });
+    $("onbSkip").addEventListener("click", () => { selectAppMode("general"); });
+    // 바깥 터치·배경 클릭으로 닫히지 않는다 — 반드시 [시작하기] 또는 [건너뛰기] 선택
+    renderOnboardingSelection();
+  }
 
   function computeTenure() {
     if (!state.joinDate) return null;
@@ -1773,17 +2134,33 @@
     showToast((curMonth + 1) + "월 월별 메모를 삭제했습니다");
   }
   function renderTop() {
+    const mode = appModeKey();
     $("monthTitle").textContent = curYear + ". " + pad2(curMonth + 1);
-    $("teamChip").innerHTML = esc(teamNames()[state.teamIndex]) + '<span class="caret">▾</span>';
+    const teamChip = $("teamChip");
+    teamChip.innerHTML = esc(teamNames()[state.teamIndex]) + '<span class="caret">▾</span>';
+    teamChip.classList.toggle("hidden", !modeShowsShiftSettings(mode));
     const memo = $("monthMemo");
     memo.placeholder = curYear + ". " + pad2(curMonth + 1) + " 월별 메모 (입력 후 저장)";
     syncMonthMemoUi();
-    $("presetName").textContent = presetTitle();
+    const presetEl = $("presetName");
+    if (mode === "daytime") {
+      presetEl.textContent = "주간근무 · 월~금 근무 (09:00~18:00)";
+      presetEl.classList.remove("hidden");
+    } else if (mode === "general") {
+      presetEl.textContent = "";
+      presetEl.classList.add("hidden");
+    } else {
+      presetEl.textContent = presetTitle();
+      presetEl.classList.remove("hidden");
+    }
     tenureNow = computeTenure();
     const tn = $("tenureText");
-    if (tenureNow) { tn.textContent = tenureNow; tn.classList.remove("hidden"); }
+    // v1.41: GENERAL 은 근속년수(입사일) 표시 숨김
+    if (tenureNow && modeShowsTenure(mode)) { tn.textContent = tenureNow; tn.classList.remove("hidden"); }
     else { tn.classList.add("hidden"); }
     $("teamsMonthTitle").textContent = curYear + ". " + pad2(curMonth + 1);
+    const gb = $("gearBtn");
+    if (gb) gb.setAttribute("aria-label", modeShowsShiftSettings(mode) ? "교대근무 설정" : "설정");
   }
 
   // v1.25: 달력 칸 · PNG 공용 메모 표시 문자열 — 알람 세트마다 한 줄 "시간 + 공백 1칸 + 알람 내용"(예: "05:50 알람1", 내용이 비면 "05:50") · 자유 메모(dayMemos)는 알람 줄 아래에 그대로
@@ -1819,34 +2196,53 @@
   }
 
   function cellHtml(dateKey, inMonth, hmap) {
-    const base = baseShift(state.teamIndex, dateKey);
-    const ov = state.overrides[dateKey] || null;
+    const mode = appModeKey();
+    const general = mode === "general";
+    const showShiftBadges = modeShowsShiftBadges(mode);
+    const showGps = modeShowsAttendance(mode);           // GENERAL: 출퇴근 시간 숨김
+    const showAttLine = modeShowsAttendance(mode) && state.attendanceDisplay; // GENERAL: 근태 한줄 숨김
     const holiday = hmap[dateKey] || null;
-    const gps = getGps(dateKey);
-    const att = dayAttendance(state.teamIndex, dateKey, ov, gps, holiday);
-    const autoSW = showAutoSpecialWorkBadge(state.teamIndex, dateKey, ov, holiday, state.attendanceDisplay);
-    const changeLabel = ov || (autoSW ? "특근" : null);
+    const ov = state.overrides[dateKey] || null;
+    const gps = showGps ? getGps(dateKey) : null;
+    const base = baseShiftForMode(state.teamIndex, dateKey, holiday, mode);
+    const att = showAttLine ? dayAttendance(state.teamIndex, dateKey, ov, gps, holiday) : null;
+    const autoSW = showAttLine && showAutoSpecialWorkBadge(state.teamIndex, dateKey, ov, holiday, state.attendanceDisplay);
+    const changeLabel = general ? null : (ov || (autoSW ? "특근" : null));
     const shift = ov || base;
     const isToday = dateKey === TODAY0;
     const dow = dowOf(dateKey);
     const isRed = dow === 0 || !!holiday;
     const isBlue = dow === 6 && !isRed;
     const numCls = isRed ? "red" : (isBlue ? "blue" : "");
-    const memoText = formatCalendarCellMemo(state.dayMemos[dateKey] || "", state.memoAlarmEntries[dateKey] || []);
+    const dayMemo = state.dayMemos[dateKey] || "";
+    // v1.42: GENERAL 은 근태성 메모 알람 줄을 숨김 (원본 데이터 보존 · SHIFT/DAYTIME 그대로)
+    const visibleEntries = visibleMemoAlarmEntries(mode, dayMemo, state.memoAlarmEntries[dateKey] || []);
+    const memoText = formatCalendarCellMemo(dayMemo, visibleEntries);
     const lunarLabel = lunarLabelOf(dateKey);
-    const attHtml = state.attendanceDisplay ? attendanceLineHtml(att) : "";
+    const attHtml = showAttLine ? attendanceLineHtml(att) : "";
+    const dayNum = '<span class="day-num ' + numCls + '">' + (+dateKey.slice(8, 10)) + "</span>";
 
     let top;
-    if (changeLabel) {
-      top = '<div class="cell-top with-change">' +
-        '<span class="day-num ' + numCls + '">' + (+dateKey.slice(8, 10)) + "</span>" +
-        '<span class="badge-group">' + badgeHtml(changeLabel, { text: badgeLabelOf(changeLabel) }) + badgeHtml(base, { small: true }) + "</span>" +
-        "</div>";
-    } else {
-      top = '<div class="cell-top">' +
-        '<span class="day-num ' + numCls + '">' + (+dateKey.slice(8, 10)) + "</span>" +
+    if (general) {
+      // v1.41: GENERAL 은 교대·근태 배지 숨김
+      top = '<div class="cell-top">' + dayNum + "</div>";
+    } else if (changeLabel) {
+      if (showShiftBadges) {
+        top = '<div class="cell-top with-change">' + dayNum +
+          '<span class="badge-group">' + badgeHtml(changeLabel, { text: badgeLabelOf(changeLabel) }) + badgeHtml(base, { small: true }) + "</span>" +
+          "</div>";
+      } else {
+        // DAYTIME: 기본 교대 배지 숨김 — 변경 배지가 있는 날만 표시
+        top = '<div class="cell-top with-change">' + dayNum +
+          '<span class="badge-group">' + badgeHtml(changeLabel, { text: badgeLabelOf(changeLabel) }) + "</span>" +
+          "</div>";
+      }
+    } else if (showShiftBadges) {
+      top = '<div class="cell-top">' + dayNum +
         '<span class="badge-group">' + badgeHtml(shift, {}) + "</span>" +
         "</div>";
+    } else {
+      top = '<div class="cell-top">' + dayNum + "</div>";
     }
     let body = "";
     if (holiday) body += '<div class="cell-hol">' + esc(holiday) + "</div>";
@@ -1890,7 +2286,14 @@
     let html = "";
     for (const w of weeks) for (const k of w) html += cellHtml(k, ymOf(k) === ym, hmap);
     $("calGrid").innerHTML = html;
-    $("attendanceBar").innerHTML = attendanceBarHtml();
+    // v1.41: GENERAL 은 하단 근태 요약표 숨김
+    if (modeShowsAttendance(appModeKey())) {
+      $("attendanceBar").innerHTML = attendanceBarHtml();
+      $("attendanceBar").classList.remove("hidden");
+    } else {
+      $("attendanceBar").innerHTML = "";
+      $("attendanceBar").classList.add("hidden");
+    }
   }
 
   // ───────────────────────── 전체 조 ─────────────────────────
@@ -1999,6 +2402,8 @@
     const monthCounts = countsForRange(state.teamIndex, ym + "-01", lastDayOfMonth(ym), state.overrides, state.dayMemos);
     const yearCounts = countsForRange(state.teamIndex, curYear + "-01-01", curYear + "-12-31", state.overrides, state.dayMemos);
 
+    const statsMode = appModeKey();
+    const statsDaytime = statsMode === "daytime";
     let h = "";
     // 상단 월 이동
     h += '<div class="stats-top">' +
@@ -2007,7 +2412,8 @@
       '<span class="help-pill" data-stats-help="crit" style="margin-left:6px">설명</span>' +
       '<button class="icon-btn small" data-stats-next aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>' +
       "</div>";
-    h += '<div class="stats-sub">' + esc(presetShort() + " · " + teamNames()[state.teamIndex] + " 기준 · 근무 변경·날짜 메모·GPS 출퇴근 기록이 반영됩니다 · 적용 공휴일 " + Object.keys(hmap).length + "건") + "</div>";
+    const statsBaseLabel = statsDaytime ? "주간근무 · 월~금 근무" : (presetShort() + " · " + teamNames()[state.teamIndex]);
+    h += '<div class="stats-sub">' + esc(statsBaseLabel + " 기준 · 근무 변경·날짜 메모·GPS 출퇴근 기록이 반영됩니다 · 적용 공휴일 " + Object.keys(hmap).length + "건") + "</div>";
 
     // 1) 근태 집계
     let b = '<div class="tile-row">' +
@@ -2050,23 +2456,31 @@
       "야근·야시 판정은 출근·퇴근 두 시각이 모두 기록되었을 때만 합니다. 미기록·수정은 날짜를 눌러 직접 입력·수정·삭제하세요.",
       "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
-    statsCritText = "기준: 실제 출퇴근 기록 기준 (v1.40)\n" + crits.map(c => "· " + c).join("\n");
+    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.43)\n" + crits.map(c => "· " + c).join("\n");
     h += '<div class="note-muted" style="margin-top:8px;display:flex;align-items:center;gap:6px"><span style="flex:1 1 auto">근태 계산 기준은 [설명]에서 확인할 수 있어요</span><span class="help-pill" data-stats-help="crit">설명</span></div>';
 
-    // 4) 이번 달 타일
-    b = '<div class="stat-tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
-      statTile("전", monthCounts.jeon, "#D99B26", "#1F2D4A") +
-      statTile("후", monthCounts.hu, "#4A6FA5", "#FFFFFF") +
-      statTile("야", monthCounts.ya, "#1F2D4A", "#FFFFFF") +
-      statTile("휴", monthCounts.hyu, "#F1F5F9", "#DC2626") +
-      "</div>";
+    // 4) 이번 달 타일 (v1.41: DAYTIME 은 주/휴)
+    b = statsDaytime
+      ? '<div class="stat-tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+          statTile("주 (월~금)", monthCounts.ju, "#0D9488", "#FFFFFF") +
+          statTile("휴 (토·일·공휴일)", monthCounts.hyu, "#F1F5F9", "#DC2626") +
+          "</div>"
+      : '<div class="stat-tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
+          statTile("전", monthCounts.jeon, "#D99B26", "#1F2D4A") +
+          statTile("후", monthCounts.hu, "#4A6FA5", "#FFFFFF") +
+          statTile("야", monthCounts.ya, "#1F2D4A", "#FFFFFF") +
+          statTile("휴", monthCounts.hyu, "#F1F5F9", "#DC2626") +
+          "</div>";
     h += '<div style="height:12px"></div>' + b;
 
     // 5) 근무 분포
-    b = barRow("전 (오전)", monthCounts.jeon, monthCounts.totalDays, "#D99B26") +
-      barRow("후 (오후)", monthCounts.hu, monthCounts.totalDays, "#4A6FA5") +
-      barRow("야 (야간)", monthCounts.ya, monthCounts.totalDays, "#1F2D4A") +
-      barRow("휴무", monthCounts.hyu, monthCounts.totalDays, "rgba(220,38,38,0.8)");
+    b = (statsDaytime
+      ? barRow("주간 (월~금)", monthCounts.ju, monthCounts.totalDays, "#0D9488") +
+        barRow("휴무 (토·일·공휴일)", monthCounts.hyu, monthCounts.totalDays, "rgba(220,38,38,0.8)")
+      : barRow("전 (오전)", monthCounts.jeon, monthCounts.totalDays, "#D99B26") +
+        barRow("후 (오후)", monthCounts.hu, monthCounts.totalDays, "#4A6FA5") +
+        barRow("야 (야간)", monthCounts.ya, monthCounts.totalDays, "#1F2D4A") +
+        barRow("휴무", monthCounts.hyu, monthCounts.totalDays, "rgba(220,38,38,0.8)"));
     if (monthCounts.overrideTotal > 0) b += '<div class="note-muted" style="margin-top:4px">근무 변경으로 기본 근무 대신 기록된 날: ' + monthCounts.overrideTotal + "일</div>";
     h += card("근무 분포 (" + (curMonth + 1) + "월)", b);
 
@@ -2082,25 +2496,31 @@
       overrideStat(overrideLabelOf("연장"), monthCounts.overtime, "#8B5CF6") +
       overrideStat(overrideLabelOf("특근"), monthCounts.specialWork, "#F97316") +
       "<div></div></div>" +
-      summaryLine("근무일 (전+후+야)", monthCounts.workDays + "일") +
+      summaryLine(statsDaytime ? "근무일 (주간)" : "근무일 (전+후+야)", monthCounts.workDays + "일") +
       summaryLine("휴무일 (휴+변경)", monthCounts.restDays + "일") +
       summaryLine("이번 달 메모 있는 날", monthCounts.memoCount + "일");
     h += card("근무 변경 · 메모", b);
 
     // 7) 연간 요약
-    b = '<div class="ov-stats">' +
-      yearStat("전", yearCounts.jeon, "#D99B26", "#1F2D4A") +
-      yearStat("후", yearCounts.hu, "#4A6FA5", "#FFFFFF") +
-      yearStat("야", yearCounts.ya, "#1F2D4A", "#FFFFFF") +
-      yearStat("휴", yearCounts.hyu, "#F1F5F9", "#DC2626") +
-      "</div>" +
+    b = (statsDaytime
+      ? '<div class="ov-stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+        yearStat("주", yearCounts.ju, "#0D9488", "#FFFFFF") +
+        yearStat("휴", yearCounts.hyu, "#F1F5F9", "#DC2626") +
+        "</div>"
+      : '<div class="ov-stats">' +
+        yearStat("전", yearCounts.jeon, "#D99B26", "#1F2D4A") +
+        yearStat("후", yearCounts.hu, "#4A6FA5", "#FFFFFF") +
+        yearStat("야", yearCounts.ya, "#1F2D4A", "#FFFFFF") +
+        yearStat("휴", yearCounts.hyu, "#F1F5F9", "#DC2626") +
+        "</div>") +
       summaryLine("연간 근무일", yearCounts.workDays + "일") +
       summaryLine("연간 휴무일", yearCounts.restDays + "일") +
       summaryLine("연간 근무 변경", yearCounts.overrideTotal + "일") +
       summaryLine("연간 메모 있는 날", yearCounts.memoCount + "일");
-    h += card(curYear + "년 연간 요약 (" + teamNames()[state.teamIndex] + ")", b);
+    h += card(curYear + "년 연간 요약 (" + (statsDaytime ? "주간근무" : teamNames()[state.teamIndex]) + ")", b);
 
-    // 8) 연도별 조별 평일 공휴일 특근 일수
+    // 8) 연도별 조별 평일 공휴일 특근 일수 — SHIFT 전용 (v1.41: DAYTIME·GENERAL 은 조 개념 없음)
+    if (!statsDaytime) {
     const summaries = teamNames().map((name, i) => ({ teamIndex: i, teamName: name, days: autoSpecialWorkDays(i, statsSpecialYear, hmap) }));
     const maxDays = summaries.reduce((m, s) => Math.max(m, s.days.length), 0);
     b = '<div class="sw-year-row">' +
@@ -2136,6 +2556,7 @@
     }
     b += '<div class="note-muted">조 카드를 누르면 월별·날짜별 내역(예: 01/01 신정 · 03/01 삼일절)이 펼쳐집니다. 회사 기념일을 매년 반복으로 등록하면 모든 연도의 같은 월·일에 반영됩니다.</div>';
     h += card("연도별 조별 평일 공휴일 특근 일수", b);
+    }
 
     h += '<div style="height:16px"></div>';
     $("statsWrap").innerHTML = h;
@@ -2143,24 +2564,24 @@
 
   // ───────────────────────── 전체 렌더 ─────────────────────────
   function renderAll() {
+    syncModeUi();
     renderTop();
     if (activeTab === "calendar") renderCalendar();
     else if (activeTab === "teams") renderTeams();
     else if (activeTab === "pay") renderPay();
-    else renderStats();
+    else if (activeTab === "stats") renderStats();
+    updateViewVisibility();
   }
   function switchTab(tab) {
+    const allowed = visibleTabsFor(appModeKey());
+    if (allowed.indexOf(tab) < 0) tab = "calendar"; // 숨겨진 탭 자동 보정
     activeTab = tab;
-    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
-    $("topFixed").classList.toggle("hidden", tab !== "calendar");
-    $("viewCalendar").classList.toggle("hidden", tab !== "calendar");
-    $("viewTeams").classList.toggle("hidden", tab !== "teams");
-    $("viewPay").classList.toggle("hidden", tab !== "pay");
-    $("viewStats").classList.toggle("hidden", tab !== "stats");
+    updateViewVisibility();
     renderAll();
     if (tab === "pay") recordSalaryForecast();
     if (tab === "teams") requestAnimationFrame(applyTeamsScaleLayout);
   }
+
   function changeMonth(delta) {
     curMonth += delta;
     if (curMonth < 0) { curMonth = 11; curYear--; }
@@ -2176,6 +2597,7 @@
   function openSheet(kind) {
     currentSheet = kind;
     $("backdrop").classList.add("open");
+    if (kind !== "share") $("sheet").classList.remove("share-sheet");
   }
   function closeSheet() {
     currentSheet = null;
@@ -2183,6 +2605,7 @@
     $("sheet").innerHTML = "";
     $("sheet").classList.remove("fill");
     $("sheet").classList.remove("ds-sheet");
+    $("sheet").classList.remove("share-sheet");
   }
 
   // ── v1.25 2번: 날짜 상세 시트의 메모 알람 세트 줄 [번호][시간][알람 내용][삭제] (최대 8세트) ──
@@ -2232,6 +2655,9 @@
 
   // ── 날짜 상세 시트 ──
   function openDaySheet(dateKey) {
+    const mode = appModeKey();
+    const general = mode === "general";
+    const showAtt = modeShowsAttendance(mode);
     const rec = state.gpsRecords[dateKey] || null;
     const savedAtt = (state.attendanceOverrides && state.attendanceOverrides[dateKey]) || {};
     dayDraft = {
@@ -2250,17 +2676,7 @@
     const title = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW_KO[d.getDay()] + ")" + (dateKey === TODAY0 ? " · 오늘" : "");
     const holiday = holidaysMap()[dateKey] || null;
 
-    $("sheet").classList.remove("fill");
-    $("sheet").classList.add("ds-sheet");
-    $("sheet").innerHTML =
-      '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head">' +
-        '<div class="sheet-head-col"><div class="sheet-title" id="dsTitle">' + esc(title) + '</div><div class="sheet-desc" id="dsDesc"></div></div>' +
-        '<div id="dsBadge"></div>' +
-        '<button class="btn-xs primary ds-save-top" id="dsSaveTop" type="button" aria-label="저장">저장</button>' +
-        '<button class="x-btn" data-close aria-label="닫기">✕</button>' +
-      "</div>" +
-      '<div class="ds-scroll" id="dsScroll">' +
+    const attSectionsHtml = showAtt ? (
       '<div class="hr"></div>' +
       '<div class="sec-title-row"><span class="sec-title">근무 변경</span><span class="sec-hint" id="dsLabelHint"></span></div>' +
       '<div class="chips" id="dsChips"></div>' +
@@ -2277,11 +2693,26 @@
       "</div>" +
       '<div class="quick-row"><button class="quick-chip" id="dsNowIn">지금 시각 = 출근</button><button class="quick-chip" id="dsNowOut">지금 시각 = 퇴근</button></div>' +
       '<div class="preview"><div class="preview-main" id="dsPrevMain"></div><div class="preview-sub" id="dsPrevSub"></div></div>' +
-            '<div class="hr"></div>' +
+      '<div class="hr"></div>' +
       '<div class="sec-title-row"><span class="sec-title">근태 항목 수동 수정</span><span class="ds-memo-head-actions"><span class="help-pill" data-help="dsAtt">설명</span><span class="sec-hint" id="dsAttHint"></span></span></div>' +
       '<div class="att-ov-wrap"><div class="att-ov-grid" id="dsAttGrid"></div>' +
       '<div class="att-ov-foot"><span class="att-ov-hint" id="dsAttFootHint">직접 고친 항목만 저장 · 평연·휴연 0.5 단위 · 야시 -99~99</span><button class="att-ov-revert-all" id="dsAttRevertAll" type="button">자동 계산으로 되돌리기</button></div></div>' +
-      '<div class="hr"></div>' +
+      '<div class="hr"></div>'
+    ) : "";
+
+    $("sheet").classList.remove("fill", "share-sheet");
+    $("sheet").classList.add("ds-sheet");
+    $("sheet").innerHTML =
+      '<div class="sheet-handle"></div>' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-head-col"><div class="sheet-title" id="dsTitle">' + esc(title) + '</div><div class="sheet-desc" id="dsDesc"></div></div>' +
+        (showAtt ? '<div id="dsBadge"></div>' : "") +
+        '<button class="btn-xs primary ds-save-top" id="dsSaveTop" type="button" aria-label="저장">저장</button>' +
+        '<button class="x-btn" data-close aria-label="닫기">✕</button>' +
+      "</div>" +
+      '<div class="ds-scroll" id="dsScroll">' +
+      (showAtt ? "" : '<div class="hr"></div>') +
+      attSectionsHtml +
       '<div class="sec-title-row"><span class="sec-title">메모</span><span class="ds-memo-head-actions"><span class="help-pill" data-help="dsMemo">설명</span><button class="ds-memo-del" id="dsMemoDel" type="button">삭제</button></span></div>' +
       '<textarea id="dsMemo" placeholder="간단한 메모 입력... (알람 없이 적어 두는 자유 메모)"></textarea>' +
       '<div class="sec-title-row" style="margin-top:8px"><span class="sec-title" style="margin-bottom:0">메모 알람 (시간 + 내용)</span><span class="ds-memo-head-actions"><span class="help-pill" data-help="dsAlarm">설명</span><span class="sec-hint" id="dsMemoAlarmCount"></span></span></div>' +
@@ -2290,86 +2721,92 @@
       '<div class="memo-alarm-actions">' +
         '<button class="btn-xs" id="dsMemoAlarmAdd" type="button" style="color:var(--accent);border-color:var(--accent)">＋ 알람 추가</button>' +
         '<button class="text-btn red" id="dsMemoAlarmClear" type="button">알람 삭제</button>' +
-      '</div>' +
-            '<div class="btn-row"><button class="btn danger" id="dsReset">이 날 초기화</button><button class="btn primary" id="dsSave">저장</button></div>' +
+      "</div>" +
+      '<div class="btn-row"><button class="btn danger" id="dsReset">' + (general ? "이 날 메모 초기화" : "이 날 초기화") + '</button><button class="btn primary" id="dsSave">저장</button></div>' +
       "</div>";
 
-    $("dsIn").value = dayDraft.inTime;
-    $("dsOut").value = dayDraft.outTime;
     $("dsMemo").value = dayDraft.memo;
     renderMemoAlarmRows();
     if ($("dsMemoDel")) $("dsMemoDel").disabled = !$("dsMemo").value.trim();
     $("dsDesc").dataset.holiday = holiday || "";
 
-    // v1.18: 근태 6항목 수동 수정 입력 (비어 있으면 자동 계산값 사용)
-    $("dsAttGrid").innerHTML = ATT_OV_KEYS.map(key => {
-      const meta = ATT_OV_META[key];
-      const val = dayDraft.attOv[key];
-      const manual = val !== "";
-      return '<div class="att-ov-item' + (manual ? " manual" : "") + '" data-att-ov-item="' + key + '">' +
-        '<div class="att-ov-top"><span class="att-ov-label">' + meta.label + '</span><button class="att-ov-tag" type="button" data-att-tag="' + key + '"' + (manual ? ' data-att-revert="' + key + '"' : "") + '>' + (manual ? "수동 ↺" : "") + '</button></div>' +
-        '<input class="att-ov-input' + (manual ? " manual" : "") + '" id="dsAtt_' + key + '" data-att-key="' + key + '" type="number" inputmode="' + (meta.kind === "half" ? "decimal" : "numeric") + '" step="' + (meta.kind === "half" ? "0.5" : "1") + '" min="' + meta.min + '" max="' + meta.max + '" autocomplete="off" placeholder="0" value="' + esc(val) + '" />' +
-        '<div class="att-ov-auto" id="dsAttAuto_' + key + '"></div>' +
-        '</div>';
-    }).join("");
-    $("dsAttGrid").addEventListener("click", e => {
-      const b = e.target.closest("[data-att-revert]");
-      if (b) revertAttendanceOverrideItem(b.getAttribute("data-att-revert"));
-    });
-    ATT_OV_KEYS.forEach(key => {
-      const inp = $("dsAtt_" + key);
-      inp.addEventListener("input", e => {
-        dayDraft.attOv[key] = e.target.value.trim();
-        syncAttOverrideUi();
-        updateDaySheet();
-      });
-      inp.addEventListener("change", e => {
-        const raw = e.target.value.trim();
-        if (raw === "") { dayDraft.attOv[key] = ""; syncAttOverrideUi(); updateDaySheet(); return; }
-        const n = Number(raw);
-        if (!isFinite(n)) return;
+    if (showAtt) {
+      $("dsIn").value = dayDraft.inTime;
+      $("dsOut").value = dayDraft.outTime;
+      // v1.18: 근태 6항목 수동 수정 입력 (비어 있으면 자동 계산값 사용)
+      $("dsAttGrid").innerHTML = ATT_OV_KEYS.map(key => {
         const meta = ATT_OV_META[key];
-        // 0.5 단위 항목(평연·휴연)만 포커스아웃 시 0.5 경계로 보정한다. 정수 항목은 저장 시 검증한다.
-        if (meta.kind === "half" && n >= 0) {
-          const v = roundHalf(clamp(n, 0, meta.max));
-          e.target.value = String(v);
-          dayDraft.attOv[key] = String(v);
+        const val = dayDraft.attOv[key];
+        const manual = val !== "";
+        return '<div class="att-ov-item' + (manual ? " manual" : "") + '" data-att-ov-item="' + key + '">' +
+          '<div class="att-ov-top"><span class="att-ov-label">' + meta.label + '</span><button class="att-ov-tag" type="button" data-att-tag="' + key + '"' + (manual ? ' data-att-revert="' + key + '"' : "") + '>' + (manual ? "수동 ↺" : "") + "</button></div>" +
+          '<input class="att-ov-input' + (manual ? " manual" : "") + '" id="dsAtt_' + key + '" data-att-key="' + key + '" type="number" inputmode="' + (meta.kind === "half" ? "decimal" : "numeric") + '" step="' + (meta.kind === "half" ? "0.5" : "1") + '" min="' + meta.min + '" max="' + meta.max + '" autocomplete="off" placeholder="0" value="' + esc(val) + '" />' +
+          '<div class="att-ov-auto" id="dsAttAuto_' + key + '"></div>' +
+          "</div>";
+      }).join("");
+      $("dsAttGrid").addEventListener("click", e => {
+        const b = e.target.closest("[data-att-revert]");
+        if (b) revertAttendanceOverrideItem(b.getAttribute("data-att-revert"));
+      });
+      ATT_OV_KEYS.forEach(key => {
+        const inp = $("dsAtt_" + key);
+        inp.addEventListener("input", e => {
+          dayDraft.attOv[key] = e.target.value.trim();
           syncAttOverrideUi();
           updateDaySheet();
-        }
+        });
+        inp.addEventListener("change", e => {
+          const raw = e.target.value.trim();
+          if (raw === "") { dayDraft.attOv[key] = ""; syncAttOverrideUi(); updateDaySheet(); return; }
+          const n = Number(raw);
+          if (!isFinite(n)) return;
+          const meta = ATT_OV_META[key];
+          // 0.5 단위 항목(평연·휴연)만 포커스아웃 시 0.5 경계로 보정한다. 정수 항목은 저장 시 검증한다.
+          if (meta.kind === "half" && n >= 0) {
+            const v = roundHalf(clamp(n, 0, meta.max));
+            e.target.value = String(v);
+            dayDraft.attOv[key] = String(v);
+            syncAttOverrideUi();
+            updateDaySheet();
+          }
+        });
       });
-    });
-    $("dsAttRevertAll").addEventListener("click", revertAllAttendanceOverride);
+      $("dsAttRevertAll").addEventListener("click", revertAllAttendanceOverride);
 
-    // 칩
-    $("dsChips").innerHTML = ["기본"].concat(OVERRIDE_KEYS).map(k =>
-      '<button class="chip c-' + k + (k === "기본" ? (dayDraft.override ? "" : " sel") : (dayDraft.override === k ? " sel" : "")) + '" data-ov="' + k + '">' + esc(k === "기본" ? "기본" : overrideLabelOf(k)) + "</button>"
-    ).join("");
-    $("dsChips").querySelectorAll(".chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const k = btn.dataset.ov;
-        dayDraft.override = (k === "기본") ? null : k;
-        $("dsChips").querySelectorAll(".chip").forEach(b => b.classList.remove("sel"));
-        btn.classList.add("sel");
-        updateDaySheet();
+      // 칩
+      $("dsChips").innerHTML = ["기본"].concat(OVERRIDE_KEYS).map(k =>
+        '<button class="chip c-' + k + (k === "기본" ? (dayDraft.override ? "" : " sel") : (dayDraft.override === k ? " sel" : "")) + '" data-ov="' + k + '">' + esc(k === "기본" ? "기본" : overrideLabelOf(k)) + "</button>"
+      ).join("");
+      $("dsChips").querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.ov;
+          dayDraft.override = (k === "기본") ? null : k;
+          $("dsChips").querySelectorAll(".chip").forEach(b => b.classList.remove("sel"));
+          btn.classList.add("sel");
+          updateDaySheet();
+        });
       });
-    });
-    // 반휴 구분 칩
-    $("dsHalfChips").innerHTML = ["전반", "후반"].map(k =>
-      '<button class="half-chip' + (dayDraft.half === k ? " sel" : "") + '" data-half="' + k + '">' + HALF_LABELS[k] + "</button>"
-    ).join("");
-    $("dsHalfChips").querySelectorAll(".half-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        dayDraft.half = btn.dataset.half;
-        $("dsHalfChips").querySelectorAll(".half-chip").forEach(b => b.classList.toggle("sel", b === btn));
-        updateDaySheet();
+      // 반휴 구분 칩
+      $("dsHalfChips").innerHTML = ["전반", "후반"].map(k =>
+        '<button class="half-chip' + (dayDraft.half === k ? " sel" : "") + '" data-half="' + k + '">' + HALF_LABELS[k] + "</button>"
+      ).join("");
+      $("dsHalfChips").querySelectorAll(".half-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          dayDraft.half = btn.dataset.half;
+          $("dsHalfChips").querySelectorAll(".half-chip").forEach(b => b.classList.toggle("sel", b === btn));
+          updateDaySheet();
+        });
       });
-    });
-    // 시간 입력
-    $("dsIn").addEventListener("input", e => { const f = formatTimeDigits(e.target.value); e.target.value = f; updateDaySheet(); });
-    $("dsOut").addEventListener("input", e => { const f = formatTimeDigits(e.target.value); e.target.value = f; updateDaySheet(); });
-    $("dsClearTime").addEventListener("click", () => { $("dsIn").value = ""; $("dsOut").value = ""; updateDaySheet(); });
-    // v1.25: ＋ 알람 추가(최대 8세트) · 시간 비움(목록 비우기)
+      // 시간 입력
+      $("dsIn").addEventListener("input", e => { const f = formatTimeDigits(e.target.value); e.target.value = f; updateDaySheet(); });
+      $("dsOut").addEventListener("input", e => { const f = formatTimeDigits(e.target.value); e.target.value = f; updateDaySheet(); });
+      $("dsClearTime").addEventListener("click", () => { $("dsIn").value = ""; $("dsOut").value = ""; updateDaySheet(); });
+      $("dsNowIn").addEventListener("click", () => { $("dsIn").value = nowHHMM(); updateDaySheet(); });
+      $("dsNowOut").addEventListener("click", () => { $("dsOut").value = nowHHMM(); updateDaySheet(); });
+      const hint = $("dsLabelHint");
+      if (hint) hint.textContent = Object.keys(state.overrideLabels).length ? "이름 편집됨" : "";
+    }
+    // v1.25: ＋ 알람 추가(최대 8세트) · 시간 비움(목록 비우기) — 모든 모드 유지
     $("dsMemoAlarmAdd").addEventListener("click", () => {
       if (dayDraft.memoAlarms.length >= MAX_MEMO_ALARMS_PER_DATE) {
         showToast("메모 알람은 한 날짜에 최대 " + MAX_MEMO_ALARMS_PER_DATE + "개까지 추가할 수 있습니다");
@@ -2384,8 +2821,6 @@
       dayDraft.memoAlarms = [];
       renderMemoAlarmRows();
     });
-    $("dsNowIn").addEventListener("click", () => { $("dsIn").value = nowHHMM(); updateDaySheet(); });
-    $("dsNowOut").addEventListener("click", () => { $("dsOut").value = nowHHMM(); updateDaySheet(); });
     // v1.27 2번: 자유 메모 삭제(메모 알람은 유지) · [설명] 알약
     $("dsMemoDel").addEventListener("click", () => deleteFreeMemoOnly(dayDraft.date));
     $("dsMemo").addEventListener("input", () => { const md = $("dsMemoDel"); if (md) md.disabled = !$("dsMemo").value.trim(); });
@@ -2394,8 +2829,6 @@
     // v1.19: 상단 저장 버튼 — 하단 저장 버튼과 동일한 핸들러
     $("dsSaveTop").addEventListener("click", saveDaySheet);
     $("dsReset").addEventListener("click", resetDaySheet);
-    const hint = Object.keys(state.overrideLabels).length ? "이름 편집됨" : "";
-    $("dsLabelHint").textContent = hint;
 
     openSheet("day");
     updateDaySheet();
@@ -2492,19 +2925,32 @@
     if (!dayDraft) return;
     const k = dayDraft.date;
     const d = parseYmd(k);
-    const base = baseShift(state.teamIndex, k);
+    const mode = appModeKey();
     const holiday = holidaysMap()[k] || null;
+    if (mode === "general") {
+      // v1.41: GENERAL 날짜 상세 — 메모·메모 알람만
+      if ($("dsDesc")) $("dsDesc").textContent = "일상 달력" + (holiday ? "  · " + holiday : "");
+      return;
+    }
+    const base = baseShiftForMode(state.teamIndex, k, holiday, mode);
     const ov = dayDraft.override;
     const shift = ov || base;
 
-    let desc = teamNames()[state.teamIndex] + " · " + (ov ? overrideLabelOf(ov) : shiftDescription(base));
-    if (ov) desc += "  (기본 " + base + " → " + overrideLabelOf(ov) + ")";
+    let desc;
+    if (mode === "daytime") {
+      desc = "주간근무" + (ov ? " · " + overrideLabelOf(ov) : (base === "주" ? " · 주 (09:00~18:00)" : " · 휴무"));
+      if (ov) desc += "  (기본 " + base + " → " + overrideLabelOf(ov) + ")";
+    } else {
+      desc = teamNames()[state.teamIndex] + " · " + (ov ? overrideLabelOf(ov) : shiftDescription(base));
+      if (ov) desc += "  (기본 " + base + " → " + overrideLabelOf(ov) + ")";
+    }
     if (holiday) desc += "  · " + holiday;
     $("dsDesc").textContent = desc;
-    $("dsBadge").innerHTML = badgeHtml(shift, { text: ov ? overrideLabelOf(ov) : undefined });
+    const showBadge = modeShowsShiftBadges(mode) || !!ov;
+    if ($("dsBadge")) $("dsBadge").innerHTML = showBadge ? badgeHtml(shift, { text: ov ? overrideLabelOf(ov) : undefined }) : "";
 
     $("dsHalfWrap").classList.toggle("hidden", ov !== "반휴");
-    const st = presetTimeFor(base) || null;
+    const st = presetTimeForMode(base, mode);
     let bt;
     if (!st) {
       bt = base + " (휴무) · 기본 근무 시간 없음" + (ov === "특근" ? " · 휴무일 특근: 기본 8시간은 특근 1, 8시간 초과분만 휴연" : "");
@@ -2579,7 +3025,9 @@
   function saveDaySheet() {
     if (!dayDraft) return;
     const k = dayDraft.date;
-    const inRaw = $("dsIn").value.trim(), outRaw = $("dsOut").value.trim();
+    const general = appModeKey() === "general";
+    const inRaw = general ? "" : $("dsIn").value.trim();
+    const outRaw = general ? "" : $("dsOut").value.trim();
     if ((inRaw && parseHHMM(inRaw) == null) || (outRaw && parseHHMM(outRaw) == null)) {
       showToast("시간은 HH:MM 형식으로 입력해 주세요 (예: 22:50)");
       return;
@@ -2593,6 +3041,17 @@
       }
     }
     const alarmEntries = normalizeMemoAlarmEntries(alarmRows);
+    if (general) {
+      // v1.41: GENERAL 날짜 상세 — 메모·메모 알람만 저장(숨긴 근태·출퇴근·근무 변경 데이터는 절대 건드리지 않음)
+      const memoG = $("dsMemo").value.trim();
+      if (memoG) state.dayMemos[k] = memoG; else delete state.dayMemos[k];
+      setMemoAlarmEntriesFor(k, alarmEntries);
+      save();
+      closeSheet();
+      renderAll();
+      showToast(alarmEntries.length ? "저장했습니다 · 메모 알람 " + alarmEntries.length + "세트" : "저장했습니다");
+      return;
+    }
     // v1.18: 근태 6항목 수동 수정값 검증·수집 (비어 있으면 자동 계산)
     const attOv = {};
     for (const key of ATT_OV_KEYS) {
@@ -2643,6 +3102,18 @@
   function resetDaySheet() {
     if (!dayDraft) return;
     const k = dayDraft.date;
+    if (appModeKey() === "general") {
+      // v1.41: GENERAL — 이 날 메모·메모 알람만 초기화(숨긴 근태·출퇴근·근무 변경은 보존)
+      delete state.dayMemos[k];
+      delete state.memoAlarmEntries[k];
+      delete state.memoAlarmTimes[k];
+      delete state.memoTimes[k];
+      save();
+      closeSheet();
+      renderAll();
+      showToast("이 날의 메모를 초기화했습니다");
+      return;
+    }
     delete state.overrides[k];
     delete state.attendanceOverrides[k];
     delete state.halfDayParts[k];
@@ -2661,6 +3132,9 @@
   function openOverviewSheet() {
     const ym = currentYm();
     const hmap = holidaysMap();
+    const mode = appModeKey();
+    const general = mode === "general";
+    const showShiftCol = !general; // v1.41: GENERAL 은 근무(배지) 열 숨김
     const days = [];
     const len = monthLength(ym);
     for (let i = 1; i <= len; i++) days.push(ym + "-" + pad2(i));
@@ -2668,14 +3142,16 @@
     for (const k of days) {
       const d = parseYmd(k);
       const dow = d.getDay();
-      const base = baseShift(state.teamIndex, k);
+      const holiday = hmap[k] || null;
+      const base = baseShiftForMode(state.teamIndex, k, holiday, mode);
       const ov = state.overrides[k] || null;
       const shift = ov || base;
-      const holiday = hmap[k] || null;
-      const gps = getGps(k);
-      const memo = String(state.dayMemos[k] || "").trim().replace(/\n/g, " ");
-      // v1.26: 시간 알람 세트(시간 + 공백 + 내용) — 달력 칸과 같은 규칙으로 전부 표시 · 알람만 있고 자유 메모가 없는 날도 누락 없이
-      const alarmLines = normalizeMemoAlarmEntries(state.memoAlarmEntries[k] || []).map(memoAlarmLineOf).filter(s => s.trim());
+      const gps = general ? null : getGps(k);
+      const dayMemo = String(state.dayMemos[k] || "");
+      const memo = dayMemo.trim().replace(/\n/g, " ");
+      // v1.42: GENERAL 은 근태성 메모 알람 줄을 숨김 (원본 데이터 보존)
+      const visibleEntries = visibleMemoAlarmEntries(mode, dayMemo, state.memoAlarmEntries[k] || []);
+      const alarmLines = normalizeMemoAlarmEntries(visibleEntries).map(memoAlarmLineOf).filter(x => x.trim());
       const isToday = k === TODAY0;
       const isRed = dow === 0 || !!holiday;
       const isBlue = dow === 6 && !isRed;
@@ -2684,36 +3160,51 @@
       let summary = "";
       if (holiday) summary += "[" + esc(holiday) + "] ";
       if (memo) summary += esc(memo);
-      const extra = [];
-      if (ov) extra.push(esc(overrideLabelOf(ov)));
-      if (memo && (extra.length || gps)) summary += " · ";
-      if (extra.length) summary += extra.join(" · ");
-      if (gps) {
-        if (extra.length) summary += " · ";
-        summary += gpsLineHtml(gps);
+      if (!general) {
+        const extra = [];
+        if (ov) extra.push(esc(overrideLabelOf(ov)));
+        if (memo && (extra.length || gps)) summary += " · ";
+        if (extra.length) summary += extra.join(" · ");
+        if (gps) {
+          if (extra.length) summary += " · ";
+          summary += gpsLineHtml(gps);
+        }
       }
       const hasAlarms = alarmLines.length > 0;
       const hasSummary = hasAlarms || !!summary;
       const summaryHtml = hasAlarms
         ? alarmLines.map(l => '<span class="ov-alarm-line">' + esc(l) + "</span>").join("") + (summary ? '<span class="ov-meta-line">' + summary + "</span>" : "")
         : (summary || "메모 없음");
+      let badgeCell = "";
+      if (showShiftCol) {
+        let badgeStr = "";
+        // v1.41: DAYTIME 은 기본 교대 배지 숨김 — 변경 배지가 있는 날만
+        if (modeShowsShiftBadges(mode)) badgeStr = badgeHtml(ov || shift, { text: ov ? badgeLabelOf(ov) : undefined });
+        else if (ov) badgeStr = badgeHtml(ov, { text: badgeLabelOf(ov) });
+        badgeCell = '<span class="ov-badge-cell">' + badgeStr + "</span>";
+      }
       rows += '<div class="ov-row' + (isToday ? " today" : "") + '" data-ov-date="' + k + '">' +
         '<span class="ov-date' + (isToday ? " today" : "") + '" style="' + (isToday ? "" : "color:" + color) + '">' + d.getDate() + " (" + DOW_KO[dow] + ")</span>" +
-        '<span class="ov-badge-cell">' + badgeHtml(ov || shift, { text: ov ? badgeLabelOf(ov) : undefined }) + "</span>" +
+        badgeCell +
         '<span class="ov-summary' + (hasAlarms ? " with-alarms" : "") + (hasSummary ? "" : " empty") + '">' + (hasSummary ? summaryHtml : "메모 없음") + "</span>" +
         "</div>";
     }
     const monthlyMemo = state.monthlyMemos[ym] || "";
+    const subLabel = general ? "" : (mode === "daytime" ? " · 주간근무" : " · " + teamNames()[state.teamIndex]);
     $("sheet").classList.add("fill");
+    $("sheet").classList.remove("share-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
       '<div class="sheet-head">' +
         '<div class="sheet-head-col"><div class="sheet-title">월별 메모 한눈에 모아보기</div>' +
-        '<div class="sheet-desc">' + curYear + ". " + pad2(curMonth + 1) + " · " + teamNames()[state.teamIndex] + " · " + len + "일 전체 · 행을 누르면 날짜 편집으로 이동</div></div>" +
+        '<div class="sheet-desc">' + curYear + ". " + pad2(curMonth + 1) + subLabel + " · " + len + "일 전체 · 행을 누르면 날짜 편집으로 이동</div></div>" +
         '<button class="x-btn" data-close aria-label="닫기">✕</button>' +
       "</div>" +
       (monthlyMemo ? '<div class="note-small" style="margin:6px 0 0;background:var(--soft);border-radius:6px;padding:4px 8px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">월별 메모 · ' + esc(monthlyMemo.trim().replace(/\n/g, " ")) + "</div>" : "") +
-      '<div class="ov-head-row"><span style="flex:0 0 50px">날짜·요일</span><span style="flex:0 0 34px;text-align:center">근무</span><span style="flex:1 1 auto;padding-left:4px">메모 · 출퇴근</span></div>' +
+      '<div class="ov-head-row">' +
+        '<span style="flex:0 0 50px">날짜·요일</span>' +
+        (showShiftCol ? '<span style="flex:0 0 34px;text-align:center">근무</span>' : "") +
+        '<span style="flex:1 1 auto;padding-left:4px">' + (general ? "메모" : "메모 · 출퇴근") + "</span></div>" +
       '<div class="hr" style="margin:0 0 2px"></div>' +
       '<div class="overview-list">' + rows + "</div>";
     openSheet("overview");
@@ -2767,8 +3258,21 @@
     });
   }
 
+  // ── v1.43: ☰ 공유 및 백업 맨 위 가로 3분할 앱 모드 세그먼트 (주황 #F97316 강조) ──
+  function shareModeSegHtml() {
+    const cur = appModeKey();
+    return '<div class="mode-seg" id="shareModeSeg" role="tablist" aria-label="앱 모드">' +
+      APP_MODE_ORDER.map(k => {
+        const sel = k === cur;
+        return '<button class="mode-seg-btn' + (sel ? " sel" : "") + '" type="button" role="tab" aria-selected="' + (sel ? "true" : "false") + '" data-app-mode="' + k + '">' + esc(APP_MODES[k].label) + "</button>";
+      }).join("") +
+      "</div>" +
+      '<div class="mode-seg-note" id="shareModeNote">현재 모드: <b>' + esc(appModeLabel(cur)) + "</b> · 모드를 바꿔도 저장된 " + (cur === "general" ? "메모·알람·기념일·급여 데이터" : "메모·알람·기념일·근태·출퇴근·급여 데이터") + "는 그대로 보존됩니다</div>";
+  }
   // ── 공유 및 백업 시트 (햄버거 ≡) ──
   function openShareSheet() {
+    const mode = appModeKey();
+    const general = mode === "general";
     const undoInfo = getUndoSnapshotInfo();
     const undoBoxHtml = undoInfo ? (
       '<div class="undo-box" id="undoRestoreBox"><div class="setbox-title">직전 상태로 되돌리기</div>' +
@@ -2777,43 +3281,55 @@
       "</div>"
     ) : "";
     $("sheet").classList.remove("fill", "ds-sheet");
+    $("sheet").classList.add("share-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.40와 JSON 백업 호환</div></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.42와 JSON 백업 호환</div></div>' +
       '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
-      '<div class="setbox" style="margin-top:12px"><div class="row-between">' +
-        '<div style="flex:1 1 auto;min-width:0"><div style="font-size:12.5px;font-weight:700">근태정보 표시</div>' +
-        '<div class="note-small" style="margin-top:2px">' + (state.attendanceDisplay ? "ON · 하단 근태 요약표 표시 · 자동 근태 계산" : "OFF · 근태 요약표 숨김 · 달력을 넓게") + "</div></div>" +
-        '<label class="switch"><input type="checkbox" id="shareAttToggle"' + (state.attendanceDisplay ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label>' +
-      "</div></div>" +
-      '<div class="setbox bk-opt-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목</div>' + backupOptsRowsHtml("share") + "</div>" +
-      '<div class="setbox" id="imgShareBox"><div class="setbox-title">달력 이미지(PNG) 저장 · 공유</div>' +
-        '<div class="note-small" style="margin-top:0" id="shareImgOptText">' + esc(imageOptsText()) + '</div>' +
-        '<div class="btn-row" style="flex-direction:column">' +
-          (imageShareSupported()
-            ? '<button class="btn primary" id="shareImageBtn">달력 이미지 저장하고 바로 공유</button>' +
-              '<button class="btn" id="saveImageOnlyBtn">이미지 저장만 (.png 다운로드)</button>'
-            : '<button class="btn primary" id="shareImageBtn">달력 이미지(PNG) 저장</button>') +
-        '</div>' +
-      '</div>' +
-      undoBoxHtml +
-      '<div class="btn-row" style="flex-direction:column">' +
+      shareModeSegHtml() +
+      '<div class="setbox bk-opt-box share-bk-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목</div>' + backupOptsRowsHtml("share") + "</div>" +
+      '<div class="btn-row share-json-btns" style="flex-direction:column">' +
         (backupFileShareSupported()
           ? '<button class="btn primary" id="exportBtn">저장하고 바로 공유</button>' +
             '<button class="btn" id="exportSaveOnlyBtn">기기 저장만 (.json 다운로드)</button>'
           : '<button class="btn primary" id="exportBtn">JSON 백업 내보내기</button>') +
         '<button class="btn" id="importBtn">JSON 백업 가져오기</button>' +
       "</div>" +
-      '<div class="note-small">' + (backupFileShareSupported() ? "이 브라우저는 파일 공유를 지원합니다. [저장하고 바로 공유]를 누르면 .json 파일을 저장한 뒤 공유 시트(카카오톡·에어드롭·파일에 저장 등)가 바로 열립니다. " : "") + "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 값을 추가하고, 있으면 기존 라벨을 유지합니다. 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.40 백업 형식과 호환되어(수동 근태 attendanceOverrides · 메모 알람 세트 memoAlarmEntries 포함·입사일 joinDate는 내보내지 않음 · 근태 포함 OFF면 근무 변경·반휴·변경 이름까지 제외) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.</div>" +
-      '<div class="setbox"><div class="setbox-title">아이폰(웹)에서 지원하지 않는 안드로이드 전용 기능</div>' +
-        '<div class="note-small" style="margin-top:0">백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 iOS 웹 환경 한계로 제외되어 안드로이드 APK 버전에서만 지원됩니다. 출퇴근 시간은 날짜를 눌러 수동으로 입력할 수 있습니다.</div>' +
+      '<div class="note-small" id="shareBkHint">' + esc(backupOptsHint()) + "</div>" +
+      '<div class="setbox" id="imgShareBox"><div class="setbox-title">달력 이미지(PNG) 저장 · 공유</div>' +
+        '<div class="note-small" style="margin-top:0" id="shareImgOptText">' + esc(imageOptsText()) + "</div>" +
+        '<div class="btn-row" style="flex-direction:column">' +
+          (imageShareSupported()
+            ? '<button class="btn primary" id="shareImageBtn">달력 이미지 저장하고 바로 공유</button>' +
+              '<button class="btn" id="saveImageOnlyBtn">이미지 저장만 (.png 다운로드)</button>'
+            : '<button class="btn primary" id="shareImageBtn">달력 이미지(PNG) 저장</button>') +
+        "</div>" +
       "</div>" +
+      (!general ? '<div class="setbox" style="margin-top:6px"><div class="row-between">' +
+        '<div style="flex:1 1 auto;min-width:0"><div style="font-size:12.5px;font-weight:700">근태정보 표시</div>' +
+        '<div class="note-small" style="margin-top:2px">' + (state.attendanceDisplay ? "ON · 하단 근태 요약표 표시 · 자동 근태 계산" : "OFF · 근태 요약표 숨김 · 달력을 넓게") + "</div></div>" +
+        '<label class="switch"><input type="checkbox" id="shareAttToggle"' + (state.attendanceDisplay ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label>' +
+      "</div></div>" : "") +
+      undoBoxHtml +
+      '<div class="note-small share-long-note">' + (backupFileShareSupported() ? "이 브라우저는 파일 공유를 지원합니다. [저장하고 바로 공유]를 누르면 .json 파일을 저장한 뒤 공유 시트(카카오톡·에어드롭·파일에 저장 등)가 바로 열립니다. " : "") +
+        (general
+          ? "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 값을 추가하고, 있으면 기존 라벨을 유지합니다. 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모는 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.42 백업 형식과 호환되어 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다."
+          : "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 값을 추가하고, 있으면 기존 라벨을 유지합니다. 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.42 백업 형식과 호환되어(수동 근태 attendanceOverrides · 메모 알람 세트 memoAlarmEntries 포함·입사일 joinDate는 내보내지 않음 · 근태 포함 OFF면 근무 변경·반휴·변경 이름까지 제외) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.") + "</div>" +
+      (!general ? '<div class="setbox"><div class="setbox-title">아이폰(웹)에서 지원하지 않는 안드로이드 전용 기능</div>' +
+        '<div class="note-small" style="margin-top:0">백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 iOS 웹 환경 한계로 제외되어 안드로이드 APK 버전에서만 지원됩니다. 출퇴근 시간은 날짜를 눌러 수동으로 입력할 수 있습니다.</div>' +
+      "</div>" : "") +
       '<div class="setbox"><div class="setbox-title">아이폰 홈 화면 설치 안내</div>' +
         '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.</div>' +
       "</div>" +
       '<div class="setbox"><div class="row-between"><span class="setbox-title" style="margin:0">설정 · 공휴일</span><button class="btn-xs" id="openSettingsFromShare">설정 열기 ›</button></div></div>';
     openSheet("share");
-    $("shareAttToggle").addEventListener("change", e => {
+    $("sheet").querySelectorAll("[data-app-mode]").forEach(btn => btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-app-mode");
+      if (k === appModeKey()) return;
+      selectAppMode(k);
+      if (currentSheet === "share") openShareSheet();
+    }));
+    if ($("shareAttToggle")) $("shareAttToggle").addEventListener("change", e => {
       state.attendanceDisplay = e.target.checked; save(); renderAll(); openShareSheet();
       showToast(state.attendanceDisplay ? "근태정보 표시 ON" : "근태정보 표시 OFF · 근태 요약표를 숨겼습니다");
     });
@@ -2834,10 +3350,19 @@
   }
 
   // ── 설정 · 공휴일 시트 (톱니바퀴 ⚙) ──
+  function currentModeLineHtml() {
+    // v1.43: 설정 내 중복 3모드 카드 대신 '현재 모드: {label}' 안내 1줄 (+ 공유 및 백업으로 이동 버튼)
+    return '<div class="setbox cur-mode-box" id="curModeBox"><div class="row-between">' +
+      '<span class="cur-mode-text" id="curModeLine">현재 모드: <b>' + esc(appModeLabel()) + "</b></span>" +
+      '<button class="btn-xs" id="openShareFromSettings" type="button" title="☰ 공유 및 백업 시트 맨 위에서 모드 변경">모드 변경 ›</button></div></div>';
+  }
   function openSettingsSheet() {
     const keepScrollTop = (currentSheet === "settings" && $("sheet")) ? $("sheet").scrollTop : 0;
+    const mode = appModeKey();
+    const general = mode === "general";
+    const daytime = mode === "daytime";
     const ym = currentYm();
-    const ap = attendancePeriod(state.teamIndex, ym, state.overrides, state.gpsRecords, state.annualBase);
+    const ap = attendancePeriod(state.teamIndex, ym, state.overrides, state.gpsRecords, state.annualBase, state.attendanceOverrides);
     const lv = ap.leave;
     tenureNow = computeTenure();
     let chList = "";
@@ -2847,63 +3372,84 @@
         '<div class="ch-item"><span class="ch-name">' + esc(c.date) + " · " + esc(c.name) + (c.yearlyRepeat ? " · 매년 반복" : "") + '</span><button class="ch-del" data-ch-del="' + i + '">삭제</button></div>'
       ).join("");
     }
-    $("sheet").innerHTML =
-      '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">설정 · 공휴일</div><div class="sheet-desc">교대근무 프리셋 · 입사일 · 연차 · 공휴일</div></div>' +
-      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
 
-      '<div class="setbox"><div class="setbox-title">근태정보 표시 · 교대근무 프리셋</div>' +
+    const attBoxHtml = !general ? (
+      '<div class="setbox"><div class="setbox-title">' + (daytime ? "근태정보 표시" : "근태정보 표시 · 교대근무 프리셋") + "</div>" +
         '<div class="row-between"><div style="flex:1 1 auto;min-width:0"><div style="font-size:12.5px;font-weight:700">근태정보 표시</div>' +
         '<div class="note-small" style="margin-top:2px">' + (state.attendanceDisplay ? "ON · 하단 근태 요약표 표시 · 자동 근태 계산" : "OFF · 근태 요약표 숨김") + "</div></div>" +
         '<label class="switch"><input type="checkbox" id="setAttToggle"' + (state.attendanceDisplay ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
-        presetPickerHtml() +
-      "</div>" +
+        (daytime
+          ? '<div class="note-small">주간근무 모드 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 기준 · 저장된 교대 프리셋은 그대로 보존됩니다.</div>'
+          : presetPickerHtml()) +
+      "</div>"
+    ) : "";
 
+    const joinBoxHtml = !general ? (
       '<div class="setbox"><div class="setbox-title">입사일 · 속년수 (선택)</div>' +
         '<div class="row-between"><input class="small-input" id="setJoinDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" style="flex:1 1 auto" value="' + esc(state.joinDate) + '" />' +
         '<button class="btn-xs primary" id="setJoinSave">저장</button><button class="btn-xs clear" id="setJoinClear">비우기</button></div>' +
         '<div class="note-small">' + (tenureNow ? "현재: " + esc(tenureNow) : "입사일을 입력하면 달력 상단에 ‘근속 X년 X개월 · XXXX일째’가 표시됩니다 (입사일 당일 = 1일째 · 미래 날짜는 숨김).") + "</div>" +
-      "</div>" +
+      "</div>"
+    ) : "";
 
+    const annualBoxHtml = !general ? (
       '<div class="setbox"><div class="setbox-title">기본 연차 수</div>' +
         '<div class="row-between"><input class="small-input" id="setAnnualBase" type="number" min="0" max="99" step="0.5" style="flex:1 1 auto" value="' + state.annualBase + '" /><button class="btn-xs primary" id="setAnnualSave">저장</button></div>' +
         '<div class="note-small">매년 12월 20일 리셋 · 연차연도 12/20 ~ 익년 12/19. 연차 1일, 반휴 0.5일 차감. 공가·하계휴가는 차감하지 않습니다.<br/>현재 기본 ' + fmtNum(lv.base) + "일 · " + curYear + ". " + pad2(curMonth + 1) + " 근태 기간(" + (curMonth === 0 ? 12 : curMonth) + "/20~" + (curMonth + 1) + "/19) 기준 누적 사용 " + fmtNum(lv.usedYear) + "일 · 잔여 " + fmtNum(lv.remaining) + "일 (" + lv.yearLabel + ")</div>" +
-      "</div>" +
+      "</div>"
+    ) : "";
 
-      '<div class="setbox"><div class="setbox-title">회사 기념일 · 임시 공휴일</div>' +
-        '<div class="note-small" style="margin-top:0">추가한 날짜는 달력 빨간 날 · 평일 공휴일 자동 특근 판정 · 통계의 연도별 조별 특근 일수에 바로 반영됩니다.</div>' +
+    const holidayBoxHtml =
+      '<div class="setbox"><div class="setbox-title">' + (general ? "기념일 · 임시 공휴일" : "회사 기념일 · 임시 공휴일") + "</div>" +
+        '<div class="note-small" style="margin-top:0">' +
+          (general ? "추가한 날짜는 달력 빨간 날로 표시됩니다."
+            : (daytime ? "추가한 날짜는 달력 빨간 날 · 주간근무 휴무일(휴)로 반영됩니다."
+                       : "추가한 날짜는 달력 빨간 날 · 평일 공휴일 자동 특근 판정 · 통계의 연도별 조별 특근 일수에 바로 반영됩니다.")) +
+        "</div>" +
         '<div class="row-between" style="margin-top:8px;flex-wrap:wrap"><input class="small-input" id="chDate" type="date" style="flex:1 1 120px" /><input class="small-input" id="chName" type="text" placeholder="이름 (예: 창립기념일)" maxlength="20" style="flex:1 1 120px" /></div>' +
         '<div class="row-between" style="margin-top:6px"><label style="font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px"><input type="checkbox" id="chRepeat" style="width:16px;height:16px;accent-color:var(--accent)" />매년 반복</label>' +
         '<button class="btn-xs primary" id="chAdd" style="margin-left:auto">추가</button></div>' +
         '<div class="ch-list">' + chList + "</div>" +
-      "</div>" +
+      "</div>";
 
+    $("sheet").classList.remove("fill", "ds-sheet");
+    $("sheet").classList.remove("share-sheet");
+    $("sheet").innerHTML =
+      '<div class="sheet-handle"></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">설정 · 공휴일</div><div class="sheet-desc">' +
+        (general ? "공휴일 · 기념일 · 백업" : (daytime ? "주간근무 기준 · 입사일 · 연차 · 공휴일" : "교대근무 프리셋 · 입사일 · 연차 · 공휴일")) +
+      '</div></div>' +
+      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      currentModeLineHtml() +
+      attBoxHtml +
+      joinBoxHtml +
+      annualBoxHtml +
+      holidayBoxHtml +
       '<div class="setbox"><div class="setbox-title">아이폰 웹 앱 안내 · 안드로이드 전용 기능</div>' +
         '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.<br/>※ iOS 웹 환경 한계로 백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 안드로이드 APK 버전에서만 지원됩니다.</div>' +
       "</div>" +
-
       '<div class="setbox bk-opt-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목 (JSON · 달력 이미지)</div>' + backupOptsRowsHtml("set") + "</div>" +
-
       '<div class="setbox"><div class="setbox-title">전체 초기화</div>' +
-        '<div class="note-small" style="margin-top:0">메모·근무 변경·출퇴근 기록·근태 항목 수동 수정·공휴일 설정을 모두 비웁니다. 되돌릴 수 없으니 먼저 JSON 백업을 받아 두세요.</div>' +
+        '<div class="note-small" style="margin-top:0">' + (general ? "메모(날짜·월별·메모 알람)·기념일·임시 공휴일 설정을 모두 비웁니다. 되돌릴 수 없으니 먼저 JSON 백업을 받아 두세요." : "메모·근무 변경·출퇴근 기록·근태 항목 수동 수정·공휴일 설정을 모두 비웁니다. 되돌릴 수 없으니 먼저 JSON 백업을 받아 두세요.") + '</div>' +
         '<div class="row-between" style="margin-top:8px"><button class="btn-xs" id="setExport">백업 받기</button><button class="btn-xs" id="setResetAll" style="color:var(--holiday);border-color:#FECACA">전체 초기화</button></div>' +
       "</div>" +
       '<div style="height:12px"></div>';
     openSheet("settings");
     $("sheet").scrollTop = keepScrollTop;
-    bindPresetPickerEvents();
+    if (modeShowsShiftSettings(mode)) bindPresetPickerEvents();
     bindBackupOpts("set");
+    $("openShareFromSettings").addEventListener("click", openShareSheet);
 
-    $("setAttToggle").addEventListener("change", e => { state.attendanceDisplay = e.target.checked; save(); renderAll(); openSettingsSheet(); showToast(state.attendanceDisplay ? "근태정보 표시 ON" : "근태정보 표시 OFF · 근태 요약표를 숨겼습니다"); });
-    $("setJoinSave").addEventListener("click", () => {
+    if ($("setAttToggle")) $("setAttToggle").addEventListener("change", e => { state.attendanceDisplay = e.target.checked; save(); renderAll(); openSettingsSheet(); showToast(state.attendanceDisplay ? "근태정보 표시 ON" : "근태정보 표시 OFF · 근태 요약표를 숨겼습니다"); });
+    if ($("setJoinSave")) $("setJoinSave").addEventListener("click", () => {
       const raw = $("setJoinDate").value.trim();
       if (!raw) { state.joinDate = ""; save(); renderAll(); openSettingsSheet(); showToast("입사일을 비웠습니다 · 달력에서 속년수 표시를 숨깁니다"); return; }
       if (!isValidDateKey(raw)) { showToast("입사일은 YYYY-MM-DD 형식으로 입력해 주세요 (예: 2020-03-02)"); return; }
       state.joinDate = raw; save(); renderAll(); openSettingsSheet();
       showToast("입사일을 " + raw + "(으)로 저장했습니다 · 달력 상단에 속년수가 표시됩니다");
     });
-    $("setJoinClear").addEventListener("click", () => { state.joinDate = ""; save(); renderAll(); openSettingsSheet(); showToast("입사일을 비웠습니다 · 달력에서 속년수 표시를 숨깁니다"); });
-    $("setAnnualSave").addEventListener("click", () => {
+    if ($("setJoinClear")) $("setJoinClear").addEventListener("click", () => { state.joinDate = ""; save(); renderAll(); openSettingsSheet(); showToast("입사일을 비웠습니다 · 달력에서 속년수 표시를 숨깁니다"); });
+    if ($("setAnnualSave")) $("setAnnualSave").addEventListener("click", () => {
       const v = Number($("setAnnualBase").value);
       if (!isFinite(v) || v < 0 || v > 99) { showToast("0~99 사이 숫자로 입력해 주세요"); return; }
       state.annualBase = round1(v); save(); renderAll(); openSettingsSheet();
@@ -2931,9 +3477,11 @@
       if (!confirm("전체 데이터를 초기화할까요? 되돌릴 수 없습니다.")) return;
       const teamIndex = state.teamIndex;
       const presetId = state.presetId;
+      const appMode = state.appMode;
       state = defaultState();
       state.teamIndex = teamIndex;
       state.presetId = presetId;
+      state.appMode = appMode; // v1.41: 전체 초기화는 달력 데이터만 — 앱 모드는 유지
       save(); closeSheet(); renderAll();
       showToast("전체 데이터를 초기화했습니다");
     });
@@ -2944,13 +3492,26 @@
   const BACKUP_OPT_DEFAULT = { memo: false, attendance: false };
   let backupOpts = Object.assign({}, BACKUP_OPT_DEFAULT);
   function backupOptsRowsHtml(prefix) {
-    return '<label class="bk-opt-row" for="' + prefix + 'BkMemo"><input type="checkbox" id="' + prefix + 'BkMemo"' + (backupOpts.memo ? " checked" : "") + " />" +
-        '<span class="bk-opt-text">메모 포함<span class="bk-opt-sub">날짜 메모 · 월별 메모 · 메모 알람 세트(시간+내용 · memoAlarmEntries/memoAlarmTimes/memoTimes) · 달력 이미지(PNG) 메모</span></span></label>' +
-      '<label class="bk-opt-row" for="' + prefix + 'BkAtt"><input type="checkbox" id="' + prefix + 'BkAtt"' + (backupOpts.attendance ? " checked" : "") + " />" +
-        '<span class="bk-opt-text">근태 포함 (이미지·JSON 백업)<span class="bk-opt-sub">출퇴근 기록(gpsRecords) · 수동 근태(attendanceOverrides) · 근무 변경(overrides)·반휴 구분(halfDayParts)·변경 이름(overrideLabels) · 달력 이미지(PNG) 출퇴근 시간·근태·변경 배지·연차</span></span></label>' +
-      '<div class="note-small" id="' + prefix + 'BkHint">' + esc(backupOptsHint()) + "</div>";
+    const general = isGeneralMode();
+    const memoSub = general
+      ? "날짜 메모 · 월별 메모 · 메모 알람 세트(시간+내용) · 달력 이미지(PNG) 메모"
+      : "날짜 메모 · 월별 메모 · 메모 알람 세트(시간+내용 · memoAlarmEntries/memoAlarmTimes/memoTimes) · 달력 이미지(PNG) 메모";
+    let html = '<label class="bk-opt-row" for="' + prefix + 'BkMemo"><input type="checkbox" id="' + prefix + 'BkMemo"' + (backupOpts.memo ? " checked" : "") + " />" +
+        '<span class="bk-opt-text">메모 포함하기<span class="bk-opt-sub">' + memoSub + "</span></span></label>";
+    // v1.43: 일상 달력(GENERAL)에서는 근태 포함 토글을 숨긴다 (이미지·JSON 백업 모두 근태정보 제외)
+    if (!general) {
+      html += '<label class="bk-opt-row" for="' + prefix + 'BkAtt"><input type="checkbox" id="' + prefix + 'BkAtt"' + (backupOpts.attendance ? " checked" : "") + " />" +
+        '<span class="bk-opt-text">근태 포함 (이미지·JSON 백업)<span class="bk-opt-sub">출퇴근 기록(gpsRecords) · 수동 근태(attendanceOverrides) · 근무 변경(overrides)·반휴 구분(halfDayParts)·변경 이름(overrideLabels) · 달력 이미지(PNG) 출퇴근 시간·근태·변경 배지·연차</span></span></label>';
+    }
+    if (prefix === "set") html += '<div class="note-small" id="' + prefix + 'BkHint">' + esc(backupOptsHint()) + "</div>";
+    return html;
   }
   function backupOptsHint() {
+    // v1.43: 일상 달력 기준 문구 (근무표·근태 표현 없음)
+    if (isGeneralMode()) {
+      if (backupOpts.memo) return "메모를 백업하고, 달력 이미지(PNG)에도 날짜 메모와 메모 알람 세트(시간+내용)를 표시합니다.";
+      return "메모(알람 세트 포함) 제외하고 백업합니다. (메모·메모 알람 세트는 JSON에 들어가지 않고, 달력 이미지에서도 월별·날짜 메모와 메모 알람 세트를 빼고 그립니다)";
+    }
     if (backupOpts.memo && backupOpts.attendance) return "둘 다 ON · 근무 변경·메모·메모 알람 세트·출퇴근 기록·수동 근태를 모두 백업하고, 달력 이미지(PNG)에도 메모와 출퇴근 시간·근태·연차를 표시합니다.";
     const off = [];
     if (!backupOpts.memo) off.push("메모(알람 세트 포함)");
@@ -2970,7 +3531,11 @@
     if (a) a.addEventListener("change", e => { backupOpts.attendance = e.target.checked; refresh(); });
   }
   function imageOptsText() {
-    return "지금 보고 있는 " + curYear + ". " + pad2(curMonth + 1) + " 달력 화면 전체를 이미지로 만듭니다 · 메모 " + (backupOpts.memo ? "ON (월별 메모 바 · 날짜 메모 #FEF9C3 음영 · 메모 알람 세트)" : "OFF (월별 메모 바 생략 · 날짜 메모·메모 알람 세트 제외)") +
+    const head = "지금 보고 있는 " + curYear + ". " + pad2(curMonth + 1) + " 달력 화면 전체를 이미지로 만듭니다 · 메모 " + (backupOpts.memo ? "ON (월별 메모 바 · 날짜 메모 #FEF9C3 음영 · 메모 알람 세트)" : "OFF (월별 메모 바 생략 · 날짜 메모·메모 알람 세트 제외)");
+    if (isGeneralMode()) {
+      return head + " · 음력 표기는 항상 표시 · 일상 달력 이미지는 메모·알람 중심으로 그리고 근무·근태·출퇴근 정보는 표시하지 않습니다.";
+    }
+    return head +
       " · 근태 " + (backupOpts.attendance ? "ON (출퇴근 시간·근태 한 줄·변경 배지·하단 요약표 숫자 표시)" : "OFF (출퇴근·근태 한 줄·변경 배지·자동 특근 배지 제외 · 기본 근무 배지만 · 하단 요약표는 틀·라벨만 유지하고 값 공백)") + " · 음력 표기는 항상 표시 · 위 두 체크박스를 따릅니다.";
   }
   function presetJson() {
@@ -2997,9 +3562,11 @@
     // v1.24 3번: 내보내기 JSON 백업에서는 근속 관련 필드(joinDate — 입사일)를 넣지 않는다 (내부 스냅샷 용도로만 opts.joinDate=true)
     // v1.24 4번: 근태 포함 OFF → gpsRecords·attendanceOverrides 뿐 아니라 overrides(근무 변경)·halfDayParts(반휴 전반/후반)·overrideLabels(변경 항목 이름)까지 모두 제외
     // 메모 포함 OFF → dayMemos·monthlyMemos·memoTimes·memoAlarmTimes·memoAlarmEntries 제외
+    const appModeNow = appModeKey();
     const inc = {
       memo: opts && opts.memo != null ? !!opts.memo : backupOpts.memo,
-      attendance: opts && opts.attendance != null ? !!opts.attendance : backupOpts.attendance,
+      // v1.43: 일상 달력(GENERAL)은 근태정보를 JSON·이미지 어디에도 넣지 않는다
+      attendance: appModeNow === "general" ? false : (opts && opts.attendance != null ? !!opts.attendance : backupOpts.attendance),
       joinDate: !!(opts && opts.joinDate)
     };
     const root = {};
@@ -3054,6 +3621,7 @@
     root.presetId = state.presetId || PRESET_ID;
     root.preset = presetJson();
     root.attendanceDisplay = state.attendanceDisplay;
+    root.appMode = appModeNow; // v1.41: 앱 모드(선택 필드) — v1.40 이하 백업에는 없음 → 복원 시 SHIFT 기본
     root.holidayCustom = Object.assign({}, state.holidayCustom);
     root.holidayHidden = state.holidayHidden.slice();
     root.companyHolidays = state.companyHolidays.map(c => ({ date: c.date, name: c.name, yearlyRepeat: !!c.yearlyRepeat }));
@@ -3403,8 +3971,12 @@
   function renderCalendarPng(opts) {
     opts = opts || {};
     const ym = opts.ym || currentYm();
+    const pngMode = appModeKey();
+    const pngGeneral = pngMode === "general";
+    const pngDaytime = pngMode === "daytime";
     const includeMemo = opts.includeMemo != null ? !!opts.includeMemo : !!backupOpts.memo;
-    const includeAttendance = opts.includeAttendance != null ? !!opts.includeAttendance : !!backupOpts.attendance;
+    // v1.43: 일상 달력(GENERAL) PNG 는 근태·출퇴근 정보 없이(항상 OFF) 메모·알람 중심으로 그린다
+    const includeAttendance = pngGeneral ? false : (opts.includeAttendance != null ? !!opts.includeAttendance : !!backupOpts.attendance);
     const weeks = gridWeeks(ym);
     const W = PNG_WIDTH, P = PNG_PADDING;
     const gridLeft = P, gridWidth = W - P * 2, cellWidth = gridWidth / 7;
@@ -3441,8 +4013,9 @@
     const tableTop = attendanceTop + attendanceHeaderHeight;
     const tableRowHeight = 48;
     const tableValueRowHeight = 58;
-    const tableBottom = tableTop + tableRowHeight + tableValueRowHeight;
-    const brandBaseline = tableBottom + 58;
+    const showAttendanceTable = !pngGeneral; // v1.41: GENERAL 은 하단 근태 요약표 없음 — 그만큼 이미지를 줄인다
+    const tableBottom = showAttendanceTable ? (tableTop + tableRowHeight + tableValueRowHeight) : footerTop;
+    const brandBaseline = showAttendanceTable ? (tableBottom + 58) : (footerTop + 58);
     const totalHeight = Math.round(brandBaseline + 28);
 
     canvas.width = W;
@@ -3462,7 +4035,8 @@
     ctx.font = pngFont(56, true);
     ctx.fillStyle = PNG_COLORS.textPrimary;
     ctx.fillText(titleText, P, 78);
-    (function drawTeamChip() {
+    // v1.41: 내 조 칩은 SHIFT 모드만 (DAYTIME·GENERAL 은 조 개념 없음/숨김)
+    if (pngMode === "shift") (function drawTeamChip() {
       const label = teamNames()[state.teamIndex] + " ▾";
       ctx.font = pngFont(26, true);
       const textWidth = ctx.measureText(label).width;
@@ -3505,7 +4079,9 @@
     const subtitleMaxWidth = Math.max(120, W - P - signatureReserve - P);
     ctx.font = pngFont(27, true);
     ctx.fillStyle = PNG_COLORS.textSecondary;
-    ctx.fillText(pngEllipsize(ctx, presetTitle(), subtitleMaxWidth), P, subtitleBaseline);
+    // v1.41: DAYTIME 은 주간근무 문구 · GENERAL 은 '일상 달력' (SHIFT 는 기존 프리셋 서브타이틀 그대로)
+    const pngSubtitleText = pngDaytime ? "주간근무 · 월~금 근무" : (pngGeneral ? "일상 달력" : presetTitle());
+    ctx.fillText(pngEllipsize(ctx, pngSubtitleText, subtitleMaxWidth), P, subtitleBaseline);
     pngDrawSignature(ctx, W - P, subtitleBaseline, signatureSize);
 
     // 구분선
@@ -3532,9 +4108,10 @@
       signatureDraws: 1, footerWatermark: false, weeks: weeks.length,
       includeMemo, includeAttendance, memoBarHeight, monthMemoLines: monthMemoLines.slice(),
       titleText, height: totalHeight, width: W,
-      subtitleText: presetTitle(), tenureText: null,
+      subtitleText: pngSubtitleText, tenureText: null,
       todayKey: TODAY0,
-      teamChipText: teamNames()[state.teamIndex] + " ▾",
+      teamChipText: pngMode === "shift" ? (teamNames()[state.teamIndex] + " ▾") : "",
+      appMode: pngMode, attendanceTable: showAttendanceTable, memoTexts: {},
       dp: dp, cellWidth: cellWidth,
       gpsFontPx: 7.5 * dp, gpsLetterSpacing: -0.35 * dp,
       attFontPx: 7.5 * dp, attLetterSpacing: -0.3 * dp,
@@ -3564,11 +4141,11 @@
         if (isToday) { ctx.fillStyle = PNG_COLORS.todayBackground; ctx.fillRect(cellLeft, rowTop, cellWidth, CELL_HEIGHT); }
         else if (!inMonth) { ctx.fillStyle = PNG_COLORS.outMonthBackground; ctx.fillRect(cellLeft, rowTop, cellWidth, CELL_HEIGHT); }
 
-        const base = baseShift(state.teamIndex, dateKey);
+        const base = baseShiftForMode(state.teamIndex, dateKey, hmap[dateKey] || null, pngMode);
         const override = effectiveOverrides[dateKey] || null;
         const holidayName = hmap[dateKey] || null;
         const autoSW = includeAttendance && showAutoSpecialWorkBadge(state.teamIndex, dateKey, override, holidayName, state.attendanceDisplay);
-        const changeLabel = override || (autoSW ? "특근" : null);
+        const changeLabel = pngGeneral ? null : (override || (autoSW ? "특근" : null));
         const changeStroke = changeLabel ? badgeLabelOf(changeLabel) : null;
         const hasChange = !!changeLabel;
 
@@ -3627,27 +4204,43 @@
         ctx.textBaseline = "alphabetic";
 
         // 교대 배지 (오른쪽 위) — [변경 배지(둥근 사각형)] + (기본 전·후·야·휴 원형) 나란히
-        if (hasChange) {
-          const baseStroke = badgeLabelOf(base);
-          pngDrawBadge(ctx, baseCx, topRowCenterY, base, alpha, {
-            radius: baseRadius,
-            fontSize: (baseStroke.length >= 2 ? 7.2 : 9.0) * dp
-          });
-          const changeWidth = changeBadgeWidth(changeFontSize, changePadH);
-          const changeCx = baseCx - baseRadius - badgeGap - changeWidth / 2;
-          pngDrawBadge(ctx, changeCx, topRowCenterY, changeLabel, alpha, {
-            displayText: changeStroke,
-            fixedWidth: changeWidth,
-            fontSize: changeFontSize,
-            height: changeHeight,
-            cornerRadius: 5 * dp
-          });
-        } else {
-          const baseStroke = badgeLabelOf(base);
-          pngDrawBadge(ctx, baseCx, topRowCenterY, base, alpha, {
-            radius: baseRadius,
-            fontSize: (baseStroke.length >= 2 ? 8.4 : 10.5) * dp
-          });
+        //  v1.41: SHIFT 만 기본 원형 배지 · DAYTIME 은 변경 배지만 · GENERAL 은 배지 없음
+        if (!pngGeneral) {
+          if (hasChange) {
+            if (pngMode === "shift") {
+              const baseStroke = badgeLabelOf(base);
+              pngDrawBadge(ctx, baseCx, topRowCenterY, base, alpha, {
+                radius: baseRadius,
+                fontSize: (baseStroke.length >= 2 ? 7.2 : 9.0) * dp
+              });
+              const changeWidth = changeBadgeWidth(changeFontSize, changePadH);
+              const changeCx = baseCx - baseRadius - badgeGap - changeWidth / 2;
+              pngDrawBadge(ctx, changeCx, topRowCenterY, changeLabel, alpha, {
+                displayText: changeStroke,
+                fixedWidth: changeWidth,
+                fontSize: changeFontSize,
+                height: changeHeight,
+                cornerRadius: 5 * dp
+              });
+            } else {
+              // DAYTIME: 변경 배지만 오른쪽 위에 단독 배치
+              const changeWidth = changeBadgeWidth(changeFontSize, changePadH);
+              const changeCx = cellRight - 2 * dp - changeWidth / 2;
+              pngDrawBadge(ctx, changeCx, topRowCenterY, changeLabel, alpha, {
+                displayText: changeStroke,
+                fixedWidth: changeWidth,
+                fontSize: changeFontSize,
+                height: changeHeight,
+                cornerRadius: 5 * dp
+              });
+            }
+          } else if (pngMode === "shift") {
+            const baseStroke = badgeLabelOf(base);
+            pngDrawBadge(ctx, baseCx, topRowCenterY, base, alpha, {
+              radius: baseRadius,
+              fontSize: (baseStroke.length >= 2 ? 8.4 : 10.5) * dp
+            });
+          }
         }
 
         // 공휴일 → 출퇴근 시간(근태 포함 ON) → 근태 한 줄(근태 포함 ON) → 메모(메모 포함 ON) 순서로 한 줄씩
@@ -3679,8 +4272,12 @@
         const memoTop = cursor + 4;
         if (includeMemo) {
           // v1.25: 알람 세트마다 "시간 + 공백 1칸 + 알람 내용" 한 줄 · 자유 메모는 그 아래에 함께 표시
-          const memoText = formatCalendarCellMemo(state.dayMemos[dateKey] || "", state.memoAlarmEntries[dateKey] || []);
+          // v1.42: GENERAL 은 근태성 메모 알람 줄을 숨김 (원본 데이터 보존 · SHIFT/DAYTIME 그대로)
+          const pngDayMemo = state.dayMemos[dateKey] || "";
+          const pngVisibleEntries = visibleMemoAlarmEntries(pngMode, pngDayMemo, state.memoAlarmEntries[dateKey] || []);
+          const memoText = formatCalendarCellMemo(pngDayMemo, pngVisibleEntries);
           if (memoText) {
+            meta.memoTexts[dateKey] = memoText;
             const memoWidth = Math.max(20, cellWidth - 20);
             const MEMO_FONT = 21;
             ctx.font = pngFont(MEMO_FONT, false);
@@ -3740,19 +4337,25 @@
     }
 
     // ── 하단 `N월 근태 (기간)` 8칸 요약표 + 동적 버전(v1.26) ──
-    ctx.fillStyle = PNG_COLORS.gridLine;
-    ctx.fillRect(P, footerTop, gridWidth, 2);
-    ctx.font = pngFont(26, true);
-    ctx.fillStyle = PNG_COLORS.attTitleText;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText(attendance.label, P + 4, attendanceTop + 36);
-    ctx.font = pngFont(24, true);
-    ctx.fillStyle = PNG_COLORS.attHeadText;
-    ctx.textAlign = "right";
-    ctx.fillText("v" + APP_VERSION, W - P - 4, attendanceTop + 36);
-    ctx.textAlign = "left";
-    pngDrawAttendanceSummaryTable(ctx, tableTop, tableRowHeight, tableValueRowHeight, attendance, includeAttendance);
+    //  v1.41: GENERAL 은 근태 요약표를 아예 그리지 않는다 (근태·교대 정보 제외)
+    if (showAttendanceTable) {
+      ctx.fillStyle = PNG_COLORS.gridLine;
+      ctx.fillRect(P, footerTop, gridWidth, 2);
+      ctx.font = pngFont(26, true);
+      ctx.fillStyle = PNG_COLORS.attTitleText;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(attendance.label, P + 4, attendanceTop + 36);
+      ctx.font = pngFont(24, true);
+      ctx.fillStyle = PNG_COLORS.attHeadText;
+      ctx.textAlign = "right";
+      ctx.fillText("v" + APP_VERSION, W - P - 4, attendanceTop + 36);
+      ctx.textAlign = "left";
+      pngDrawAttendanceSummaryTable(ctx, tableTop, tableRowHeight, tableValueRowHeight, attendance, includeAttendance);
+    } else {
+      ctx.fillStyle = PNG_COLORS.gridLine;
+      ctx.fillRect(P, footerTop, gridWidth, 2);
+    }
 
     // ── 브랜드 푸터 (v1.22 4번: s.h joo 서명은 우상단 1곳만 — 하단 푸터 우측 중복 워터마크 없음) ──
     ctx.font = pngFont(21, false);
@@ -3761,7 +4364,7 @@
     ctx.textBaseline = "alphabetic";
     ctx.fillText("제이달력 v" + APP_VERSION, P, brandBaseline);
 
-    meta.attendanceLabel = attendance.label;
+    meta.attendanceLabel = showAttendanceTable ? attendance.label : "";
     meta.attendanceValues = includeAttendance ? [
       String(attendance.summary.work), formatHours(attendance.summary.py), formatHours(attendance.summary.hy),
       String(attendance.summary.tk), String(attendance.summary.yg), String(attendance.summary.ys),
@@ -3853,7 +4456,7 @@
     "memoAlarmTimes", "memoAlarmEntries",
     "calendarEventIds", "preset", "presetId", "teamIndex", "attendanceDisplay", "overrideLabels", "companyHolidays",
     "extraHolidays", "calendarImportedEventIds", "shiftAlarmGroups", "shiftAlarmManualOffUsesRestGroup", "joinDate",
-    "team", "monthMemos"
+    "team", "monthMemos", "appMode"
   ];
 
   // v1.25: 백업 루트에서 날짜별 메모 알람 세트를 모아 정규화한다 — 새 memoAlarmEntries 우선 + 구버전 memoAlarmTimes · memoTimes 합침.
@@ -4145,6 +4748,8 @@
     if (root.calendarEventIds && typeof root.calendarEventIds === "object") next.calendarEventIds = Object.assign({}, root.calendarEventIds);
     if (Array.isArray(root.shiftAlarmGroups)) next.shiftAlarmGroups = root.shiftAlarmGroups;
     if (Object.prototype.hasOwnProperty.call(root, "shiftAlarmManualOffUsesRestGroup")) next.shiftAlarmManualOffUsesRestGroup = !!root.shiftAlarmManualOffUsesRestGroup;
+    // v1.41: 앱 모드(선택 필드) — 백업에 appMode 가 있으면 그 모드, 없으면(v1.40 이하 백업) SHIFT 기본 (병합은 현재 모드 유지)
+    next.appMode = APP_MODE_KEYS.indexOf(root.appMode) >= 0 ? root.appMode : "shift";
     return next;
   }
 
@@ -4532,9 +5137,9 @@
   const SALARY_KEYS = { vault: "j_salary_vault_v1", schema: "j_salary_vault_schema", savedAt: "j_salary_vault_saved_at" };
   const SALARY_SCHEMA = "jshift.salary.vault";
   const SALARY_SCHEMA_VERSION = 1;
-  const SALARY_VAULT_APP_VERSION = "1.40";
+  const SALARY_VAULT_APP_VERSION = "1.43";
   const SALARY_SCHEMA_LABEL = "jshift.salary.vault/1";
-  const SALARY_APP_TITLE = "1.40";
+  const SALARY_APP_TITLE = "1.43";
 
   // ── v1.40: 간이세액표 파서 (SimplifiedTaxTable.kt 1:1) ──
   const TaxTable = (function () {
@@ -4853,7 +5458,7 @@
       lines: linesOf(raw.lines), deductionLines: linesOf(raw.deductionLines), confidence: String(raw.confidence || "no_data"), remainingWorkDays: Math.round(Number(raw.remainingWorkDays) || 0) };
   }
   function upgradeSalaryVault(vault) {
-    // v1.34~v1.39 → v1.40: 스키마 손실 0 · appVersion 만 1.40 · 소득세 모델 재적합 · combinedBonusByPeriod 0 이하 정리 (멱등)
+    // v1.34~v1.40 → v1.43: 스키마 손실 0 · appVersion 만 1.43 · 소득세 모델 재적합 · combinedBonusByPeriod 0 이하 정리 (멱등)
     const clean = Object.assign({}, vault);
     clean.settings = sanitizeSalarySettings(vault.settings);
     const cb = {};
@@ -4935,6 +5540,7 @@
     // ── 수량 (산정 기간 전체 · 계획 특근 포함 · 연차 제외 · 야시 계획 7h/1h · 조출/연장 배지 4h) ──
     function workQuantity(ym, settings, today) {
       const pr = periodRange(ym, settings.periodStartDay);
+      const isDaytime = appModeKey() === "daytime"; // v1.41: DAYTIME 은 월~금 주간(09:00~18:00) / 토·일·공휴일 휴무 기준
       const start = pr.start, end = pr.end;
       const emptyQ = normalizeWorkQuantity({ source: settings.defaultQtySource, periodStart: start, periodEnd: end });
       if (start > end) return emptyQ;
@@ -4945,14 +5551,15 @@
       while (date <= end) {
         const ov = overrides[date] || null;
         const leave = isLeaveOverride(ov);
-        const base = baseShift(state.teamIndex, date);
+        // v1.41: DAYTIME 은 프리셋·조 대신 월~금 평일 근무(주)/토·일·공휴일 휴무(휴) 기준 — 교대 야시(야 7h · 후 1h)가 섞이지 않는다
+        const base = isDaytime ? daytimeBaseShift(date, hmap[date] || null) : baseShift(state.teamIndex, date);
         const workShift = base === "전" || base === "후" || base === "야" || base === "주";
         const dw = dowOf(date);
         const isWeekend = dw === 0 || dw === 6;
         const holidayName = hmap[date] || null;
         const gpsRec = gpsRecords[date] || null;
         const attOvRaw = attOvs[date] || null;
-        const att = dayAttendance(state.teamIndex, date, ov, gpsRec, holidayName, attOvRaw);
+        const att = dayAttendance(state.teamIndex, date, ov, gpsRec, holidayName, attOvRaw, isDaytime ? "daytime" : "shift");
         const plannedSpecial = !leave && (ov === "특근" || (ov == null && !isWeekend && !!holidayName && workShift));
         const actualSpecial = !leave && att.tk > 0;
         if (plannedSpecial || actualSpecial) holidayWorkDays++;
@@ -4973,11 +5580,12 @@
           const attNight = Math.max(0, 8.0 * att.yg + att.ys);
           const manualNightOrWork = ovClean != null && (Object.prototype.hasOwnProperty.call(ovClean, "work") || Object.prototype.hasOwnProperty.call(ovClean, "yg") || Object.prototype.hasOwnProperty.call(ovClean, "ys"));
           const useRecordNight = att.minutes > 0 || manualNightOrWork;
-          nightHours += useRecordNight ? attNight : plannedNightHours(base);
+          // v1.41: DAYTIME 은 기록이 없는 날의 계획 야간근로시간이 항상 0h (교대 야 7h · 후 1h 미적용) — 기록이 있는 날만 실제 야간 겹침 반영
+          nightHours += useRecordNight ? attNight : (isDaytime ? 0.0 : plannedNightHours(base));
         }
         date = addDays(date, 1);
       }
-      const c = countsForRange(state.teamIndex, start, end, overrides, {});
+      const c = countsForRange(state.teamIndex, start, end, overrides, {}, isDaytime ? "daytime" : "shift");
       let manualGpsDays = 0;
       for (const k of Object.keys(gpsRecords)) {
         if (k < start || k > end) continue;
@@ -6717,7 +7325,15 @@
       if (e.target.closest("[data-close]")) requestSheetClose();
     });
 
-    document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    // v1.41~v1.43: 하단 탭바는 모드별로 다시 그려지므로 위임으로 처리 (GENERAL 은 모아보기·공유·백업 시트 열기)
+    $("tabbar").addEventListener("click", e => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      const action = btn.getAttribute("data-tab-action");
+      if (action === "overview") { openOverviewSheet(); return; }
+      if (action === "share") { openShareSheet(); return; }
+      switchTab(btn.getAttribute("data-tab"));
+    });
 
     // 전체 조 이벤트
     $("viewTeams").addEventListener("click", e => {
@@ -6875,6 +7491,7 @@
   // ───────────────────────── 시작 ─────────────────────────
   loadState();
   loadSalaryVaultFromStorage();
+  if (appModeOnboardingPending) openOnboarding(); else closeOnboarding();
   renderAll();
   bindEvents();
   registerSW();
@@ -6936,6 +7553,15 @@
     },
     openHelpDialog, openHelpDialogBody, longPressDeleteDateMemo, deleteFreeMemoOnly,
     presets: { catalog: PRESET_CATALOG, count: PRESET_CATALOG.length, byId: presetById, active: activePreset, apply: applyPresetById, sorted: sortedPresetCatalog, teamNames: teamNames, title: presetTitle, shortName: presetShort, times: presetTimes, filterSummary: presetFilterSummary },
+    // v1.41~v1.43 검증용 공개 API
+    appModes: APP_MODES, appModeOrder: APP_MODE_ORDER, appModeKeys: APP_MODE_KEYS,
+    getAppMode: () => appModeKey(), getAppModeLabel: (m) => appModeLabel(m), selectAppMode: selectAppMode,
+    visibleTabs: (m) => visibleTabsFor(m || appModeKey()),
+    isOnboardingPending: () => appModeOnboardingPending, isOnboardingOpen: onboardingOpen, openOnboarding: openOnboarding, closeOnboarding: closeOnboarding,
+    hasExistingAppStorageKeys: hasExistingAppStorageKeys,
+    daytimeWorkday, daytimeBaseShift, daytimeDayAttendance, DAYTIME_TIME, baseShiftForMode, presetTimeForMode, shiftDescriptionForMode,
+    isAttendanceText, attendanceMemoFilter: { normalize: attFilterNormalize, tokens: attFilterTokens, isAttendanceText: isAttendanceText, visibleEntries: visibleMemoAlarmEntries, visibleEntriesMap: visibleMemoAlarmEntriesMap, hiddenCount: hiddenMemoAlarmCount, memoAlarmBodyOf: memoAlarmBodyOf },
+    visibleMemoAlarmEntries: visibleMemoAlarmEntries, visibleMemoAlarmEntriesMap: visibleMemoAlarmEntriesMap,
     getStatsCritText: () => statsCritText,
   };
 })();
