@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.56</title>
+<title>제이달력 v1.62</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -1050,6 +1050,160 @@
   .week-block { padding-top: 2px; }
   .wk-head { padding: 1px 0; }
   .team-month-gap { height: 4px; }
+
+  /* ═══════════════════════════════════════════════════════════════
+     v1.57~v1.62: 하단 광고 슬롯 · 슬림 시트 핸들 · 공통 < X 원형 배지 · DatePicker · 메모 고정 크기 · 월/연도 이동 주황 · 설정 알람 그룹
+     ═══════════════════════════════════════════════════════════════ */
+  :root { --tabbar-h: 52px; --ad-slot-h: 0px; }
+  body.ad-slot-on { --ad-slot-h: 53px; }
+  /* v1.57 1번: 하단 inset 은 하단 도크(tabbar) 한 곳에서만 처리 → 내용(달력 · 근태 요약표)은 하단 메뉴 윗면에 공백 0 으로 밀착 */
+  .app { padding-bottom: calc(var(--tabbar-h) + var(--ad-slot-h) + env(safe-area-inset-bottom, 0px)); }
+  .bottom-dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 480px; z-index: 20; background: #FFFFFF; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .bottom-dock .tabbar { position: static; left: auto; bottom: auto; transform: none; width: 100%; max-width: none; height: var(--tabbar-h); padding: 3px 0; border-top: 1px solid var(--line); z-index: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ad-banner-slot { height: 50px; margin: 0 12px 3px; border-radius: 8px; background: #F1F5F9; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); flex: 0 0 auto; }
+
+  /* v1.59 1번 · v1.60 1번: 슬림 드래그 핸들(위 8px + 바 4px + 아래 6px = 18px) — 모든 바텀시트 상단 모서리 ↔ 핸들바 8px 통일 */
+  .sheet, .sheet.set-sheet, .sheet.share-sheet, .sheet.ds-sheet { padding-top: 8px; }
+  .sheet-handle { width: 32px; height: 4px; border-radius: 2px; background: #94A3B8; margin: 0 auto 6px; flex: 0 0 auto; }
+  .ds-sheet .sheet-handle, .sheet.share-sheet .sheet-handle { margin-bottom: 6px; }
+
+  /* v1.61 3번: 앱 전체 `<` 뒤로가기(2안 색 통일: #EA580C/#FFF7ED/#FED7AA) · `X` 닫기(#DC2626/#FEF2F2/#FECACA) 원형 배지 36px */
+  .x-btn { width: 36px; height: 36px; min-width: 36px; flex: 0 0 36px; border-radius: 50%; border: 1.5px solid #FECACA; background: #FEF2F2; color: #DC2626; padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0; line-height: 0; }
+  .x-btn svg { width: 24px; height: 24px; min-width: 24px; min-height: 24px; display: block; }
+  .x-btn:active { background: #FEE2E2; }
+  .nav-back-btn { width: 36px; height: 36px; min-width: 36px; flex: 0 0 36px; border-radius: 50%; border: 1.5px solid #FED7AA; background: #FFF7ED; color: #EA580C; padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .nav-back-btn svg { width: 24px; height: 24px; min-width: 24px; min-height: 24px; display: block; }
+  .nav-back-btn:active { background: #FFEDD5; }
+  .set-group-head { gap: 6px; }
+
+  /* v1.62 2번: 월·연도 이동 `< >` 5곳(10개) — 원형 배지 없이 아이콘 자체에만 브랜드 주황 #EA580C */
+  #prevBtn, #nextBtn, [data-teams-prev], [data-teams-next], [data-pay-month], [data-ps-month], [data-stats-prev], [data-stats-next], [data-sw-year] { color: #EA580C; }
+
+  /* v1.57 3번: 아래 줄(3~6글자) 커스텀 칩 캡슐 좌우 대칭 여백 1px */
+  .cell-change-pill { padding: 0 1px; }
+
+  /* v1.62 1번: 달력 칸 메모 · 메모 알람 — 자동 축소 완전 제거 · 고정 크기(일반 9.5px · 알람 7px) · 자연 줄바꿈 + 좌우 안전 여백 1.5px */
+  .cell-memo { padding: 0 1.5px; }
+  .cell-memo .memo-line { display: block; min-width: 0; line-height: 1.21; }
+  .cell-memo .memo-line span { font-size: 9.5px; line-height: 1.21; white-space: normal; word-break: break-all; background: var(--memo-hl); border-radius: 4px; padding: 0 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .cell-memo .memo-line.alarm span { font-size: 7px; line-height: 1.21; }
+
+  /* v1.58 8번 · v1.61 1번: 날짜 상세 알람 입력칸 — 슬림 40px · 8px 모서리 · line-height 18px · min-height 40px (한글 IME 조합 유지) */
+  .ds-sheet .memo-alarm-time, .ds-sheet .memo-alarm-label { height: 40px; min-height: 40px; border-radius: 8px; border: 1px solid #CBD5E1; padding: 0 8px; font-size: 13px; line-height: 18px; }
+  .ds-sheet .memo-alarm-time:focus, .ds-sheet .memo-alarm-label:focus { border-color: var(--accent); }
+  .ds-sheet .memo-alarm-clear-top { height: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid #FECACA; background: #FFFFFF; color: var(--holiday); font-size: 11.5px; font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
+  .ds-sheet .memo-alarm-clear-top.hidden { display: none !important; }
+
+  /* v1.58 3번: 합산과세 별도상여 쉬운 설명 1줄 */
+  .combined-help { font-size: 10px; line-height: 13px; color: var(--sub); margin-top: 2px; }
+
+  /* v1.58 6번: 급여 예상 근거 보기 (기본 접힘 아코디언) */
+  .ev-card { padding: 4px 10px 6px; }
+  .ev-head { display: flex; align-items: center; width: 100%; gap: 6px; border: none; background: transparent; padding: 6px 0; cursor: pointer; text-align: left; }
+  .ev-title { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev-toggle { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .ev-hint { font-size: 10.5px; line-height: 14px; color: var(--muted); }
+  .ev-body { padding: 2px 0 4px; }
+  .ev-sec-title { font-size: 11.5px; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .ev-text { font-size: 10.5px; line-height: 14px; color: var(--sub); margin-top: 2px; }
+  .ev-muted { font-size: 10.5px; color: var(--muted); }
+  .ev-hair { height: 1px; background: var(--pay-hair); margin: 6px 0 4px; }
+  .ev-item { padding: 2px 0; }
+  .ev-item-head { display: flex; align-items: center; gap: 6px; }
+  .ev-item-name { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev-item-amt { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ev-item-basis { font-size: 10px; line-height: 13px; color: var(--sub); }
+  .ev-row { display: flex; align-items: center; gap: 6px; padding: 1.5px 0; }
+  .ev-row-label { flex: 1 1 auto; min-width: 0; font-size: 11.5px; color: var(--sub); }
+  .ev-row-amt { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ev-row.bold .ev-row-label { font-weight: 800; color: var(--text); }
+  .ev-row.bold .ev-row-amt { font-weight: 800; }
+  .ev-row.ded .ev-row-amt { color: var(--holiday); }
+  .ev-row.net .ev-row-label { font-weight: 800; color: var(--text); font-size: 12px; }
+  .ev-row.net .ev-row-amt { color: #C2410C; font-weight: 900; font-size: 13px; }
+  .ev-extra { font-size: 10.5px; line-height: 14px; font-weight: 700; color: #8C5319; }
+  .ev-note { font-size: 10px; line-height: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* v1.58 7번: 오류 제보하기 · v1.58 5번: 백업 자동화 상태 */
+  .backup-status-success { font-size: 11px; line-height: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .backup-status-fail { font-size: 11px; line-height: 15px; font-weight: 600; color: #B45309; margin-top: 2px; }
+
+  /* v1.59 3번: 설정 → 알람 그룹 (근무별 알람 그룹 카드 · 메모 알람) */
+  .alarm-group-card { cursor: pointer; }
+  .alarm-group-card:active { background: var(--accent-tint); }
+  .agg-line1 { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .agg-title { flex: 0 1 auto; min-width: 0; font-size: 12.5px; line-height: 16px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agg-manage { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #2563EB; white-space: nowrap; }
+  .agg-sub { margin-top: 2px; font-size: 10px; line-height: 13px; font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ma-input-row { display: flex; align-items: center; gap: 4px; }
+  .ma-date-btn { flex: 1 1 auto; min-width: 0; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: #FFFFFF; color: var(--text); font-size: 12.5px; font-weight: 800; padding: 0 8px; display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+  .ma-date-btn .caret { font-size: 11px; color: var(--sub); flex: 0 0 auto; }
+  .ma-time-input { flex: 0 0 72px; width: 72px; height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text); text-align: center; outline: none; background: #FFFFFF; }
+  .ma-time-input:focus, .ma-label-input:focus { border-color: var(--accent); }
+  .ma-label-row { margin-top: 4px; }
+  .ma-label-input { width: 100%; height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text); outline: none; background: #FFFFFF; }
+  .ma-time-input::placeholder, .ma-label-input::placeholder { color: var(--muted); font-weight: 400; font-size: 11px; }
+  .ma-btn-row { display: flex; gap: 4px; margin-top: 5px; }
+  .ma-btn-row .btn-xs { flex: 1 1 auto; height: 32px; }
+  .ma-list-title { font-size: 11.5px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+  .ma-empty { font-size: 10.5px; line-height: 14px; color: var(--sub); }
+  .ma-list { display: flex; flex-direction: column; gap: 3px; }
+  .ma-item { display: flex; align-items: center; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: #FFFFFF; padding: 4px 6px; min-width: 0; }
+  .ma-item.editing { border-color: #2563EB; background: var(--soft); }
+  .ma-item-col { flex: 1 1 auto; min-width: 0; }
+  .ma-item-dt { font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ma-item-label { font-size: 11px; line-height: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ma-item .btn-xs { height: 26px; padding: 0 8px; font-size: 10.5px; }
+
+  /* v1.58 4번: 첫 실행 3단계 온보딩 (단계 표시 · 닫기(설정에서 다시 열 때만) · 패턴 선택 · 내 조 선택) */
+  .onb-head-row { display: flex; align-items: center; gap: 8px; }
+  .onb-head-row .onb-eyebrow { flex: 1 1 auto; min-width: 0; }
+  .onb-close { flex: 0 0 auto; border: none; background: transparent; color: var(--sub); font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 4px 2px; }
+  .onb-sel-card { margin-top: 8px; border: 1px solid #FED7AA; background: #FFF7ED; border-radius: 12px; padding: 8px 12px; }
+  .onb-sel-title { font-size: 12.5px; font-weight: 900; color: #9A3412; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .onb-sel-sub { margin-top: 2px; font-size: 10.5px; line-height: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .onb-pfilter { display: flex; gap: 4px; margin-top: 6px; }
+  .onb-company-sel { flex: 0 0 122px; width: 122px; font-size: 11.5px; height: 34px; }
+  .onb-search { flex: 1 1 auto; min-width: 0; font-size: 11.5px; height: 34px; }
+  .onb-preset-list { margin-top: 4px; flex: 1 1 auto; min-height: 120px; max-height: 38dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .onb-preset-opt { display: flex; align-items: center; gap: 6px; width: 100%; height: 32px; padding: 0 8px; border: none; border-radius: 8px; background: transparent; font-size: 12px; color: var(--text); cursor: pointer; text-align: left; white-space: nowrap; }
+  .onb-preset-opt:active { background: var(--soft); }
+  .onb-preset-opt.sel { background: #FFF7ED; color: #C2410C; font-weight: 800; }
+  .onb-preset-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .onb-nav-row { display: flex; gap: 6px; margin-top: 12px; flex: 0 0 auto; }
+  .onb-prev { flex: 1 1 0; height: 48px; border-radius: 14px; border: 1px solid var(--line); background: #FFFFFF; color: var(--sub); font-size: 14px; font-weight: 800; cursor: pointer; }
+  .onb-nav-row .onb-start { flex: 2 1 0; margin-top: 0; height: 48px; }
+  .onb-team-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .onb-team-row { display: flex; gap: 8px; }
+  .onb-team-btn { flex: 1 1 0; min-width: 0; height: 50px; border-radius: 12px; border: 1px solid var(--line); background: #FFFFFF; color: var(--text); font-size: 15px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .onb-team-btn.sel { background: #F97316; border: 2px solid #F97316; color: #FFFFFF; }
+  .onb-anchor-note { margin-top: 10px; font-size: 10.5px; line-height: 14px; color: var(--muted); }
+  .onb-inner { flex: 1 1 auto; }
+  .set-onb-note { flex: 1 1 auto; min-width: 0; font-size: 10px; line-height: 13px; color: var(--sub); }
+  #setOnbReopen { flex: 0 0 auto; white-space: nowrap; }
+
+  /* v1.60 2번: 공통 DatePicker 달력 팝업 (순백 #FFFFFF · 20px · #F1F5F9 구분선 · #EA580C 선택 · #059669 오늘 테두리) */
+  .dp-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 110; display: flex; align-items: center; justify-content: center; padding: 16px 8px; }
+  .dp-card { width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28); overflow: hidden; }
+  .dp-title { padding: 14px 16px 10px; font-size: 15px; font-weight: 800; color: #0F172A; }
+  .dp-divider { height: 1px; background: #F1F5F9; }
+  .dp-nav { display: flex; align-items: center; padding: 4px 8px; }
+  .dp-nav-btn { width: 34px; height: 34px; border: none; background: transparent; color: #475569; font-size: 20px; font-weight: 800; border-radius: 50%; cursor: pointer; line-height: 1; }
+  .dp-month { flex: 1 1 auto; text-align: center; font-size: 14px; font-weight: 800; color: #0F172A; }
+  .dp-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 2px 8px; }
+  .dp-weekday { text-align: center; font-size: 11px; font-weight: 700; color: #475569; padding: 4px 0; }
+  .dp-weekday.sun { color: #DC2626; }
+  .dp-weekday.sat { color: #4A6FA5; }
+  .dp-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; padding: 0 8px 8px; }
+  .dp-cell { height: 36px; display: flex; align-items: center; justify-content: center; }
+  .dp-day { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid transparent; background: transparent; color: #0F172A; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .dp-day.sun { color: #DC2626; }
+  .dp-day.sat { color: #4A6FA5; }
+  .dp-day.today { border-color: #059669; color: #0F172A; }
+  .dp-day.sel { background: #EA580C; border-color: #EA580C; color: #FFFFFF; }
+  .dp-foot { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 8px 12px 12px; }
+  .dp-cancel { border: none; background: transparent; color: #475569; font-size: 13px; font-weight: 700; padding: 8px 12px; cursor: pointer; }
+  .dp-pick { border: none; background: #EA580C; color: #FFFFFF; border-radius: 10px; padding: 8px 18px; font-size: 13px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1124,7 +1278,10 @@
   </main>
 </div>
 
-<nav class="tabbar" id="tabbar" data-mode="shift"></nav>
+<div class="bottom-dock" id="bottomDock">
+  <div class="ad-banner-slot hidden" id="adBannerSlot" aria-hidden="true">광고 배너 자리 (AdMob 50dp · 테스트)</div>
+  <nav class="tabbar" id="tabbar" data-mode="shift"></nav>
+</div>
 
 <div class="backdrop" id="backdrop">
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -1136,12 +1293,12 @@
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.56 — 제이달력 안드로이드 v1.56 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
+   제이달력 웹 v1.62 — 제이달력 안드로이드 v1.62 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.56";
+  const APP_VERSION = "1.62";
   const APP_ID = "com.jei.lgdshift";
 
   // ───────────────────────── v1.41~v1.43: 앱 모드 3종 (SHIFT / DAYTIME / GENERAL) ─────────────────────────
@@ -1351,6 +1508,7 @@
       customOverrides: {},
       attendanceStartDay: 20,
       attendanceItems: null,
+      adBannerSlot: false,
       remoteData: { current: null, previous: null, appliedAt: "" }
     };
   }
@@ -1565,6 +1723,8 @@
     }
     out.attendanceStartDay = sanitizeAttendanceStartDay(src.attendanceStartDay == null ? ATT_START_DEFAULT : src.attendanceStartDay);
     out.attendanceItems = Array.isArray(src.attendanceItems) ? sanitizeAttendanceItems(src.attendanceItems) : null;
+    // v1.57 1번: 광고 배너 슬롯(기본 OFF) — 저장 안 된 값·구버전은 OFF
+    out.adBannerSlot = src.adBannerSlot === true;
     out.remoteData = { current: null, previous: null, appliedAt: "" };
     if (src.remoteData && typeof src.remoteData === "object") {
       const okRemote = o => (o && typeof o === "object" && Number(o.schema) === 1 && typeof o.version === "string") ? o : null;
@@ -2748,7 +2908,7 @@
       "v1.55 근태 항목 설정 = 날짜 상세 [항목 설정]에서 기본 6개 항목의 이름·단위(분 10 / 시간 0.5 / 일 1)·숨김을 바꾸고, 커스텀 항목(최대 6개)을 추가할 수 있습니다. 커스텀 항목은 수동 입력값만 사용하며 단위는 항목 설정·통계 상세에만 표시되고, 하단 요약표·PNG·달력 칸에는 숫자만 표시됩니다. 커스텀 칩은 근무일/휴무일 구분대로 근무일·휴무일 합계에 더해집니다.",
       "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
-    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.56)\n" + crits.map(c => "· " + c).join("\n");
+    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.62)\n" + crits.map(c => "· " + c).join("\n");
     h += '<div class="note-muted" style="margin-top:4px;display:flex;align-items:center;gap:6px"><span style="flex:1 1 auto">근태 계산 기준은 [설명]에서 확인할 수 있어요</span><span class="help-pill" data-stats-help="crit">설명</span></div>';
 
     // 4) 이번 달 타일 (v1.41: DAYTIME 은 주/휴)
@@ -3026,7 +3186,7 @@
         '<div class="sheet-head-col"><div class="sheet-title" id="dsTitle">' + esc(title) + '</div><div class="sheet-desc" id="dsDesc"></div></div>' +
         (showAtt ? '<div id="dsBadge"></div>' : "") +
         '<button class="btn-xs primary ds-save-top" id="dsSaveTop" type="button" aria-label="저장">저장</button>' +
-        '<button class="x-btn" data-close aria-label="닫기">✕</button>' +
+        '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button>' +
       "</div>" +
       '<div class="ds-scroll" id="dsScroll">' +
       memoSectionHtml +
@@ -3558,7 +3718,7 @@
       '<div class="sheet-head">' +
         '<div class="sheet-head-col"><div class="sheet-title">월별 메모 한눈에 모아보기</div>' +
         '<div class="sheet-desc">' + curYear + ". " + pad2(curMonth + 1) + subLabel + " · 행을 누르면 날짜 편집</div></div>" +
-        '<button class="x-btn" data-close aria-label="닫기">✕</button>' +
+        '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button>' +
       "</div>" +
       (monthlyMemo ? '<div class="note-small" style="margin:6px 0 0;background:var(--soft);border-radius:6px;padding:4px 8px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">월별 메모 · ' + esc(monthlyMemo.trim().replace(/\n/g, " ")) + "</div>" : "") +
       '<div class="ov-head-row">' +
@@ -3578,7 +3738,7 @@
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
       '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">조 선택</div><div class="sheet-desc">' + esc(presetShort()) + '</div></div>' +
-      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="team-pills">' + teamNames().map((t, i) =>
         '<button class="team-pill' + (i === state.teamIndex ? " sel" : "") + '" data-pick-team="' + i + '">' + esc(t) + "</button>").join("") + "</div>" +
       '<div class="note-small" style="font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">조를 바꾸면 교대 배치만 전환 · 기록·메모 보존</div>' +
@@ -3603,7 +3763,7 @@
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
       '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">기본 연차 수</div><div class="sheet-desc">매년 12월 20일 리셋 · 0~99일 · 0.5일 단위</div></div>' +
-      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="row-between" style="margin-top:12px">' +
       '<input class="small-input" id="annualInput" type="number" min="0" max="99" step="0.5" style="flex:1 1 auto;height:42px;font-size:16px" value="' + state.annualBase + '" />' +
       '<button class="btn-xs primary" id="annualSave" style="height:42px">저장</button></div>' +
@@ -3628,7 +3788,11 @@
         return '<button class="mode-seg-btn' + (sel ? " sel" : "") + '" type="button" role="tab" aria-selected="' + (sel ? "true" : "false") + '" data-app-mode="' + k + '">' + esc(APP_MODES[k].label) + "</button>";
       }).join("") +
       "</div>" +
-      '<div class="mode-seg-note warn" id="settingsModeNote">모드를 바꿔도 저장된 메모·알람·기념일·근태·출퇴근·급여 데이터는 그대로 보존됩니다.</div></div>';
+      '<div class="mode-seg-note warn" id="settingsModeNote">모드를 바꿔도 저장된 메모·알람·기념일·근태·출퇴근·급여 데이터는 그대로 보존됩니다.</div>' +
+      '<div class="set-att-row" style="margin-top:4px;gap:4px">' +
+        '<span class="set-onb-note">처음 설정(모드 · 회사·교대 패턴 · 내 조)을 다시 열 수 있어요</span>' +
+        '<button class="btn-xs" id="setOnbReopen" type="button">시작 설정 다시 보기</button>' +
+      '</div></div>';
   }
   function undoAtLabelOf(savedAt) {
     const m = /^\d{4}-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(savedAt || ""));
@@ -3639,24 +3803,24 @@
     const mode = appModeKey();
     const general = mode === "general";
     const undoInfo = getUndoSnapshotInfo();
-    // v1.44: 중복 제목 제거 · [직전 되돌리기] + [설명] 한 줄 · v1.46: 복원 날짜·시각은 버튼 아래 전체 폭 1줄
+    // v1.44: 중복 제목 제거 · [마지막 백업으로 되돌리기] + [설명] 한 줄 · v1.46: 복원 날짜·시각은 버튼 아래 전체 폭 1줄
     const undoAt = undoInfo ? undoAtLabelOf(undoInfo.savedAt) : "";
     const undoBoxHtml = undoInfo ? (
       '<div class="undo-box" id="undoRestoreBox">' +
         '<div class="undo-top">' +
-          '<button class="btn-xs" id="undoRestoreBtn" type="button">직전 되돌리기</button>' +
+          '<button class="btn-xs" id="undoRestoreBtn" type="button">마지막 백업으로 되돌리기</button>' +
           '<span class="spacer"></span>' +
           '<span class="help-pill" data-help="undo">설명</span>' +
         '</div>' +
-        '<div class="undo-note" id="undoRestoreNote">' + (undoAt ? "복원 직전(" + esc(undoAt) + ") 상태로 1회 복원" : "복원 직전 상태로 1회 복원") + '</div>' +
+        '<div class="undo-note" id="undoRestoreNote">' + (undoAt ? "복원 전(" + esc(undoAt) + ") 상태로 되돌리기" : "복원 전 상태로 되돌리기") + '</div>' +
       '</div>'
     ) : "";
     $("sheet").classList.remove("fill", "ds-sheet", "set-sheet");
     $("sheet").classList.add("share-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.56과 JSON 백업 호환</div></div>' +
-      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.62과 JSON 백업 호환</div></div>' +
+      '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="setbox bk-opt-box share-bk-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목</div>' + backupOptsRowsHtml("share") + "</div>" +
       '<div class="btn-row share-json-btns" style="flex-direction:column">' +
         (backupFileShareSupported()
@@ -3678,8 +3842,8 @@
       undoBoxHtml +
       '<div class="note-small share-long-note">' + (backupFileShareSupported() ? "이 브라우저는 파일 공유를 지원합니다. [저장하고 바로 공유]를 누르면 .json 파일을 저장한 뒤 공유 시트(카카오톡·에어드롭·파일에 저장 등)가 바로 열립니다. " : "") +
         (general
-          ? "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 값을 추가하고, 있으면 기존 라벨을 유지합니다. 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모는 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.50 백업 형식과 호환되어 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다."
-          : "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 값을 추가하고, 있으면 기존 라벨을 유지합니다. 복원 직전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.50 백업 형식과 호환되어(수동 근태 attendanceOverrides · 메모 알람 세트 memoAlarmEntries 포함·입사일 joinDate는 내보내지 않음 · 근태 포함 OFF면 근무 변경·반휴·변경 이름까지 제외) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.") + "</div>" +
+          ? "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 값을 추가하고, 있으면 기존 라벨을 유지합니다. 마지막 백업을 복원하기 전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모는 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.50 백업 형식과 호환되어 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다."
+          : "JSON 백업을 가져올 때는 <b>빈 곳만 추가(병합 · 기본)</b> 또는 <b>전체 덮어쓰기</b>를 골라 복원하며, 빈 곳만 추가(병합)는 비어 있는 항목만 추가하고 같은 날짜(월) 메모에 다른 줄이 있으면 기존 메모는 유지한 채 아래에 줄바꿈으로 덧붙입니다. 메모 알람 세트는 그 날짜에 기존 알람이 없을 때만 백업 값을 추가하고, 있으면 기존 라벨을 유지합니다. 마지막 백업을 복원하기 전 상태는 1회 되돌리기용으로 자동 보관됩니다. 메모와 근태 변경·출퇴근 기록·근태 항목 수동 수정은 이 기기 브라우저에 저장됩니다. 내보낸 JSON은 안드로이드 제이달력 v1~v5·v1.50 백업 형식과 호환되어(수동 근태 attendanceOverrides · 메모 알람 세트 memoAlarmEntries 포함·입사일 joinDate는 내보내지 않음 · 근태 포함 OFF면 근무 변경·반휴·변경 이름까지 제외) 안드로이드 앱에서 그대로 복원할 수 있고, 안드로이드 백업 파일·기존 웹 백업·단일 메모 JSON(type=memo)도 이 웹 앱에서 가져올 수 있습니다.") + "</div>" +
       (!general ? '<div class="setbox"><div class="setbox-title">아이폰(웹)에서 지원하지 않는 안드로이드 전용 기능</div>' +
         '<div class="note-small" style="margin-top:0">백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 iOS 웹 환경 한계로 제외되어 안드로이드 APK 버전에서만 지원됩니다. 출퇴근 시간은 날짜를 눌러 수동으로 입력할 수 있습니다.</div>' +
       "</div>" : "") +
@@ -3809,7 +3973,7 @@
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
       '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">설정</div></div>' +
-      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       settingsModeSegHtml() +
       attBoxHtml +
       shiftBoxHtml +
@@ -4031,6 +4195,8 @@
     root.attendanceDisplay = state.attendanceDisplay;
     // v1.54 3번: 근태 산정 시작일(1~28일 · 0=말일 · 기본 20일) — 선택 필드
     root.attendanceStartDay = attendanceStartDayValue();
+    // v1.57 1번: 광고 배너 슬롯 ON/OFF — 선택 필드 (v1.56 이하 백업에 없으면 복원 시 OFF)
+    root.adBannerSlot = !!state.adBannerSlot;
     // v1.52: 내 저장 프리셋 목록 — 선택 필드 (구버전 백업에는 없음 → 복원 시 기존 목록 유지)
     root.savedPresets = JSON.parse(JSON.stringify(state.savedPresets || []));
     root.appMode = appModeNow; // v1.41: 앱 모드(선택 필드) — v1.40 이하 백업에는 없음 → 복원 시 SHIFT 기본
@@ -4992,7 +5158,7 @@
     save();
     clearUndoSnapshot(); // 1회분 스냅샷 소비(삭제)
     renderAll();
-    showToast("직전 상태로 되돌렸습니다");
+    showToast("마지막 백업으로 되돌렸습니다");
     return true;
   }
 
@@ -5187,6 +5353,8 @@
     if (Array.isArray(root.savedPresets)) next.savedPresets = sanitizeSavedPresets(root.savedPresets);
     if (Array.isArray(root.attendanceItems)) next.attendanceItems = sanitizeAttendanceItems(root.attendanceItems);
     if (Object.prototype.hasOwnProperty.call(root, "attendanceStartDay") && root.attendanceStartDay != null) next.attendanceStartDay = sanitizeAttendanceStartDay(root.attendanceStartDay);
+    // v1.57 1번: 광고 배너 슬롯(선택 필드) — 구버전(v1.56 이하) 백업에 없으면 기본 OFF
+    next.adBannerSlot = root.adBannerSlot === true;
     // v1.41: 앱 모드(선택 필드) — 백업에 appMode 가 있으면 그 모드, 없으면(v1.40 이하 백업) SHIFT 기본 (병합은 현재 모드 유지)
     next.appMode = APP_MODE_KEYS.indexOf(root.appMode) >= 0 ? root.appMode : "shift";
     return next;
@@ -5430,6 +5598,8 @@
       const sd = sanitizeAttendanceStartDay(root.attendanceStartDay);
       if (sd !== ATT_START_DEFAULT) { cur.attendanceStartDay = sd; bump("attendanceStartDay"); }
     }
+    // v1.57 1번: 광고 배너 슬롯 — 현재 OFF(기본)일 때만 백업의 ON 적용
+    if (root.adBannerSlot === true && !cur.adBannerSlot) { cur.adBannerSlot = true; bump("adBannerSlot"); }
     // 설정·스칼라: 기존 값 유지. 단, 비어 있는 값만 백업 값 적용
     if (Array.isArray(root.shiftAlarmGroups) && (!cur.shiftAlarmGroups || !cur.shiftAlarmGroups.length) && root.shiftAlarmGroups.length) {
       cur.shiftAlarmGroups = root.shiftAlarmGroups; bump("shiftAlarmGroups");
@@ -5460,6 +5630,7 @@
     }
 
     state = normalizeState(next);
+    markOnboardingDone(); // v1.58 4번: 백업 복원자는 첫 실행 온보딩을 자동으로 건너뛴다
     save();
     renderAll();
     return {
@@ -5484,7 +5655,7 @@
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
       '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">JSON 백업 복원</div><div class="sheet-desc">복원 방식을 선택해 주세요</div></div>' +
-      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="restore-preview" id="restorePreview">' + esc(backupPreviewInfo(root)) + '</div>' +
       '<div class="setbox" id="restoreModeBox"><div class="setbox-title">복원 방식</div>' +
         '<label class="ropt-row" for="restoreModeMerge"><input type="radio" name="restoreMode" id="restoreModeMerge" value="merge" checked />' +
@@ -5492,7 +5663,7 @@
         '<label class="ropt-row" for="restoreModeOverwrite"><input type="radio" name="restoreMode" id="restoreModeOverwrite" value="overwrite" />' +
           '<span class="bk-opt-text">전체 덮어쓰기<span class="bk-opt-sub">지금 데이터를 백업 내용으로 교체합니다. (백업에 없는 항목은 지금 값 유지)</span></span></label>' +
       '</div>' +
-      '<div class="note-small" id="restoreUndoNote">복원을 실행하면 지금 상태를 1회 되돌리기용으로 먼저 보관합니다. 복원 후 <b>직전 상태로 되돌리기</b>로 되돌릴 수 있습니다.</div>' +
+      '<div class="note-small" id="restoreUndoNote">복원을 실행하면 지금 상태를 1회 되돌리기용으로 먼저 보관합니다. 복원 후 <b>마지막 백업으로 되돌리기</b>로 되돌릴 수 있습니다.</div>' +
       '<div class="btn-row"><button class="btn" id="restoreCancelBtn" type="button">취소</button><button class="btn primary" id="restoreRunBtn" type="button">복원 실행</button></div>';
     openSheet("restore");
     $("restoreCancelBtn").addEventListener("click", openShareSheet);
@@ -5527,14 +5698,14 @@
       '<div class="sheet-handle"></div>' +
       '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title" id="restoreResultTitle">백업을 복원했습니다</div>' +
       '<div class="sheet-desc" id="restoreResultDesc">' + (summary.mode === "overwrite" ? "전체 덮어쓰기" : "빈 곳만 추가 (병합)") + ' · ' + esc(summary.presetTitle) + ' · ' + esc(summary.teamLabel) + '</div></div>' +
-      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="setbox" id="restoreResultBox"><div class="setbox-title">복원 결과</div>' +
         '<div class="restore-meta">' + meta.map(l => "<div>" + l + "</div>").join("") + '</div>' +
       '</div>' +
       (canUndo
-        ? '<div class="undo-box" id="undoRestoreBox"><div class="setbox-title">직전 상태로 되돌리기</div>' +
-            '<div class="note-small">복원 직전 상태를 1회 되돌리기용으로 보관했습니다. 아래 버튼을 누르면 원래 상태로 되돌리고 스냅샷은 소비(삭제)됩니다.</div>' +
-            '<button class="btn" id="undoRestoreBtn" type="button">직전 상태로 되돌리기</button></div>'
+        ? '<div class="undo-box" id="undoRestoreBox"><div class="setbox-title">마지막 백업으로 되돌리기</div>' +
+            '<div class="note-small">마지막 백업을 복원하기 전 상태를 1회 되돌리기용으로 보관했습니다. 아래 버튼을 누르면 원래 상태로 되돌리고 스냅샷은 소비(삭제)됩니다.</div>' +
+            '<button class="btn" id="undoRestoreBtn" type="button">마지막 백업으로 되돌리기</button></div>'
         : '<div class="note-small" id="undoRestoreUnavailable">이 브라우저에서는 되돌리기 스냅샷을 저장하지 못했습니다.</div>') +
       '';
     openSheet("restoreResult");
@@ -5611,9 +5782,9 @@
   const SALARY_KEYS = { vault: "j_salary_vault_v1", schema: "j_salary_vault_schema", savedAt: "j_salary_vault_saved_at" };
   const SALARY_SCHEMA = "jshift.salary.vault";
   const SALARY_SCHEMA_VERSION = 1;
-  const SALARY_VAULT_APP_VERSION = "1.56";
+  const SALARY_VAULT_APP_VERSION = "1.62";
   const SALARY_SCHEMA_LABEL = "jshift.salary.vault/1";
-  const SALARY_APP_TITLE = "1.56";
+  const SALARY_APP_TITLE = "1.62";
 
   // ── v1.40: 간이세액표 파서 (SimplifiedTaxTable.kt 1:1) ──
   const TaxTable = (function () {
@@ -6817,7 +6988,7 @@
     setAtt: { title: "근태정보 표시 안내", body:
       "ON 이면 달력 하단 근태 요약표 표시 · 자동 근태 계산 동작 / OFF 면 근태 요약표 숨김 (저장된 기록은 유지).\n" +
       "기본값: 5조 3교대 · 4조 2교대 프리셋 ON / 그 외 프리셋 OFF. 언제든 ON/OFF 전환할 수 있습니다." },
-    undo: { title: "직전 상태로 되돌리기 안내", body: "백업을 복원하기 직전 상태로 1회 되돌릴 수 있어요. 되돌리면 이 스냅샷은 삭제됩니다." },
+    undo: { title: "마지막 백업으로 되돌리기 안내", body: "백업을 복원하기 전 상태로 1회 되돌릴 수 있어요(복원 후 [공유 및 백업] → [마지막 백업으로 되돌리기]). 되돌리면 이 스냅샷은 삭제됩니다." },
     dsSource: { title: "출퇴근 기록 안내", body: "출퇴근 기록과 메모는 조와 분리된 날짜 기준 저장소에 보관되어, 조를 바꿔도 그대로 유지됩니다. 미기록일은 자동 근태 집계에서 제외됩니다." },
     dsAtt: { title: "근태 항목 수동 수정 안내", body: "기본은 출퇴근 시간 기반 자동 계산입니다. 직접 고친 항목만 수동(#8C5319)으로 덮어쓰고, 비워 두면 자동값을 씁니다.\n· 출근 0 또는 1 · 평연·휴연 0~99 (0.5 단위) · 특근·야근 0~99 정수 · 야시 -99~99 정수.\n· 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다." },
     dsAlarm: { title: "메모 알람 안내", body: "웹 버전에서는 메모 알람이 울리지 않으며, 입력한 시간·내용은 달력 칸에 ‘05:50 알람1’처럼 한 줄씩, 자유 메모는 그 아래에 표시됩니다.\n· 메모 알람은 [시간] + [알람 내용] 세트로 최대 8개까지 등록해요(개별 수정·삭제 · 같은 시간이 여러 세트면 내용을 ‘ / ’ 로 합칩니다).\n· 알람 내용이 비어도 시간만으로 표시됩니다.\n· 알람이 없을 때는 위 ‘＋ 알람 추가’ 버튼으로 시간과 알람 내용을 함께 등록해요." },
@@ -6851,7 +7022,7 @@
     el.id = "helpBackdrop";
     el.innerHTML =
       '<div class="help-card" role="dialog" aria-modal="true">' +
-        '<div class="help-head"><span class="help-title">' + esc(h.title) + '</span><button class="x-btn" type="button" id="helpClose" aria-label="닫기">✕</button></div>' +
+        '<div class="help-head"><span class="help-title">' + esc(h.title) + '</span><button class="x-btn" type="button" id="helpClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
         '<div class="help-body">' + esc(h.body) + '</div>' +
       '</div>';
     document.body.appendChild(el);
@@ -7211,7 +7382,7 @@
         '<div class="sheet-head-col"><div class="sheet-title" id="psTitle">명세서 입력 (' + p.y + '년 ' + (p.m + 1) + '월)</div>' +
         '<div class="sheet-desc">산정 ' + esc(shortDate(pr.start) + "~" + shortDate(pr.end)) + ' · 지급 ' + esc(shortDate(due)) + '</div></div>' +
         '<span class="help-pill" data-help="var">설명</span>' +
-        '<button class="x-btn" type="button" data-close aria-label="닫기">✕</button>' +
+        '<button class="x-btn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button>' +
       '</div>' +
       '<div class="pay-month-row" style="margin-top:2px">' +
         '<button class="icon-btn small" type="button" data-ps-month="-1" aria-label="이전 산정월">‹</button>' +
@@ -7393,7 +7564,7 @@
     closeHelpDialog();
     const el = document.createElement("div");
     el.className = "help-backdrop"; el.id = "helpBackdrop";
-    el.innerHTML = '<div class="help-card" role="dialog" aria-modal="true"><div class="help-head"><span class="help-title">' + esc(title) + '</span><button class="x-btn" type="button" id="helpClose" aria-label="닫기">✕</button></div><div class="help-body">' + esc(body) + '</div></div>';
+    el.innerHTML = '<div class="help-card" role="dialog" aria-modal="true"><div class="help-head"><span class="help-title">' + esc(title) + '</span><button class="x-btn" type="button" id="helpClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div><div class="help-body">' + esc(body) + '</div></div>';
     document.body.appendChild(el);
     el.addEventListener("click", e => { if (e.target === el) closeHelpDialog(); });
     $("helpClose").addEventListener("click", closeHelpDialog);
@@ -7465,7 +7636,7 @@
     const variableItems = vault.plan.filter(it => it.enabled && salaryItemIsVariable(it));
     let h = '<div class="sheet-handle"></div>' +
       '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">급여 설정</div><div class="sheet-desc">급여 예상 계산 기준 · 사용자가 직접 수정</div></div>' +
-      '<span class="help-pill" data-set-help="settings">설명</span><button class="x-btn" type="button" data-close aria-label="닫기">✕</button></div>';
+      '<span class="help-pill" data-set-help="settings">설명</span><button class="x-btn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>';
 
     // 1. 산정 기간 · 지급일
     h += '<div class="pay-card"><div class="pay-card-head"><span class="pay-card-title">산정 기간 · 지급일</span><span class="help-pill" data-set-help="settings">설명</span></div>' +
@@ -7542,7 +7713,7 @@
         const st = vault.rateStates[item.id];
         const cur = item.rateSource === "manual" && item.unitRate > 0 ? String(item.unitRate) : ((st && st.rate) || 0);
         h += '<div class="help-backdrop sheet-confirm" id="rateEditOverlay"><div class="help-card">' +
-          '<div class="help-head"><span class="help-title">' + esc(item.label) + ' 단가 수정</span><button class="x-btn" type="button" id="rateEditClose" aria-label="닫기">✕</button></div>' +
+          '<div class="help-head"><span class="help-title">' + esc(item.label) + ' 단가 수정</span><button class="x-btn" type="button" id="rateEditClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
           '<div class="pay-in-row"><span class="pay-in-label">1' + esc(Sal.unitLabel(item.unit)) + ' 단가</span><input class="pay-in" id="rateEditInput" inputmode="numeric" autocomplete="off" value="' + (cur > 0 ? esc(Sal.formatWon(cur)) : "") + '" placeholder="0" /><span class="pay-unit">원</span></div>' +
           '<div class="pay-note">직접 입력한 단가는 학습값보다 우선합니다. 비우고 저장하거나 [학습값으로 되돌리기]를 누르면 다시 학습값을 씁니다.</div>' +
           '<div class="pay-sheet-actions"><button class="pay-btn" type="button" id="rateEditReset">학습값으로 되돌리기</button><button class="pay-btn primary" type="button" id="rateEditSave">저장</button></div>' +
@@ -7551,7 +7722,7 @@
     }
     if (paySetUi.showRatesHelp) {
       h += '<div class="help-backdrop sheet-confirm" id="ratesHelpOverlay"><div class="help-card">' +
-        '<div class="help-head"><span class="help-title">4대보험 요율표 (2025~2027 예고치)</span><button class="x-btn" type="button" id="ratesHelpClose" aria-label="닫기">✕</button></div>' +
+        '<div class="help-head"><span class="help-title">4대보험 요율표 (2025~2027 예고치)</span><button class="x-btn" type="button" id="ratesHelpClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
         '<div class="help-body">' + esc(Sal.ratesHelpText()) + '</div></div></div>';
     }
     if (paySetUi.showDeleteConfirm) {
@@ -7989,6 +8160,7 @@
         renderPay();
         return;
       }
+      if (e.target.closest("[data-ev-head]")) { payEvOpen = !payEvOpen; renderPay(); return; } // v1.58 6번: 급여 예상 근거 보기 펼치기/접기
       if (e.target.closest("#payOpenPayslip")) { openPayslipSheet(); return; }
       if (e.target.closest("#payOpenSettings") || e.target.closest("#payOpenSettings2")) { openSalarySettingsSheet(); return; }
       if (e.target.closest("#payResetUnreadable")) { clearSalaryStorage(); salaryVault = emptySalaryVault(); salaryUnreadable = false; salaryMonth = null; renderPay(); showToast("기존 급여 데이터를 지우고 새로 시작합니다"); return; }
@@ -8956,7 +9128,7 @@
     const items = attendanceItems();
     box.classList.remove("hidden");
     let h = '<div class="help-backdrop sheet-confirm" id="dsItemMgrOverlay"><div class="help-card item-mgr-card">' +
-      '<div class="help-head"><span class="help-title">근태 항목 설정</span><button class="x-btn" type="button" id="dsItemMgrClose" aria-label="닫기">✕</button></div>' +
+      '<div class="help-head"><span class="help-title">근태 항목 설정</span><button class="x-btn" type="button" id="dsItemMgrClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="note-small" style="margin-top:2px">이름(최대 8자) · 단위(분 10 / 시간 0.5 / 일 1) · 숨김 · 커스텀 삭제(최대 6개) · 단위는 항목 설정과 통계 상세에만 표시됩니다.</div>' +
       '<div class="item-mgr-list">';
     for (const it of items) {
@@ -9123,7 +9295,7 @@
         '<div class="sheet-head-col"><div class="sheet-title" id="dsTitle">' + esc(title) + '</div><div class="sheet-desc" id="dsDesc"></div></div>' +
         (showAtt ? '<div id="dsBadge"></div>' : "") +
         '<button class="btn-xs primary ds-save-top" id="dsSaveTop" type="button" aria-label="저장">저장</button>' +
-        '<button class="x-btn" data-close aria-label="닫기">✕</button>' +
+        '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button>' +
       "</div>" +
       '<div class="ds-scroll" id="dsScroll">' +
       memoSectionHtml +
@@ -9541,6 +9713,7 @@
   // ───────────────────────── v1.51 4번: 설정 4그룹 개편 ─────────────────────────
   let settingsGroup = null; // null = 그룹 목록 | "work" | "pay" | "link" | "data"
   const SETTINGS_GROUPS = [
+    { key: "alarm", no: "🔔", title: "알람" },
     { key: "work", no: "①", title: "근무 · 근태" },
     { key: "pay", no: "②", title: "급여 · 공휴일" },
     { key: "link", no: "③", title: "연동 · 백업" },
@@ -9550,8 +9723,21 @@
     if (key === "work") return !isGeneralMode();
     return true;
   }
+  function settingsAlarmGroupsEnabledCount() {
+    let n = 0;
+    for (const g of (state.shiftAlarmGroups || [])) {
+      if (!g || typeof g !== "object") continue;
+      for (const a of (Array.isArray(g.alarms) ? g.alarms : [])) if (a && a.enabled) n++;
+    }
+    return n;
+  }
   function settingsGroupSummary(key) {
     const mode = appModeKey();
+    if (key === "alarm") {
+      const up = upcomingMemoAlarms().length;
+      if (mode !== "general") return "근무별 알람 " + settingsAlarmGroupsEnabledCount() + "개 · 메모 알람 " + up + "건 예정";
+      return "메모 알람 " + up + "건 예정";
+    }
     if (key === "work") {
       const head = mode === "shift" ? (presetShort() + " · " + teamNames()[state.teamIndex]) : "주간근무";
       return head + " · 근태 " + (state.attendanceDisplay ? "ON" : "OFF") + " · 산정 " + attendanceStartDayLabel(attendanceStartDayValue());
@@ -9560,8 +9746,8 @@
       const hol = "기념일 " + state.companyHolidays.length + "건";
       return mode === "general" ? ("공휴일 · " + hol) : ("급여 예상·명세서 학습 · " + hol);
     }
-    if (key === "link") return "공유 및 백업 · 포함 항목 · 아이폰 안내";
-    return "데이터 업데이트 · 새 버전 확인 · 데이터 관리";
+    if (key === "link") return "공유 및 백업 · 백업 자동화 상태 · 아이폰 안내";
+    return "데이터 업데이트 · 새 버전 확인 · 광고 슬롯 · 오류 제보";
   }
 
   // ───────────────────────── v1.56 1번: 데이터 업데이트 · 새 버전 확인 ─────────────────────────
@@ -10112,7 +10298,7 @@
     ) : "";
     const shareLinkBoxHtml =
       '<div class="setbox" id="setShareLinkBox"><div class="setbox-title">공유 및 백업</div>' +
-      '<div class="set-shift-row"><span class="set-shift-sum">JSON 백업 내보내기·가져오기 · 달력 PNG 저장 · 직전 되돌리기</span><button class="btn-xs primary" id="setOpenShareBtn" type="button">열기</button></div></div>';
+      '<div class="set-shift-row"><span class="set-shift-sum">JSON 백업 내보내기·가져오기 · 달력 PNG 저장 · 마지막 백업으로 되돌리기</span><button class="btn-xs primary" id="setOpenShareBtn" type="button">열기</button></div></div>';
 
     const rdPrev = state.remoteData && state.remoteData.previous ? state.remoteData.previous : null;
     const ui = remoteUi;
@@ -10161,7 +10347,7 @@
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
       '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">설정</div></div>' +
-      '<button class="x-btn" data-close aria-label="닫기">✕</button></div>' +
+      '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       settingsModeSegHtml() +
       groupsHtml +
       '<div style="height:8px"></div>';
@@ -10855,39 +11041,37 @@
           if (tm) for (const l of tm.split(/\r\n|\n|\r/)) if (l.trim()) memoLines.push(l);
           if (memoLines.length) {
             meta.memoTexts[dateKey] = memoLines.join("\n");
-            const memoWidth = Math.max(20, cellWidth - 4 * dp);
-            const BASE_FS = 9.5 * dp, MIN_FS = 6.5 * dp;
-            const lineH = 9.5 * 1.21 * dp;
+            // v1.57 2번 → v1.61 2번 → v1.62 1번: 화면과 같은 기준 — 자동 축소 완전 제거 · 줄 종류별 고정 크기(일반 9.5sp · 알람 7.0sp) · 자연 줄바꿈 · 좌우 안전 여백 1.5dp
+            const memoSidePad = (1 + 1.5) * dp;
+            const memoWidth = Math.max(20, cellWidth - memoSidePad * 2);
             const memoClipBottom = lunarLabel ? rowBottom - 8 * dp : rowBottom - 2 * dp;
             ctx.save();
             ctx.beginPath();
-            ctx.rect(cellLeft + 2 * dp, memoTop, cellWidth - 4 * dp, Math.max(0, memoClipBottom - memoTop));
+            ctx.rect(cellLeft + memoSidePad, memoTop, cellWidth - memoSidePad * 2, Math.max(0, memoClipBottom - memoTop));
             ctx.clip();
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
             let ly = memoTop;
+            let drawnLines = 0;
             for (const rawLine of memoLines) {
               if (!rawLine) continue;
-              let fs = BASE_FS;
-              let wrapped;
-              if (isShortAlarmLine(rawLine)) {
-                // v1.55 10번: HH:mm + 1~3글자 한 줄(미세 자동 축소)
-                ctx.font = pngFont(fs, false);
-                while (fs > MIN_FS && ctx.measureText(rawLine).width > memoWidth) { fs -= 0.25 * dp; ctx.font = pngFont(fs, false); }
-                wrapped = [rawLine];
-                meta.alarmShortCells += 1;
-              } else {
-                ctx.font = pngFont(fs, false);
-                wrapped = pngWrapLines(ctx, rawLine, memoWidth, 5);
-              }
+              if (drawnLines >= 5) break;
+              const isAlarmLine = isAlarmMemoLine(rawLine);
+              const fs = (isAlarmLine ? 7.0 : 9.5) * dp;
+              const lineH = fs * 1.21;
+              const lineBudget = Math.max(1, 5 - drawnLines);
+              ctx.font = pngFont(fs, false);
+              const wrapped = pngWrapLines(ctx, rawLine, memoWidth, lineBudget);
+              if (isAlarmLine) meta.alarmShortCells += 1;
               for (const line of wrapped) {
                 if (line) {
                   const lw = ctx.measureText(line).width;
-                  pngFillRoundRect(ctx, cellLeft + 2 * dp - 1, ly + 0.5, lw + 4, lineH - 1, 4, pngWithAlpha(PNG_COLORS.memoHighlight, alpha));
+                  pngFillRoundRect(ctx, cellLeft + memoSidePad - 1, ly + 0.5, lw + 4, lineH - 1, 4, pngWithAlpha(PNG_COLORS.memoHighlight, alpha));
                   ctx.fillStyle = pngWithAlpha(PNG_COLORS.dayMemo, alpha);
-                  ctx.fillText(line, cellLeft + 2 * dp + 1, ly + lineH / 2);
+                  ctx.fillText(line, cellLeft + memoSidePad + 1, ly + lineH / 2);
                 }
                 ly += lineH;
+                drawnLines += 1;
                 if (ly > memoClipBottom) break;
               }
               if (ly > memoClipBottom) break;
@@ -10958,6 +11142,1704 @@
     meta.brandBaseline = brandBaseline;
     return { canvas, meta };
   }
+
+  function renderTabbar() {
+    const nav = $("tabbar");
+    if (!nav) return;
+    const mode = appModeKey();
+    const items = tabbarItemsFor(mode);
+    nav.dataset.mode = mode;
+    nav.style.gridTemplateColumns = "repeat(" + items.length + ", minmax(0, 1fr))";
+    nav.innerHTML = items.map(it => {
+      const active = tabbarItemIsActive(it);
+      return '<button class="tab' + (active ? " active" : "") + '" type="button" data-tab="' + esc(it.tab) + '"' +
+        (it.action ? ' data-tab-action="' + esc(it.action) + '"' : "") +
+        ' aria-label="' + esc(it.label) + '"><span class="tab-pill">' + it.icon + "<span>" + esc(it.label) + "</span></span></button>";
+    }).join("");
+    applyAdSlotUi();
+  }
+
+  function selectAppMode(mode) {
+    if (APP_MODE_KEYS.indexOf(mode) < 0) return false;
+    const changed = mode !== appModeKey();
+    state.appMode = mode;
+    markOnboardingDone();
+    save();
+    appModeOnboardingPending = false;
+    onboardingFromSettings = false;
+    closeOnboarding();
+    renderAll();
+    if (changed) showToast("앱 모드를 ‘" + appModeLabel(mode) + "’(으)로 바꿨습니다 · 저장 데이터는 그대로 보존됩니다");
+    return changed;
+  }
+
+  function loadState() {
+    const hadExisting = hasExistingAppStorageKeys();
+    let loaded = null;
+    try {
+      const raw2 = localStorage.getItem(STORE_KEY);
+      if (raw2) {
+        loaded = JSON.parse(raw2);
+      } else {
+        const raw1 = localStorage.getItem(LEGACY_KEY);
+        if (raw1) {
+          // 기존 웹 앱(j_shift_web_v1: team / memos(날짜별) / monthMemos / overrides) 마이그레이션
+          const old = JSON.parse(raw1) || {};
+          loaded = {
+            teamIndex: legacyTeamIndex(old.team || "C"),
+            dayMemos: old.memos || {},
+            monthlyMemos: old.monthMemos || {},
+            overrides: old.overrides || {}
+          };
+        }
+      }
+    } catch (e) { loaded = null; }
+    state = normalizeState(loaded);
+    if (loaded) save();
+    // v1.41: 기존 데이터/설정 키가 하나도 없는 완전 신규 사용자에서만 첫 실행 온보딩을 띄운다
+    // v1.58 4번: 완료 플래그(onboarding_v158_done)가 있으면 다시 표시하지 않는다 — 기존 사용자·복원자 자동 스킵
+    appModeOnboardingPending = !hadExisting && !loaded && !onboardingV158Done();
+  }
+
+  function cellHtml(dateKey, inMonth, hmap) {
+    const mode = appModeKey();
+    const general = mode === "general";
+    const showShiftBadges = modeShowsShiftBadges(mode);
+    const showGps = modeShowsAttendance(mode);
+    const showAttLine = modeShowsAttendance(mode) && state.attendanceDisplay;
+    const holiday = hmap[dateKey] || null;
+    const ov = overrideOf(dateKey);
+    const gps = showGps ? getGps(dateKey) : null;
+    const base = baseShiftForMode(state.teamIndex, dateKey, holiday, mode);
+    const att = showAttLine ? dayAttendance(state.teamIndex, dateKey, ov, gps, holiday) : null;
+    const autoSW = showAttLine && showAutoSpecialWorkBadge(state.teamIndex, dateKey, ov, holiday, state.attendanceDisplay);
+    const changeLabel = general ? null : (ov || (autoSW ? "특근" : null));
+    const shift = ov || base;
+    const isToday = dateKey === TODAY0;
+    const dow = dowOf(dateKey);
+    const isRed = dow === 0 || !!holiday;
+    const isBlue = dow === 6 && !isRed;
+    const numCls = isRed ? "red" : (isBlue ? "blue" : "");
+    const dayMemo = state.dayMemos[dateKey] || "";
+    const visibleEntries = visibleMemoAlarmEntries(mode, dayMemo, state.memoAlarmEntries[dateKey] || []);
+    const lunarLabel = lunarLabelOf(dateKey);
+    const attHtml = showAttLine ? attendanceLineHtml(att) : "";
+    const dayNum = '<span class="day-num ' + numCls + '">' + (+dateKey.slice(8, 10)) + "</span>";
+    // v1.54 4번: 글자 수 기준 자동 배치 — 1~2글자 윗줄(날짜↔기본 원형 사이) / 3~6글자 아래 별도 1줄
+    const changeText = changeLabel ? badgeLabelOf(changeLabel) : "";
+    const belowChange = !!changeLabel && Array.from(changeText).length >= 3;
+    const topChange = !!changeLabel && !belowChange;
+
+    let top;
+    if (general) {
+      top = '<div class="cell-top">' + dayNum + "</div>";
+    } else if (topChange) {
+      if (showShiftBadges) {
+        // v1.53 4번: 변경 배지가 있어도 기본 근무 원형 배지는 일반 날짜와 같은 크기(19px · 10px)
+        top = '<div class="cell-top with-change">' + dayNum +
+          '<span class="badge-group">' + badgeHtml(changeLabel, { text: changeText }) + badgeHtml(base, {}) + "</span>" +
+          "</div>";
+      } else {
+        top = '<div class="cell-top with-change">' + dayNum +
+          '<span class="badge-group">' + badgeHtml(changeLabel, { text: changeText }) + "</span>" +
+          "</div>";
+      }
+    } else if (showShiftBadges) {
+      top = '<div class="cell-top">' + dayNum + '<span class="badge-group">' + badgeHtml(shift, {}) + "</span></div>";
+    } else {
+      top = '<div class="cell-top">' + dayNum + "</div>";
+    }
+
+    let belowHtml = "";
+    if (belowChange) {
+      const cc = isCustomChipKey(changeLabel) ? customChipByKey(changeLabel) : null;
+      const pillStyle = cc ? (' style="background:#' + cc.color + ';color:#fff"') : "";
+      const pillCls = cc ? "cell-change-pill" : ("cell-change-pill ov-" + changeLabel);
+      belowHtml = '<div class="cell-change-below"><span class="' + pillCls + '"' + pillStyle + ">" + esc(changeText) + "</span></div>";
+    }
+
+    let body = belowHtml;
+    if (holiday) body += '<div class="cell-hol">' + esc(holiday) + "</div>";
+    if (gps) body += '<div class="cell-gps">' + gpsLineHtml(gps) + "</div>";
+    if (attHtml) body += '<div class="cell-att">' + attHtml + "</div>";
+    // v1.57 2번 → v1.61 2번 → v1.62 1번: 달력 칸 메모 · 메모 알람 — 자동 축소 완전 제거 · 줄 종류별 고정 크기(일반 9.5px · 알람 7px) · 자연 줄바꿈(남은 5줄 예산)
+    const memoLines = [];
+    for (const entry of normalizeMemoAlarmEntries(visibleEntries)) {
+      const line = memoAlarmLineOf(entry);
+      if (line.trim()) memoLines.push({ text: line, alarm: isAlarmMemoLine(line) });
+    }
+    const trimmedMemo = String(dayMemo == null ? "" : dayMemo).trim();
+    if (trimmedMemo) {
+      for (const l of trimmedMemo.split(/\r\n|\n|\r/)) if (l.trim()) memoLines.push({ text: l, alarm: isAlarmMemoLine(l) });
+    }
+    if (memoLines.length) {
+      body += '<div class="cell-memo">' + memoLines.map((l, idx) =>
+        '<div class="memo-line' + (l.alarm ? " alarm" : "") + '"><span style="-webkit-line-clamp:' + Math.max(1, 5 - idx) + '">' + esc(l.text) + "</span></div>"
+      ).join("") + "</div>";
+    }
+    if (lunarLabel) body += '<div class="cell-lunar">' + esc(lunarLabel) + "</div>";
+
+    return '<div class="cell' + (inMonth ? "" : " other") + (isToday ? " today" : "") + '" data-date="' + dateKey + '">' +
+      '<div class="cell-inner">' + top + body + "</div></div>";
+  }
+
+  function fitCalendarFits() {
+    // v1.62 1번: 메모 · 메모 알람 자동 축소 완전 제거 — 글자 크기 고정(9.5px · 7px) · 폭을 넘으면 자연 줄바꿈
+    //   (아래 줄 3~6글자 커스텀 칩 배지만 기존처럼 칸 폭에 맞게 축소)
+    const grid = $("calGrid");
+    if (!grid) return;
+    grid.querySelectorAll(".cell-change-pill").forEach(el => {
+      let fs = 9.5;
+      el.style.fontSize = fs + "px";
+      const maxW = el.parentElement ? el.parentElement.clientWidth : 0;
+      while (fs > 5.5 && maxW > 0 && el.scrollWidth > maxW + 0.5) { fs -= 0.25; el.style.fontSize = fs + "px"; }
+    });
+  }
+
+  function renderMemoAlarmRows() {
+    if (!dayDraft) return;
+    const list = $("dsMemoAlarmList");
+    if (!list) return;
+    list.innerHTML = dayDraft.memoAlarms.map((value, index) =>
+      '<div class="memo-alarm-row" data-memo-alarm-row="' + index + '">' +
+        '<span class="memo-alarm-idx">' + (index + 1) + '</span>' +
+        '<input class="memo-alarm-time" data-memo-alarm-time="' + index + '" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="09:30" value="' + esc(value.time) + '" />' +
+        '<input class="memo-alarm-label" data-memo-alarm-label="' + index + '" autocomplete="off" maxlength="' + MEMO_ALARM_MAX_LABEL + '" placeholder="알람 내용" value="' + esc(value.label) + '" />' +
+        '<button class="memo-alarm-del" type="button" data-memo-alarm-del="' + index + '">삭제</button>' +
+      '</div>'
+    ).join("");
+    const clearBtn = $("dsMemoAlarmClear"); if (clearBtn) clearBtn.classList.toggle("hidden", dayDraft.memoAlarms.length === 0);
+    list.querySelectorAll("[data-memo-alarm-time]").forEach(inp => {
+      inp.addEventListener("input", e => {
+        const i = +e.target.getAttribute("data-memo-alarm-time");
+        const f = formatTimeDigits(e.target.value);
+        e.target.value = f;
+        if (dayDraft.memoAlarms[i]) dayDraft.memoAlarms[i].time = f;
+        updateMemoAlarmCount();
+      });
+    });
+    // v1.61 1번: 한글 IME 조합(composition) 유지 — 조합 중에는 값을 건드리지 않고, 조합이 끝난 뒤 한 줄·60자 규칙만 정리한다
+    list.querySelectorAll("[data-memo-alarm-label]").forEach(inp => {
+      let composing = false;
+      const commit = value => {
+        const i = +inp.getAttribute("data-memo-alarm-label");
+        if (dayDraft.memoAlarms[i]) dayDraft.memoAlarms[i].label = String(value == null ? "" : value).replace(/[\r\n]/g, " ").slice(0, MEMO_ALARM_MAX_LABEL);
+      };
+      inp.addEventListener("compositionstart", () => { composing = true; });
+      inp.addEventListener("compositionend", e => { composing = false; commit(e.target.value); });
+      inp.addEventListener("input", e => {
+        if (composing || e.isComposing) return;
+        commit(e.target.value);
+      });
+    });
+    list.querySelectorAll("[data-memo-alarm-del]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        const i = +e.currentTarget.getAttribute("data-memo-alarm-del");
+        dayDraft.memoAlarms.splice(i, 1);
+        renderMemoAlarmRows();
+      });
+    });
+    updateMemoAlarmCount();
+  }
+
+  function openDaySheet(dateKey) {
+    const mode = appModeKey();
+    const general = mode === "general";
+    const showAtt = modeShowsAttendance(mode);
+    const rec = state.gpsRecords[dateKey] || null;
+    const savedAtt = (state.attendanceOverrides && state.attendanceOverrides[dateKey]) || {};
+    dayDraft = {
+      date: dateKey,
+      override: overrideOf(dateKey),
+      half: state.halfDayParts[dateKey] || "전반",
+      inTime: rec ? rec.inTime : "",
+      outTime: rec ? rec.outTime : "",
+      memo: state.dayMemos[dateKey] || "",
+      memoAlarms: normalizeMemoAlarmEntries(state.memoAlarmEntries[dateKey] || []).map(e => ({ time: e.time, label: e.label })),
+      existed: rec,
+      attOv: {},
+      chipPanel: null,
+      itemPanel: false
+    };
+    for (const item of attendanceItems()) {
+      const key = item.key;
+      if (attItemIsCustomKey(key)) {
+        const ex = savedAtt.extra || {};
+        dayDraft.attOv[key] = Object.prototype.hasOwnProperty.call(ex, key) ? String(ex[key]) : "";
+      } else {
+        dayDraft.attOv[key] = Object.prototype.hasOwnProperty.call(savedAtt, key) ? String(savedAtt[key]) : "";
+      }
+    }
+    const d = parseYmd(dateKey);
+    const title = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW_KO[d.getDay()] + ")" + (dateKey === TODAY0 ? " · 오늘" : "");
+    const holiday = holidaysMap()[dateKey] || null;
+
+    const attSectionsHtml = showAtt ? (
+      '<div class="hr"></div>' +
+      '<div class="sec-title-row"><span class="sec-title">근무 변경</span><span class="ds-memo-head-actions"><span class="sec-hint" id="dsLabelHint"></span><button class="btn-xs ds-chip-add" id="dsChipAdd" type="button" aria-label="커스텀 칩 추가·관리">＋</button></span></div>' +
+      '<div class="chips" id="dsChips"></div>' +
+      '<div class="ds-custom-chips hidden" id="dsCustomChips"></div>' +
+      '<div id="dsChipManager" class="hidden"></div>' +
+      '<div class="half-wrap hidden" id="dsHalfWrap"><div class="half-label">반휴 구분 (GPS 허용 시간대 4시간 자동 조절)</div><div class="half-chips" id="dsHalfChips"></div></div>' +
+      '<div class="base-time" id="dsBaseTime"></div>' +
+      '<div class="hr"></div>' +
+      '<div class="sec-title-row"><span class="sec-title">근무지 출퇴근 기록 (수동 입력 · 수정 · 삭제)</span><span class="help-pill" data-help="dsSource">설명</span></div>' +
+      '<div id="dsSrc"></div>' +
+      '<div class="time-row">' +
+        '<input class="time-input" id="dsIn" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="출근 22:50" />' +
+        '<span class="tilde">~</span>' +
+        '<input class="time-input" id="dsOut" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="퇴근 07:05" />' +
+        '<button class="text-btn red" id="dsClearTime">비움</button>' +
+      "</div>" +
+      '<div class="quick-row"><button class="quick-chip" id="dsNowIn">지금 시각 = 출근</button><button class="quick-chip" id="dsNowOut">지금 시각 = 퇴근</button></div>' +
+      '<div class="preview"><div class="preview-main" id="dsPrevMain"></div><div class="preview-sub" id="dsPrevSub"></div></div>' +
+      '<div class="hr"></div>' +
+      '<div class="sec-title-row"><span class="sec-title">근태 항목 수동 수정</span><span class="ds-memo-head-actions"><button class="btn-xs" id="dsAttItemsBtn" type="button">항목 설정</button><span class="help-pill" data-help="dsAtt">설명</span><span class="sec-hint" id="dsAttHint"></span></span></div>' +
+      '<div class="att-ov-wrap"><div class="att-ov-grid" id="dsAttGrid"></div>' +
+      '<div class="att-ov-foot"><span class="att-ov-hint" id="dsAttFootHint">직접 고친 항목만 저장 · 단위별 증감(분 10 · 시간 0.5 · 일 1)</span><button class="att-ov-revert-all" id="dsAttRevertAll" type="button">자동 계산으로 되돌리기</button></div></div>' +
+      '<div id="dsItemManager" class="hidden"></div>' +
+      '<div class="hr"></div>'
+    ) : "";
+
+    const memoSectionHtml =
+      '<div class="sec-title-row"><span class="sec-title">메모</span><span class="ds-memo-head-actions"><span class="help-pill" data-help="dsMemo">설명</span><button class="ds-memo-del" id="dsMemoDel" type="button">삭제</button></span></div>' +
+      '<textarea id="dsMemo" placeholder="간단한 메모 입력... (알람 없이 적어 두는 자유 메모)"></textarea>' +
+      '<div class="memo-alarm-head">' +
+        '<button class="btn-xs memo-alarm-add" id="dsMemoAlarmAdd" type="button">＋ 알람 추가</button>' +
+        '<span class="help-pill" data-help="dsAlarm">설명</span>' +
+        '<span class="spacer"></span>' +
+        '<span class="sec-hint" id="dsMemoAlarmCount"></span>' +
+        // v1.58 8번: `시간 비움` 을 목록 아래 별도 줄 대신 상단 한 줄 우측으로 이동 — 세로 높이 절감 (동작은 기존 그대로 전체 비움)
+        '<button class="btn-xs memo-alarm-clear-top" id="dsMemoAlarmClear" type="button">시간 비움</button>' +
+      "</div>" +
+      '<div id="dsMemoAlarmList"></div>';
+
+    $("sheet").classList.remove("fill", "share-sheet");
+    $("sheet").classList.add("ds-sheet");
+    $("sheet").innerHTML =
+      '<div class="sheet-handle"></div>' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-head-col"><div class="sheet-title" id="dsTitle">' + esc(title) + '</div><div class="sheet-desc" id="dsDesc"></div></div>' +
+        (showAtt ? '<div id="dsBadge"></div>' : "") +
+        '<button class="btn-xs primary ds-save-top" id="dsSaveTop" type="button" aria-label="저장">저장</button>' +
+        '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button>' +
+      "</div>" +
+      '<div class="ds-scroll" id="dsScroll">' +
+      memoSectionHtml +
+      attSectionsHtml +
+      '<div class="btn-row"><button class="btn danger" id="dsReset">' + (general ? "이 날 메모 초기화" : "이 날 초기화") + '</button><button class="btn primary" id="dsSave">저장</button></div>' +
+      "</div>";
+
+    $("dsMemo").value = dayDraft.memo;
+    renderMemoAlarmRows();
+    if ($("dsMemoDel")) $("dsMemoDel").disabled = !$("dsMemo").value.trim();
+    $("dsDesc").dataset.holiday = holiday || "";
+
+    if (showAtt) {
+      $("dsIn").value = dayDraft.inTime;
+      $("dsOut").value = dayDraft.outTime;
+      $("dsAttGrid").innerHTML = dayAttGridHtml();
+      bindDayAttGridEvents();
+      $("dsAttRevertAll").addEventListener("click", revertAllAttendanceOverride);
+      // v1.46 1번: 칩 순서 — 기본 · 연차 · 반휴 · 공가 · 조출 · 연장 · 특근 · 하계휴가 (하계휴가 맨 우측)
+      $("dsChips").innerHTML = DAY_CHIP_ORDER.map(k => {
+        const label = k === "기본" ? "기본" : overrideLabelOf(k);
+        const selCls = k === "기본" ? (!dayDraft.override ? " sel" : "") : (dayDraft.override === k ? " sel" : "");
+        return '<button class="chip c-' + k + selCls + '" data-ov="' + k + '" style="flex-grow:' + (label.length + 0.55) + '">' + esc(label) + "</button>";
+      }).join("");
+      fitDayChips();
+      $("dsChips").querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.ov;
+          dayDraft.override = (k === "기본") ? null : k;
+          syncDayChipSelection();
+          fitDayChips();
+          updateDaySheet();
+        });
+      });
+      renderDayCustomChips();
+      const ccWrap = $("dsCustomChips");
+      ccWrap.addEventListener("click", e => {
+        const b = e.target.closest("[data-custom-chip]");
+        if (!b) return;
+        const id = b.getAttribute("data-custom-chip");
+        const key = customChipKeyOf(id);
+        dayDraft.override = (dayDraft.override === key) ? null : key;
+        syncDayChipSelection();
+        updateDaySheet();
+      });
+      $("dsChipAdd").addEventListener("click", () => {
+        const open = !!dayDraft.chipPanel;
+        dayDraft.chipPanel = open ? null : { editingId: null, name: "", color: CUSTOM_CHIP_DEFAULT_COLOR, isWorkDay: true };
+        renderDayChipManager();
+      });
+      renderDayChipManager();
+      $("dsAttItemsBtn").addEventListener("click", () => {
+        dayDraft.itemPanel = !dayDraft.itemPanel;
+        renderDayItemManager();
+      });
+      renderDayItemManager();
+      $("dsHalfChips").innerHTML = ["전반", "후반"].map(k =>
+        '<button class="half-chip' + (dayDraft.half === k ? " sel" : "") + '" data-half="' + k + '">' + HALF_LABELS[k] + "</button>"
+      ).join("");
+      $("dsHalfChips").querySelectorAll(".half-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          dayDraft.half = btn.dataset.half;
+          $("dsHalfChips").querySelectorAll(".half-chip").forEach(b => b.classList.toggle("sel", b === btn));
+          updateDaySheet();
+        });
+      });
+      $("dsIn").addEventListener("input", e => { const f = formatTimeDigits(e.target.value); e.target.value = f; updateDaySheet(); });
+      $("dsOut").addEventListener("input", e => { const f = formatTimeDigits(e.target.value); e.target.value = f; updateDaySheet(); });
+      $("dsClearTime").addEventListener("click", () => { $("dsIn").value = ""; $("dsOut").value = ""; updateDaySheet(); });
+      $("dsNowIn").addEventListener("click", () => { $("dsIn").value = nowHHMM(); updateDaySheet(); });
+      $("dsNowOut").addEventListener("click", () => { $("dsOut").value = nowHHMM(); updateDaySheet(); });
+      const hint = $("dsLabelHint");
+      if (hint) hint.textContent = (Object.keys(state.overrideLabels).length || (state.customChips || []).length) ? "이름 편집·커스텀" : "";
+    }
+    $("dsMemoAlarmAdd").addEventListener("click", () => {
+      if (dayDraft.memoAlarms.length >= MAX_MEMO_ALARMS_PER_DATE) {
+        showToast("메모 알람은 한 날짜에 최대 " + MAX_MEMO_ALARMS_PER_DATE + "개까지 추가할 수 있습니다");
+        return;
+      }
+      dayDraft.memoAlarms.push({ time: "", label: "" });
+      renderMemoAlarmRows();
+      const inputs = document.querySelectorAll("#dsMemoAlarmList [data-memo-alarm-time]");
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+    $("dsMemoAlarmClear").addEventListener("click", () => {
+      dayDraft.memoAlarms = [];
+      renderMemoAlarmRows();
+    });
+    $("dsMemoDel").addEventListener("click", () => deleteFreeMemoOnly(dayDraft.date));
+    $("dsMemo").addEventListener("input", () => { const md = $("dsMemoDel"); if (md) md.disabled = !$("dsMemo").value.trim(); });
+    $("sheet").querySelectorAll("[data-help]").forEach(el => el.addEventListener("click", e => { e.stopPropagation(); openHelpDialog(el.getAttribute("data-help")); }));
+    $("dsSave").addEventListener("click", saveDaySheet);
+    $("dsSaveTop").addEventListener("click", saveDaySheet);
+    $("dsReset").addEventListener("click", resetDaySheet);
+
+    openSheet("day");
+    updateDaySheet();
+  }
+
+  function updateDaySheet() {
+    if (!dayDraft) return;
+    const k = dayDraft.date;
+    const d = parseYmd(k);
+    const mode = appModeKey();
+    const holiday = holidaysMap()[k] || null;
+    if (mode === "general") {
+      if ($("dsDesc")) $("dsDesc").textContent = "일상 달력" + (holiday ? "  · " + holiday : "");
+      return;
+    }
+    const base = baseShiftForMode(state.teamIndex, k, holiday, mode);
+    const ov = dayDraft.override;
+    const shift = ov || base;
+
+    let desc;
+    if (mode === "daytime") {
+      desc = "주간근무" + (ov ? " · " + overrideLabelOf(ov) : (base === "주" ? " · 09:00~18:00" : " · 휴무"));
+      if (ov) desc += "  (기본 " + fullShiftName(base) + " → " + overrideLabelOf(ov) + ")";
+    } else {
+      desc = teamNames()[state.teamIndex] + " · " + (ov ? overrideLabelOf(ov) : shiftDescription(base));
+      if (ov) desc += "  (기본 " + fullShiftName(base) + " → " + overrideLabelOf(ov) + ")";
+    }
+    if (holiday) desc += "  · " + holiday;
+    $("dsDesc").textContent = desc;
+    const showBadge = modeShowsShiftBadges(mode) || !!ov;
+    if ($("dsBadge")) $("dsBadge").innerHTML = showBadge ? badgeHtml(shift, { text: ov ? overrideLabelOf(ov) : undefined }) : "";
+
+    $("dsHalfWrap").classList.toggle("hidden", ov !== "반휴");
+    const st = presetTimeForMode(base, mode);
+    let bt;
+    if (!st) {
+      bt = fullShiftName(base) + " (휴무) · 기본 근무 시간 없음" + (ov === "특근" ? " · 휴무일 특근: 기본 8시간은 특근 1, 8시간 초과분만 휴연" : "");
+    } else {
+      bt = "기본 근무 시간: " + st.label + " (" + fullShiftName(base) + ")" +
+        (ov === "특근" ? " · 특근일" : "") +
+        (ov === "조출" ? " · 조출" : "") + (ov === "연장" ? " · 연장" : "") +
+        (ov === "연차" ? " · 연차 1일 차감" : "") +
+        (ov === "반휴" ? " · 반휴 0.5일 차감 (" + HALF_LABELS[dayDraft.half] + ")" : "") +
+        (ov === "공가" || ov === "하계휴가" ? " · 연차 미차감" : "");
+    }
+    if (ov && isCustomChipKey(ov)) {
+      const cc = customChipByKey(ov);
+      if (cc) bt += " · 커스텀 칩 (" + (cc.isWorkDay ? "근무일" : "휴무일") + " 집계)";
+    }
+    $("dsBaseTime").textContent = bt;
+
+    const existed = dayDraft.existed;
+    if (existed && (existed.inTime || existed.outTime)) {
+      $("dsSrc").innerHTML = '<div class="src-line">입력 출처 · 출근 <b class="' + (existed.inManual ? "manual" : "auto") + '">' + (existed.inManual ? "수동 입력·수정" : "GPS 자동") +
+        '</b> · 퇴근 <b class="' + (existed.outManual ? "manual" : "auto") + '">' + (existed.outManual ? "수동 입력·수정" : "GPS 자동") + "</b></div>";
+    } else $("dsSrc").innerHTML = "";
+
+    syncAttOverrideUi();
+    const inRaw = $("dsIn").value.trim();
+    const outRaw = $("dsOut").value.trim();
+    const inValid = inRaw === "" || parseHHMM(inRaw) != null;
+    const outValid = outRaw === "" || parseHHMM(outRaw) != null;
+    const main = $("dsPrevMain"), sub = $("dsPrevSub");
+    if (!inValid || !outValid) {
+      main.textContent = "숫자 4자리로 입력해 주세요 (예: 2250 → 22:50).";
+      main.classList.add("err");
+      sub.textContent = "";
+      lastAutoAtt = null;
+      updateAttOverrideAutoHints(null);
+      return;
+    }
+    main.classList.remove("err");
+    const inT = normalizeTimeInput(inRaw), outT = normalizeTimeInput(outRaw);
+    const previewGps = (inT || outT) ? { inTime: inT, outTime: outT } : null;
+    const autoAtt = dayAttendance(state.teamIndex, k, ov, previewGps, holiday, null);
+    lastAutoAtt = autoAtt;
+    updateAttOverrideAutoHints(autoAtt);
+    const a = applyAttendanceOverride(autoAtt, draftAttendanceOverrideFromInputs());
+    if (!previewGps && !a.hasManual) {
+      main.textContent = "출퇴근 기록 없음 → 자동 근태 집계에서 제외";
+    } else {
+      const parts = [];
+      const mm = a.manual || {};
+      const seg = (key, text) => (key in mm) ? '<span class="manual">' + esc(text) + "</span>" : esc(text);
+      for (const item of visibleAttendanceItems()) {
+        const key = item.key;
+        if (ATT_ITEM_DEFAULT_KEYS.indexOf(key) >= 0) {
+          if (key === "work") { if (a.work > 0) parts.push(seg("work", item.label + " " + a.work + "일")); }
+          else if (key === "py") { if (a.py > 0) parts.push(seg("py", item.label + " " + formatHours(a.py))); }
+          else if (key === "hy") { if (a.hy > 0) parts.push(seg("hy", item.label + " " + formatHours(a.hy))); }
+          else if (key === "tg") { if (a.tk > 0) parts.push(seg("tg", item.label + " +" + a.tk)); }
+          else if (key === "yg") { if (a.yg > 0) parts.push(seg("yg", item.label + " +" + a.yg)); }
+          else if (key === "ys") { if (a.ys !== 0) parts.push(seg("ys", item.label + " " + (a.ys > 0 ? "+" : "") + a.ys)); }
+        } else {
+          const ex = a.extra || {};
+          if (!Object.prototype.hasOwnProperty.call(ex, key)) continue;
+          parts.push(seg(key, item.label + " " + attFormatNumber(item, ex[key])));
+        }
+      }
+      const prefix = a.hasManual ? "근태(수동 수정 반영) → " : "자동 근태 → ";
+      main.innerHTML = prefix + (parts.length ? parts.join(" · ") : "집계 없음");
+    }
+    let baseText;
+    if (base === "휴" || base === "비") {
+      baseText = ov === "특근" ? "휴무일 특근 → 기본 8시간은 특근 1, 8시간 초과분만 휴연" : "휴무일(출근 기록 시 실제 근무시간 전체를 휴연으로 계산)";
+    } else {
+      const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+      const isWeekdayHoliday = !!holiday && !isWeekend;
+      const special = ov === "특근";
+      const ruleText = isWeekdayHoliday ? "평일 공휴일 → 특근 1 + 조출·연장 초과분 휴연" : (special ? "특근일 → 특근 1 + 조출·연장 초과분 휴연" : "평일 → 초과분 평연");
+      baseText = base + " " + (st ? st.label : "") + " 기준 · " + ruleText;
+    }
+    let extraNote = "";
+    if (ov === "연차") extraNote = " · " + overrideLabelOf("연차") + " 1일 차감";
+    else if (ov === "반휴") extraNote = " · " + overrideLabelOf("반휴") + " 0.5일 차감 · 반휴 " + (dayDraft.half === "후반" ? "후반(앞 4시간 근무 · 뒤 4시간 휴무)" : "전반(앞 4시간 휴무 · 뒤 4시간 근무)");
+    else if (ov === "공가" || ov === "하계휴가") extraNote = " · 연차 미차감";
+    sub.textContent = "기준: " + baseText + extraNote;
+  }
+
+  function exportBackup(mode) {
+    let text, filename;
+    try {
+      text = exportJsonString();
+      filename = backupFileName();
+      downloadBackupText(text, filename);
+    } catch (e) {
+      recordBackupFailure(BACKUP_KIND_LOCAL_JSON, (e && e.message) ? e.message : "JSON 생성 실패");
+      showToast("백업 내보내기에 실패했습니다");
+      return Promise.resolve({ downloaded: false, share: "failed" });
+    }
+    // v1.58 5번: 로컬 JSON 내보내기 성공을 백업 자동화 상태에 기록한다
+    recordLocalBackupSuccess();
+    if (mode === "download") { showToast("JSON 백업을 내보냈습니다"); return Promise.resolve({ downloaded: true, share: "skipped" }); }
+    return shareBackupText(text, filename).then(res => {
+      if (res === "shared") showToast("JSON 백업을 저장하고 공유했습니다");
+      else if (res === "cancelled") showToast("JSON 백업을 저장했습니다");
+      else if (res === "unsupported") showToast("JSON 백업을 내보냈습니다");
+      else showToast("JSON 백업을 저장했습니다 · 공유 시트를 열지 못했습니다");
+      return { downloaded: true, share: res };
+    });
+  }
+
+  function renderPay() {
+    const ym = salarySelectedMonth();
+    const p = ymParts(ym);
+    const settings = sanitizeSalarySettings(salaryVault.settings);
+    const pr = Sal.periodRange(ym, attendanceStartDayValue());
+    const due = Sal.payDate(ym, settings.payDay, settings.payMonthOffset, settings.payDayRule, holidaysMap());
+    const fc = Sal.forecast(salaryVault, ym, TODAY0);
+    const hasObs = Object.keys(salaryVault.observations || {}).length > 0;
+    const hasMonthObs = !!(salaryVault.observations || {})[ym];
+    const variableItems = salaryVault.plan.filter(it => it.enabled && salaryItemIsVariable(it));
+    const needRate = fc.lines.filter(l => variableItems.some(it => it.id === l.itemId) && l.unitRate <= 0 && l.quantity > 0);
+    const combinedBonus = Math.max(0, Number((salaryVault.combinedBonusByPeriod || {})[ym]) || 0);
+    const shortDate = d => (+d.slice(5, 7)) + "/" + (+d.slice(8, 10));
+    const dowNames = ["일", "월", "화", "수", "목", "금", "토"];
+
+    let h = "";
+    h += '<div class="pay-head">' +
+      '<div class="pay-head-top"><span class="pay-title">급여 예상</span><span class="help-pill" data-help="learn">설명</span></div>' +
+      '<div class="pay-month-row">' +
+        '<button class="icon-btn small" type="button" data-pay-month="-1" aria-label="이전 산정월">‹</button>' +
+        '<div class="pay-month-col"><div class="pay-month" id="payMonthLabel">' + p.y + '년 ' + (p.m + 1) + '월</div>' +
+        '<div class="pay-month-sub" id="payMonthSub">산정 ' + esc(shortDate(pr.start) + "~" + shortDate(pr.end)) + ' · 지급 ' + esc(shortDate(due)) + '(' + dowNames[dowOf(due)] + ')</div></div>' +
+        '<button class="icon-btn small" type="button" data-pay-month="1" aria-label="다음 산정월">›</button>' +
+      '</div>' +
+    '</div>';
+
+    if (salaryUnreadable) {
+      h += '<div class="pay-card"><div class="pay-card-head"><span class="pay-card-title">급여 데이터를 열 수 없어요</span></div>' +
+        '<div class="pay-note">저장된 급여 데이터가 손상됐어요. [새로 시작]을 누르면 기존 급여 데이터를 지우고 처음부터 다시 시작합니다.</div>' +
+        '<div class="pay-btn-row"><button class="pay-btn" type="button" id="payResetUnreadable">새로 시작</button></div></div>';
+    }
+
+    // 히어로 요약 카드 — 실수령액 강조 + 총 지급액 · 총 공제액
+    h += '<div class="pay-card pay-hero" id="payHero">' +
+      '<div class="pay-hero-cap"><span class="pay-cap-text" id="payHeroCap">' + p.y + '년 ' + (p.m + 1) + '월 예상 실수령액</span></div>' +
+      '<div class="pay-net-row"><span class="pay-net-label">실수령액</span><span class="pay-net-amount" id="payNetMid">' + esc(Sal.formatWon(fc.netMid)) + '원</span></div>' +
+      '<div class="pay-range-row"><span id="payNetLo">최소 ' + esc(Sal.formatWon(fc.netLo)) + '원</span><span class="pay-range-line"></span><span id="payNetHi">최대 ' + esc(Sal.formatWon(fc.netHi)) + '원</span></div>' +
+      '<div class="pay-conf" id="payConf">' + esc(Sal.confidenceSummary(salaryVault)) + '</div>' +
+      '<div class="pay-hair"></div>' +
+      '<div class="pay-metric-row">' +
+        '<div class="pay-metric income" data-metric="gross"><div class="pm-label">총 지급액</div><div class="pm-amount" id="payGrossMid">' + esc(Sal.formatWon(fc.grossMid)) + '원</div></div>' +
+        '<div class="pay-metric ded" data-metric="deduction"><div class="pm-label">총 공제액</div><div class="pm-amount" id="payDedMid">' + esc(Sal.formatWon(fc.deductionMid)) + '원</div></div>' +
+      '</div>' +
+      '<div class="pay-btn-row"><button class="pay-btn primary" type="button" id="payOpenPayslip">명세서 입력</button><button class="pay-btn" type="button" id="payOpenSettings">기본 설정</button></div>' +
+      (needRate.length ? '<div class="pay-need">단가 입력 필요: ' + esc(needRate.map(l => l.label).join(" · ")) + '</div>' : '') +
+    '</div>';
+
+    if (!hasObs) {
+      h += '<div class="pay-card"><div class="pay-card-head"><span class="pay-card-title">명세서를 1번 입력하면 학습을 시작해요</span></div>' +
+        '<div class="pay-note">· 급여명세서 1장으로 항목별 단가와 소득세 모델을 학습합니다.<br/>· 수량(휴일근로일수(특근)·연장근로시간·야근(야시))과 금액은 명세서를 보고 직접 입력합니다.<br/>· 급여 정보는 이 기기의 전용 저장소(j_salary_*)에만 저장됩니다.<br/>· 달력 백업·AI 연동·위젯·달력 이미지에는 들어가지 않아요.</div></div>';
+    }
+
+    // 합산과세 별도상여 (이 달만) — v1.53 1번: 단일 토글(기본 급여 미반영 (세금만)) · v1.55 2·5번: 추가 세금 1줄 · 상태별 색상
+    const combinedIncluded = combinedBonusIncludedOf(ym);
+    h += '<div class="pay-card" id="payCombinedCard"><div class="pay-card-head"><span class="pay-card-title">합산과세 별도상여 (이 달만)</span></div>' +
+      '<div class="pay-in-row"><span class="pay-in-label">' + esc(Sal.COMBINED_BONUS_LABEL) + '</span>' +
+        '<input class="pay-in" id="payCombinedBonus" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="0" value="' + (combinedBonus > 0 ? esc(Sal.formatWon(combinedBonus)) : "") + '" />' +
+        '<span class="pay-unit">원</span></div>' +
+      // v1.58 3번: 항목 바로 아래 쉬운 설명 1줄
+      '<div class="combined-help" id="payCombinedHelp">따로 받은 상여금의 세금을 이번 달 월급과 합쳐 계산할 때 입력</div>' +
+      '<button class="combined-toggle ' + (combinedIncluded ? "on" : "off") + '" id="payCombinedToggle" type="button" aria-pressed="' + (combinedIncluded ? "true" : "false") + '">' + esc(combinedBonusToggleLabel(combinedIncluded)) + '</button>' +
+      '<div class="pay-note" id="payCombinedNote">' + esc(combinedBonusNoteLine(combinedBonus, combinedIncluded)) + '</div>' +
+      '<div class="combined-extra-tax' + ((fc.combinedExtraTax && fc.combinedExtraTax.total > 0) ? "" : " hidden") + '" id="payCombinedExtraWrap"><span id="payCombinedExtraTax">' + esc(combinedBonusExtraTaxLine(fc.combinedExtraTax)) + '</span></div>' +
+    '</div>';
+
+    h += '<div class="pay-sec-title-row"><span class="pay-sec-title">' + (p.m + 1) + '월 구성 (예상)</span></div>' +
+      '<div id="paySections">' + paySectionsHtml(salaryVault, fc) + '</div>';
+
+    // v1.58 6번: 급여 예상 근거 보기 — 기본 접힘 + 눌러서 펼치기 (어떤 근무·수당·공제가 얼마로 계산됐는지)
+    if (hasObs || fc.grossMid > 0 || Object.keys(salaryVault.observations || {}).length > 0) h += salaryEvidenceHtml(fc);
+
+    // 학습된 단가
+    const variableItemsAll = salaryVault.plan.filter(it => it.enabled && salaryItemIsVariable(it));
+    let rateRows = "";
+    for (const item of variableItemsAll) {
+      const st = salaryVault.rateStates[item.id];
+      const manual = item.rateSource === "manual" && item.unitRate > 0;
+      const fb = (!manual && (!st || st.rate <= 0)) ? Sal.rateFallbackFor(item, salaryVault) : null;
+      let rateText;
+      if (manual) rateText = Sal.formatWon(item.unitRate) + Sal.unitSuffix(item.unit) + " · 직접 입력";
+      else if (st && st.rate > 0) rateText = Sal.formatWon(st.rate) + Sal.unitSuffix(item.unit) + " · " + Sal.rateStatusLabel(st);
+      else if (fb) rateText = Sal.formatWon(fb.rate) + Sal.unitSuffix(item.unit) + " · " + fb.note;
+      else rateText = "단가 입력 필요";
+      const cls = (manual || fb) ? " pay-rate manual" : " pay-rate";
+      rateRows += '<div class="pay-rate-row"><span class="pay-rate-label">' + esc(item.label) + '</span><span class="' + cls.trim() + '">' + esc(rateText) + '</span></div>';
+    }
+    const obsList = Object.values(salaryVault.observations || {}).sort((a, b) => a.ym < b.ym ? -1 : 1);
+    const lastObs = obsList.length ? obsList[obsList.length - 1] : null;
+    h += '<div class="pay-card"><div class="pay-card-head"><span class="pay-card-title">학습된 단가</span></div>' +
+      rateRows +
+      (lastObs ? '<div class="pay-note">최근 입력 명세서: ' + (+lastObs.ym.slice(0, 4)) + '년 ' + (+lastObs.ym.slice(5, 7)) + '월 · 실수령 ' + esc(Sal.formatWon(lastObs.netPay)) + '원</div>' : '') +
+      '<div class="pay-note">이 기기 전용 저장소(j_salary_*)에만 저장 · 백업·AI·위젯·이미지 미포함</div>' +
+    '</div>';
+
+    h += '<div class="pay-card"><div class="pay-card-head"><span class="pay-card-title">급여 개인정보 보호</span></div>' +
+      '<div class="pay-note" id="payPrivacyNote">기기 브라우저 전용 저장소에만 저장 · 인터넷 전송 없음\n삭제는 아래 [기본 설정 열기] → [급여 데이터 삭제]</div>' +
+      '<div class="pay-btn-row"><button class="pay-btn" type="button" id="payOpenSettings2">기본 설정 열기</button></div>' +
+    '</div>';
+
+    h += '<div style="height:12px"></div>';
+    $("payWrap").innerHTML = h;
+  }
+
+  function resolveHelpText(key) {
+    const rd = state.remoteData && state.remoteData.current ? state.remoteData.current : null;
+    const notice = rd && rd.notices ? rd.notices : null;
+    const textOf = k => { const h = HELP_TEXTS[k]; return h ? ((h.title ? "[" + h.title + "] " : "") + (h.body || "")) : ""; };
+    let h = null;
+    // v1.59 3번: 설정 → 알람 그룹 [설명] · v1.57 1번: 광고 배너 슬롯 [설명] · v1.58 5·7번: 백업 자동화 상태 · 오류 제보 [설명]
+    if (key === "alarmGroup") {
+      return { title: "근무별 알람 그룹 안내", body:
+        "그룹마다 알람 여러 개 미리 등록 · 그날 실제 근무 그룹만 자동으로 울림 · 전체화면 알람(해제 / 다시 울림 5분)\n\n" +
+        "· 오전근무 · 오후근무 · 야간근무 · 휴무 그룹별로 알람을 등록합니다.\n" +
+        "· 그날 실제 근무(effectiveShift)에 맞는 그룹 알람만 자동으로 울리고 나머지 그룹 알람은 자동으로 꺼집니다.\n" +
+        "· [관리 ›]를 누르면 그룹별 알람을 추가·수정·삭제할 수 있습니다. (웹 앱에서는 안드로이드 앱 전용 안내를 보여 줍니다.)" };
+    }
+    if (key === "adSlot") {
+      return { title: "광고 배너 슬롯 안내", body:
+        "하단 메뉴 바로 위에 AdMob 50dp(웹 50px) 배너가 들어갈 자리를 미리 비워 두는 테스트·출시용 토글입니다.\n\n" +
+        "· ON: 하단 메뉴 바로 위에 50px 예약 영역 + 오클릭 방지 3px 간격을 표시합니다.\n" +
+        "· OFF(기본값): 예약 영역 0px — 완전히 사라지고, 켜져 있던 근태 요약표는 하단 메뉴에 공백 없이 밀착합니다.\n" +
+        "· 실제 AdMob SDK 는 스토어 출시 단계에 연동하며, 이 버전에는 광고 라이브러리·권한이 추가되지 않았습니다.\n" +
+        "· JSON 백업의 선택 필드 adBannerSlot 으로 저장·복원됩니다(구버전 백업은 OFF)." };
+    }
+    if (key === "backupStatus") {
+      return { title: "백업 자동화 상태 안내", body:
+        "· 마지막 백업 성공 시각과 최근 실패 사유를 실제 백업 결과에서 기록해 보여 줍니다.\n" +
+        "· 로컬 JSON 내보내기(공유 및 백업 → JSON 백업 내보내기) · Google Drive 자동 백업(정기 · 변경 시) · Google Drive 수동 백업(지금 바로 백업) 모두 반영해요. (Google Drive 백업은 안드로이드 앱 전용)\n" +
+        "· 실제로 성공한 경우에만 성공 시각을 갱신하며, 실패하면 실패 시각·사유를 저장합니다. 성공한 뒤에는 최근 실패 알림이 사라져요.\n" +
+        "· 이 기록은 기기 안에만 저장되며 백업 파일·AI 연동과는 별개입니다." };
+    }
+    if (key === "errorReport") {
+      return { title: "오류 제보하기 안내", body:
+        "· [오류 제보하기]를 누르면 " + ERROR_REPORT_EMAIL + " 주소로 메일 앱이 열립니다.\n" +
+        "· 본문에는 앱 버전 · 기기명 · OS 버전만 자동으로 적히며, 급여 · 메모 · 일정 등 개인정보는 첨부하지 않습니다.\n" +
+        "· 메일 앱이 없는 기기에서는 안내 문구로 대신 알려 줍니다. 새 권한은 요청하지 않습니다." };
+    }
+    if (key === "teams") {
+      h = { title: "교대 탭 안내", body:
+        "· " + presetShort() + " 기준 · 조 이름을 누르면 내 조가 바뀝니다 (교대 배치만 전환 · 기록·메모 보존).\n" +
+        "· 날짜를 누르면 달력 탭으로 이동합니다.\n" +
+        "· 두 손가락으로 확대·축소 (50%~200% · 기본 70% · 상단 % 배지를 누르면 70%로 초기화).\n" +
+        "· 모든 조(내 조 포함)에는 개인 근무 변경 없이 기본 근무만 표시합니다." };
+    } else if (key === "setShift") {
+      const p = activePreset();
+      h = { title: "교대근무 설정 안내", body:
+        "· 현재 프리셋: " + p.company + " · " + p.shortName + " · 내 조: " + teamNames()[state.teamIndex] + " · 기준일 " + p.anchorDate + "\n" +
+        "· [열기]에서 내 저장 프리셋·✏️ 직접 입력·프리셋 96종(회사 필터·검색)을 고르면 바로 적용됩니다. 조 이름을 누르면 내 조가 바뀌고 교대 배치만 전환되며 기록·메모는 보존됩니다.\n" +
+        "· 근무별 알람 그룹(오전근무·오후근무·야간근무·휴무)은 설정 → 🔔 알람 그룹에서 관리합니다(전체화면 알람은 안드로이드 앱 전용)." };
+    } else if (key === "learn") {
+      // v1.55 7번: 급여 홈 [설명] 1개로 통합 (카드별 [설명] 제거 · 내용 누락 없음)
+      h = { title: "급여 예상 · 학습 안내", body: [textOf("learn"), textOf("combined"), textOf("qty"), textOf("privacy")].filter(x => x).join("\n\n") };
+    } else if (key === "var") {
+      // v1.55 7번: 명세서 입력 [설명] 1개로 통합
+      h = { title: "명세서 입력 · 수당 안내", body: [textOf("var"), textOf("fixed"), textOf("insurance"), textOf("tax"), textOf("learn")].filter(x => x).join("\n\n") };
+    } else if (key === "dsAtt") {
+      const b = HELP_TEXTS.dsAtt ? HELP_TEXTS.dsAtt.body : "";
+      h = { title: HELP_TEXTS.dsAtt ? HELP_TEXTS.dsAtt.title : "근태 항목 수동 수정 안내", body: (b || "") +
+        "\n· [항목 설정]에서 이름(최대 8자)·단위(분 10 / 시간 0.5 / 일 1)·숨김·커스텀 항목(최대 6개)을 정할 수 있습니다. 커스텀 항목은 수동 입력값만 사용하며 단위는 항목 설정과 통계 상세에만 표시됩니다." };
+    } else {
+      h = HELP_TEXTS[key] || null;
+    }
+    if (h && notice && notice.salaryHelp && key === "learn") h = { title: h.title, body: String(h.body || "") + "\n\n" + notice.salaryHelp };
+    if (h && notice && notice.salaryHelp && key === "var") h = { title: h.title, body: String(h.body || "") + "\n\n" + notice.salaryHelp };
+    // v1.55 5번: 설명 본문 백틱(`) 노출 제거 — 구버전 문구의 `…` 표시를 그대로 글자만 남긴다
+    if (h && h.body) h = { title: h.title, body: String(h.body).replace(/`/g, "") };
+    return h;
+  }
+
+  function openSettingsSheet() {
+    if (currentSheet !== "settings") { settingsFold = { shift: false, join: false, annual: false, holiday: false, iphone: false, backup: false, data: false }; settingsGroup = null; }
+    if (settingsGroup && !settingsGroupVisible(settingsGroup)) settingsGroup = null;
+    const keepScrollTop = (currentSheet === "settings" && $("sheet")) ? $("sheet").scrollTop : 0;
+    const mode = appModeKey();
+    const general = mode === "general";
+    const daytime = mode === "daytime";
+    const ym = currentYm();
+    const ap = attendancePeriod(state.teamIndex, ym, state.overrides, state.gpsRecords, state.annualBase, state.attendanceOverrides);
+    const lv = ap.leave;
+    tenureNow = computeTenure();
+    const curPreset = activePreset();
+    let chList = "";
+    if (!state.companyHolidays.length) chList = '<div class="note-small">등록한 회사 기념일·임시 공휴일이 없습니다. 위에서 날짜와 이름을 넣고 매년 반복을 선택해 추가해 보세요.</div>';
+    else {
+      chList = state.companyHolidays.map((c, i) =>
+        '<div class="ch-item"><span class="ch-name">' + esc(c.date) + " · " + esc(c.name) + (c.yearlyRepeat ? " · 매년 반복" : "") + '</span><button class="ch-del" data-ch-del="' + i + '">삭제</button></div>'
+      ).join("");
+    }
+
+    // ───────── v1.59 3번: 설정 최상위 `알람` 그룹 — 근무별 알람 그룹(교대근무·주간근무) + 메모 알람(모든 모드) ─────────
+    const alarmGroupDetail = (function () {
+      let ah = "";
+      // v1.59 2번: 1줄 = `🔔 근무별 알람 그룹` + [설명] + `관리 ›` · 2줄(작은 회색 부제) = `오전근무 · 오후근무 · 야간근무 · 휴무`
+      if (!general) {
+        ah += '<div class="setbox alarm-group-card" id="setAlarmGroupCard">' +
+          '<div class="agg-line1"><span class="agg-title">🔔 근무별 알람 그룹</span><button class="help-pill" type="button" data-help="alarmGroup">설명</button><span class="spacer"></span><span class="agg-manage" id="alarmGroupManageBtn">관리 ›</span></div>' +
+          '<div class="agg-sub">오전근무 · 오후근무 · 야간근무 · 휴무</div>' +
+        '</div>';
+      }
+      ah += memoAlarmSetBoxHtml();
+      return ah;
+    })();
+
+    // v1.57 1번: 광고 배너 슬롯 (테스트 · 출시용 토글 · 기본 OFF)
+    const adSlotBoxHtml =
+      '<div class="setbox" id="setAdSlotBox">' +
+        '<div class="set-att-row">' +
+          '<span class="set-att-label">광고 배너 슬롯</span>' +
+          '<span class="help-pill" data-help="adSlot">설명</span>' +
+          '<span class="spacer"></span>' +
+          '<label class="switch"><input type="checkbox" id="setAdSlotToggle"' + (state.adBannerSlot ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label>' +
+        '</div>' +
+        '<div class="set-att-status" id="setAdSlotStatus">' + (state.adBannerSlot
+          ? "ON · 하단 메뉴 바로 위 50px + 오클릭 방지 3px 예약 (실제 AdMob SDK 는 스토어 출시 단계 연동)"
+          : "OFF · 예약 영역 0px (근태 요약표는 하단 메뉴에 공백 없이 밀착)") + '</div>' +
+      '</div>';
+
+    // v1.58 7번: 앱 정보 · 오류 제보하기 (mailto · 버전/기기/OS 3줄만 자동 입력 · 개인정보 미첨부)
+    const appInfoBoxHtml =
+      '<div class="setbox" id="setAppInfoBox">' +
+        '<div class="set-att-row"><span class="set-att-label">앱 정보 · 오류 제보</span><span class="help-pill" data-help="errorReport">설명</span></div>' +
+        '<div class="set-att-status" id="setAppInfoVer">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v' + APP_VERSION + ' 대응</div>' +
+        '<div class="note-small" style="margin-top:2px">오류가 생기면 메일로 알려 주세요 · 앱 버전 · 기기명 · OS 버전만 자동 입력되고 급여 · 메모 · 일정은 첨부되지 않아요</div>' +
+        '<button class="btn-xs primary" id="setErrorReportBtn" type="button" style="width:100%;height:34px;margin-top:5px">오류 제보하기</button>' +
+      '</div>';
+
+    // v1.58 5번: 백업 자동화 상태 (마지막 백업 성공 시각 · 최근 실패 한 줄 알림/사유)
+    const bsLines = backupStatusLines();
+    const backupStatusBoxHtml =
+      '<div class="setbox" id="setBackupStatusBox">' +
+        '<div class="set-att-row"><span class="set-att-label">백업 자동화 상태</span><span class="help-pill" data-help="backupStatus">설명</span></div>' +
+        '<div class="set-att-status" style="margin-top:2px">로컬 JSON 내보내기 · Google Drive 자동/수동 백업 (Google Drive 는 안드로이드 앱 전용)</div>' +
+        '<div class="backup-status-success" id="setBackupSuccess">' + esc(bsLines[0]) + '</div>' +
+        (bsLines[1] ? '<div class="backup-status-fail" id="setBackupFail">' + esc(bsLines[1]) + '</div>' : "") +
+      '</div>';
+
+    // v1.60 2번: DatePicker 3곳 공통 — ① 회사 기념일·임시 공휴일 날짜(chDateBtn) ② 입사일(setJoinDatePick) ③ 메모 알람 날짜(maDateBtn)
+    const attBoxHtml = !general ? (
+      '<div class="setbox" id="setAttBox">' +
+        '<div class="set-att-row">' +
+          '<span class="set-att-label">근태정보 표시</span>' +
+          '<span class="help-pill" data-help="setAtt">설명</span>' +
+          '<span class="spacer"></span>' +
+          '<label class="switch"><input type="checkbox" id="setAttToggle"' + (state.attendanceDisplay ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label>' +
+        '</div>' +
+        '<div class="set-att-status" id="setAttStatus">' + (state.attendanceDisplay ? "ON · 하단 근태 요약표 표시 · 자동 근태 계산" : "OFF · 근태 요약표 숨김 · 달력을 넓게") + '</div>' +
+      "</div>"
+    ) : "";
+
+    const shiftBoxHtml = mode === "shift" ? (
+      '<div class="setbox" id="setShiftBox">' +
+        '<div class="setbox-title">교대근무 설정 · 프리셋</div>' +
+        '<div class="set-shift-row">' +
+          '<span class="set-shift-sum" id="setShiftSummary">' + esc(presetShort() + " · " + teamNames()[state.teamIndex] + " · 기준일 " + curPreset.anchorDate) + '</span>' +
+          '<span class="help-pill" data-help="setShift">설명</span>' +
+          '<button class="btn-xs primary" id="setShiftOpenBtn" type="button">' + (settingsFold.shift ? "접기" : "열기") + '</button>' +
+        '</div>' +
+        (settingsFold.shift ? '<div id="setShiftPicker">' + presetPickerHtml() + '</div>' : "") +
+      "</div>"
+    ) : "";
+    const dayNoteBoxHtml = daytime ? (
+      '<div class="setbox"><div class="note-small" style="margin-top:0">주간근무 모드 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 기준 · 저장된 교대 프리셋은 그대로 보존됩니다.</div></div>'
+    ) : "";
+
+    // v1.54 3번: 근태 산정 시작일 (1~28일 + 말일 · 기본 20일)
+    const asd = attendanceStartDayValue();
+    const asPr = attendancePeriodRange(ym, asd);
+    const attStartBoxHtml = !general ? (
+      '<div class="setbox" id="setAttStartBox">' +
+        '<div class="setbox-title">근태 산정 시작일</div>' +
+        '<div class="set-shift-row">' +
+          '<span class="set-att-label">산정 기간 시작일</span><span class="spacer"></span>' +
+          '<button class="btn-xs att-start-btn" type="button" data-att-start="-1" aria-label="시작일 줄이기">−</button>' +
+          '<span class="att-start-val" id="setAttStartVal">' + esc(attendanceStartDayLabel(asd)) + '</span>' +
+          '<button class="btn-xs att-start-btn" type="button" data-att-start="1" aria-label="시작일 늘리기">+</button>' +
+        '</div>' +
+        '<div class="set-att-status" id="setAttStartDesc">' + esc(attendanceStartDayDescription(asd) + " · " + (+asPr.start.slice(5, 7)) + "/" + (+asPr.start.slice(8, 10)) + " ~ " + (+asPr.end.slice(5, 7)) + "/" + (+asPr.end.slice(8, 10)) + " · 모든 회사 공통") + '</div>' +
+        '<div class="pay-pills-row" style="margin-top:4px">' +
+          '<button class="pay-pill' + (asd === 1 ? " sel" : "") + '" type="button" data-att-start-set="1">1일</button>' +
+          '<button class="pay-pill' + (asd === 10 ? " sel" : "") + '" type="button" data-att-start-set="10">10일</button>' +
+          '<button class="pay-pill' + (asd === 20 ? " sel" : "") + '" type="button" data-att-start-set="20">20일</button>' +
+          '<button class="pay-pill' + (asd === 0 ? " sel" : "") + '" type="button" data-att-start-set="0">말일</button>' +
+        '</div>' +
+        '<div class="note-small">달력 하단 기간 · 통계 · 급여 산정기간 · PNG · JSON 백업에 함께 반영됩니다.</div>' +
+      "</div>"
+    ) : "";
+
+    const joinSummary = state.joinDate ? ("입사일 " + state.joinDate + (tenureNow ? " · " + tenureNow : "")) : "미설정 · 펼쳐서 입사일 입력";
+    const joinBodyHtml =
+      '<div class="row-between"><input class="small-input" id="setJoinDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" style="flex:1 1 auto" value="' + esc(state.joinDate) + '" />' +
+      '<button class="btn-xs" id="setJoinDatePick" type="button" aria-label="입사일 날짜 선택" style="height:38px">📅 날짜 선택</button></div>' +
+      '<div class="row-between" style="margin-top:4px"><button class="btn-xs primary" id="setJoinSave" style="flex:1 1 auto">저장</button><button class="btn-xs clear" id="setJoinClear" style="flex:1 1 auto">비우기</button></div>' +
+      '<div class="note-small">' + (tenureNow ? "현재: " + esc(tenureNow) : "입사일을 입력하면 달력 상단에 ‘근속 X년 X개월 · XXXX일째’가 표시됩니다 (입사일 당일 = 1일째 · 미래 날짜는 숨김).") + "</div>";
+    const joinBoxHtml = !general ? foldBoxHtml("join", "입사일 · 근속년수 (선택)", joinSummary, joinBodyHtml) : "";
+
+    const annualSummary = "기본 " + fmtNum(lv.base) + "일 · 사용 " + fmtNum(lv.usedYear) + "일 · 잔여 " + fmtNum(lv.remaining) + "일";
+    const annualBodyHtml =
+      '<div class="row-between"><input class="small-input" id="setAnnualBase" type="number" min="0" max="99" step="0.5" style="flex:1 1 auto" value="' + state.annualBase + '" /><button class="btn-xs primary" id="setAnnualSave">저장</button></div>' +
+      '<div class="note-small">매년 12월 20일 리셋 · 연차연도 12/20 ~ 익년 12/19. 연차 1일, 반휴 0.5일 차감. 공가·하계휴가는 차감하지 않습니다.<br/>현재 기본 ' + fmtNum(lv.base) + "일 · " + curYear + ". " + pad2(curMonth + 1) + " 근태 기간(" + esc(ap.rangeText) + ") 사용 " + fmtNum(lv.usedPeriod) + "일 · 잔여 " + fmtNum(lv.remaining) + "일</div>";
+    const annualBoxHtml = !general ? foldBoxHtml("annual", "연차 설정", annualSummary, annualBodyHtml) : "";
+
+    const remoteNotice = state.remoteData && state.remoteData.current && state.remoteData.current.notices ? state.remoteData.current.notices : null;
+    const holidayBodyHtml =
+        '<div class="note-small" style="margin-top:0">' +
+          (general ? "추가한 날짜는 달력 빨간 날로 표시됩니다."
+            : (daytime ? "추가한 날짜는 달력 빨간 날 · 주간근무 휴무일(휴)로 반영됩니다."
+                       : "추가한 날짜는 달력 빨간 날 · 평일 공휴일 자동 특근 판정 · 통계의 연도별 조별 특근 일수에 바로 반영됩니다.")) +
+        (remoteNotice && remoteNotice.holidayNotice ? "<br/>" + esc(remoteNotice.holidayNotice) : "") +
+        "</div>" +
+        '<div class="row-between" style="margin-top:8px;flex-wrap:wrap"><button class="small-input ma-date-btn" id="chDateBtn" type="button" aria-label="회사 기념일 · 임시 공휴일 날짜 선택" style="flex:1 1 120px">' + esc(memoAlarmDateBtnLabel(companyHolidayDateDraft)) + '<span class="caret">▾</span></button><input class="small-input" id="chName" type="text" placeholder="이름 (예: 창립기념일)" maxlength="20" style="flex:1 1 120px" /></div>' +
+        '<div class="row-between" style="margin-top:6px"><label style="font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px"><input type="checkbox" id="chRepeat" style="width:16px;height:16px;accent-color:var(--accent)" />매년 반복</label>' +
+        '<button class="btn-xs primary" id="chAdd" style="margin-left:auto">추가</button></div>' +
+        '<div class="ch-list">' + chList + "</div>";
+    const holidayBoxHtml = foldBoxHtml("holiday", general ? "기념일 · 임시 공휴일" : "회사 기념일 · 임시 공휴일",
+      "등록 " + state.companyHolidays.length + "건 · 날짜·이름·매년 반복 입력", holidayBodyHtml);
+
+    const iphoneBodyHtml = '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.<br/>※ iOS 웹 환경 한계로 백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 안드로이드 앱 전용입니다.</div>';
+    const iphoneFoldHtml = foldBoxHtml("iphone", "아이폰 웹 앱 안내 · 안드로이드 전용 기능", "사파리 홈 화면 추가 · 안드로이드 전용 기능", iphoneBodyHtml);
+
+    const backupFoldHtml = foldBoxHtml("backup", "백업 · 공유 포함 항목 (JSON · 달력 이미지)", "메모 포함하기 · 근태 포함 (기본 OFF)", '<div class="bk-opt-box">' + backupOptsRowsHtml("set") + "</div>");
+
+    const dataBodyHtml =
+        '<div class="note-small" style="margin-top:0">' + (general ? "메모(날짜·월별·메모 알람)·기념일·임시 공휴일 설정을 모두 비웁니다. 되돌릴 수 없으니 먼저 JSON 백업을 받아 두세요." : "메모·근무 변경·출퇴근 기록·근태 항목 수동 수정·커스텀 칩·공휴일 설정을 모두 비웁니다. 되돌릴 수 없으니 먼저 JSON 백업을 받아 두세요.") + "</div>" +
+        '<div class="row-between" style="margin-top:8px"><button class="btn-xs" id="setExport">백업 받기</button><button class="btn-xs" id="setResetAll" style="color:var(--holiday);border-color:#FECACA">전체 초기화</button></div>';
+    const dataFoldHtml = foldBoxHtml("data", "데이터 관리 (삭제 / 초기화)", "백업 받기 · 전체 초기화", dataBodyHtml);
+
+    const salaryLinkBoxHtml = !general ? (
+      '<div class="setbox" id="setSalaryLinkBox"><div class="setbox-title">급여 예상 · 명세서 학습</div>' +
+      '<div class="set-shift-row"><span class="set-shift-sum" id="setSalarySummary">' + esc(salarySummaryText()) + '</span><button class="btn-xs primary" id="setOpenSalaryBtn" type="button">열기</button></div>' +
+      '<div class="note-small">급여 데이터는 이 기기 전용 저장소(j_salary_*)에만 저장 · 백업·PNG·AI 미포함</div></div>'
+    ) : "";
+    const shareLinkBoxHtml =
+      '<div class="setbox" id="setShareLinkBox"><div class="setbox-title">공유 및 백업</div>' +
+      '<div class="set-shift-row"><span class="set-shift-sum">JSON 백업 내보내기·가져오기 · 달력 PNG 저장 · 마지막 백업으로 되돌리기</span><button class="btn-xs primary" id="setOpenShareBtn" type="button">열기</button></div></div>';
+
+    const rdPrev = state.remoteData && state.remoteData.previous ? state.remoteData.previous : null;
+    const ui = remoteUi;
+    const remoteBoxHtml =
+      '<div class="setbox" id="setRemoteBox">' +
+        '<div class="setbox-title">데이터 업데이트 · 새 버전 확인</div>' +
+        '<div class="remote-status" id="remoteStatus">' + esc(remoteStatusText()) + '</div>' +
+        '<div class="row-between" style="margin-top:4px"><button class="btn-xs primary" id="remoteUpdateBtn" type="button"' + (ui.busy ? " disabled" : "") + '>' + (ui.busy ? "확인 중…" : "데이터 업데이트") + '</button>' +
+          (rdPrev ? '<button class="btn-xs" id="remoteRollbackBtn" type="button">이전 데이터로 되돌리기</button>' : "") + '</div>' +
+        '<div class="row-between" style="margin-top:4px"><span class="remote-ver">현재 앱 v' + APP_VERSION + '</span><button class="btn-xs" id="remoteVersionBtn" type="button"' + (ui.busy ? " disabled" : "") + '>새 버전 확인</button></div>' +
+        (ui.message ? '<div class="remote-msg ' + esc(ui.messageKind || "info") + '" id="remoteMsg">' + esc(ui.message) + '</div>' : "") +
+        (ui.updateMessage ? '<div class="remote-msg ' + esc(ui.updateKind || "info") + '" id="remoteVersionMsg">' + esc(ui.updateMessage) + '</div>' : "") +
+        (ui.updateInfo ? '<div class="row-between" style="margin-top:3px">' +
+          (ui.updateInfo.downloadUrl && httpsUrlOnly(ui.updateInfo.downloadUrl) ? '<button class="btn-xs" type="button" data-remote-link="' + esc(ui.updateInfo.downloadUrl) + '">다운로드 열기</button>' : "") +
+          (ui.updateInfo.storeUrl && httpsUrlOnly(ui.updateInfo.storeUrl) ? '<button class="btn-xs" type="button" data-remote-link="' + esc(ui.updateInfo.storeUrl) + '">스토어 열기</button>' : "") +
+        "</div>" : "") +
+        '<div class="note-small">HTTPS GET 전용 · 8초 제한 · 512KB 상한 · 스키마 검증(schema 1)을 통과한 데이터만 적용하며, 실패하면 내장 데이터를 그대로 유지합니다.</div>' +
+        '<div class="note-small">데이터 주소: ' + esc(REMOTE_URLS.dataUrl) + '</div>' +
+      '</div>';
+
+    const groupDetail = settingsGroup ? (function () {
+      if (settingsGroup === "alarm") return alarmGroupDetail;
+      if (settingsGroup === "work") return shiftBoxHtml + dayNoteBoxHtml + attBoxHtml + attStartBoxHtml + joinBoxHtml + annualBoxHtml;
+      if (settingsGroup === "pay") return salaryLinkBoxHtml + holidayBoxHtml;
+      if (settingsGroup === "link") return shareLinkBoxHtml + backupStatusBoxHtml + backupFoldHtml + iphoneFoldHtml;
+      if (settingsGroup === "data") return remoteBoxHtml + adSlotBoxHtml + appInfoBoxHtml + dataFoldHtml;
+      return "";
+    })() : "";
+
+    let groupsHtml = "";
+    if (!settingsGroup) {
+      groupsHtml = SETTINGS_GROUPS.filter(g => settingsGroupVisible(g.key)).map(g =>
+        '<button class="set-group-card" type="button" data-set-group="' + g.key + '" id="setGroup_' + g.key + '">' +
+          '<span class="sg-no">' + g.no + '</span>' +
+          '<span class="sg-col"><span class="sg-title">' + esc(g.title) + '</span><span class="sg-sum">' + esc(settingsGroupSummary(g.key)) + '</span></span>' +
+          '<span class="sg-arrow">›</span>' +
+        '</button>'
+      ).join("") + '<div class="set-group-foot">항목을 누르면 상세 설정으로 이동합니다 · 앱 모드는 위에서 바로 바꿀 수 있습니다.</div>';
+    } else {
+      const g = SETTINGS_GROUPS.find(x => x.key === settingsGroup);
+      groupsHtml = '<div class="set-group-head"><button class="nav-back-btn" id="setBackBtn" type="button" aria-label="뒤로가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.4 4.3 8.6 12l6.8 7.7"/></svg></button>' +
+        '<div class="set-group-title">' + esc(g.no + " " + g.title) + '</div></div>' + groupDetail;
+    }
+
+    $("sheet").classList.remove("fill", "ds-sheet", "share-sheet");
+    $("sheet").classList.add("set-sheet");
+    $("sheet").innerHTML =
+      '<div class="sheet-handle"></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">설정</div></div>' +
+      '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
+      settingsModeSegHtml() +
+      groupsHtml +
+      '<div style="height:8px"></div>';
+    openSheet("settings");
+    $("sheet").classList.add("set-sheet");
+    $("sheet").scrollTop = keepScrollTop;
+    if (settingsGroup === "work" && mode === "shift" && settingsFold.shift) bindPresetPickerEvents();
+    bindBackupOpts("set");
+    $("sheet").querySelectorAll("[data-app-mode]").forEach(btn => btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-app-mode");
+      if (k === appModeKey()) return;
+      selectAppMode(k);
+      if (currentSheet === "settings") openSettingsSheet();
+    }));
+    $("sheet").querySelectorAll("[data-set-group]").forEach(btn => btn.addEventListener("click", () => {
+      settingsGroup = btn.getAttribute("data-set-group");
+      openSettingsSheet();
+      const el = $("sheet"); if (el) el.scrollTop = 0;
+    }));
+    if ($("setBackBtn")) $("setBackBtn").addEventListener("click", () => { settingsGroup = null; openSettingsSheet(); const el = $("sheet"); if (el) el.scrollTop = 0; });
+    $("sheet").querySelectorAll("[data-fold-toggle]").forEach(btn => btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-fold-toggle");
+      settingsFold[k] = !settingsFold[k];
+      openSettingsSheet();
+    }));
+    if ($("setShiftOpenBtn")) $("setShiftOpenBtn").addEventListener("click", () => { settingsFold.shift = !settingsFold.shift; openSettingsSheet(); });
+    $("sheet").querySelectorAll("[data-help]").forEach(el => el.addEventListener("click", e => { e.stopPropagation(); openHelpDialog(el.getAttribute("data-help")); }));
+
+    if ($("setAttToggle")) $("setAttToggle").addEventListener("change", e => { state.attendanceDisplay = e.target.checked; save(); renderAll(); openSettingsSheet(); showToast(state.attendanceDisplay ? "근태정보 표시 ON" : "근태정보 표시 OFF · 근태 요약표를 숨겼습니다"); });
+    // v1.54 3번: 근태 산정 시작일 스텝퍼 · 빠른 선택
+    $("sheet").querySelectorAll("[data-att-start]").forEach(btn => btn.addEventListener("click", () => {
+      state.attendanceStartDay = stepAttendanceStartDay(attendanceStartDayValue(), Number(btn.getAttribute("data-att-start")));
+      save(); renderAll(); openSettingsSheet();
+      showToast("근태 산정 시작일을 " + attendanceStartDayLabel(state.attendanceStartDay) + "(으)로 저장했어요 · " + attendanceStartDayDescription(state.attendanceStartDay));
+    }));
+    $("sheet").querySelectorAll("[data-att-start-set]").forEach(btn => btn.addEventListener("click", () => {
+      state.attendanceStartDay = sanitizeAttendanceStartDay(Number(btn.getAttribute("data-att-start-set")));
+      save(); renderAll(); openSettingsSheet();
+      showToast("근태 산정 시작일을 " + attendanceStartDayLabel(state.attendanceStartDay) + "(으)로 저장했어요 · " + attendanceStartDayDescription(state.attendanceStartDay));
+    }));
+    if ($("setOpenSalaryBtn")) $("setOpenSalaryBtn").addEventListener("click", () => { closeSheet(); switchTab("pay"); });
+    if ($("setOpenShareBtn")) $("setOpenShareBtn").addEventListener("click", () => { openShareSheet(); });
+    if ($("remoteUpdateBtn")) $("remoteUpdateBtn").addEventListener("click", () => { refreshRemoteData(); });
+    if ($("remoteRollbackBtn")) $("remoteRollbackBtn").addEventListener("click", () => { rollbackRemoteData(); });
+    if ($("remoteVersionBtn")) $("remoteVersionBtn").addEventListener("click", () => { checkAppUpdate(); });
+    $("sheet").querySelectorAll("[data-remote-link]").forEach(btn => btn.addEventListener("click", () => {
+      const url = btn.getAttribute("data-remote-link");
+      if (httpsUrlOnly(url)) window.open(url, "_blank", "noopener");
+    }));
+    if ($("setJoinSave")) $("setJoinSave").addEventListener("click", () => {
+      const raw = $("setJoinDate").value.trim();
+      if (!raw) { state.joinDate = ""; save(); renderAll(); openSettingsSheet(); showToast("입사일을 비웠습니다 · 달력에서 근속년수 표시를 숨깁니다"); return; }
+      if (!isValidDateKey(raw)) { showToast("입사일은 YYYY-MM-DD 형식으로 입력해 주세요 (예: 2020-03-02)"); return; }
+      state.joinDate = raw; save(); renderAll(); openSettingsSheet();
+      showToast("입사일을 " + raw + "(으)로 저장했습니다 · 달력 상단에 근속년수가 표시됩니다");
+    });
+    if ($("setJoinClear")) $("setJoinClear").addEventListener("click", () => { state.joinDate = ""; save(); renderAll(); openSettingsSheet(); showToast("입사일을 비웠습니다 · 달력에서 근속년수 표시를 숨깁니다"); });
+    if ($("setAnnualSave")) $("setAnnualSave").addEventListener("click", () => {
+      const v = Number($("setAnnualBase").value);
+      if (!isFinite(v) || v < 0 || v > 99) { showToast("0~99 사이 숫자로 입력해 주세요"); return; }
+      state.annualBase = round1(v); save(); renderAll(); openSettingsSheet();
+      showToast("기본 연차 수를 " + fmtNum(state.annualBase) + "일로 저장했어요");
+    });
+    if ($("chDateBtn")) $("chDateBtn").addEventListener("click", () => {
+      // v1.60 2번 ①: 회사 기념일 · 임시 공휴일 날짜 — 공통 DatePicker
+      openDatePicker({ title: "회사 기념일 · 임시 공휴일 날짜", value: companyHolidayDateDraft, onPick: picked => { companyHolidayDateDraft = picked; if (currentSheet === "settings") openSettingsSheet(); } });
+    });
+    if ($("setJoinDatePick")) $("setJoinDatePick").addEventListener("click", () => {
+      // v1.60 2번 ②: 입사일 선택 — 공통 DatePicker
+      const cur = isValidDateKey($("setJoinDate").value.trim()) ? $("setJoinDate").value.trim() : (state.joinDate || TODAY0);
+      openDatePicker({ title: "입사일 선택", value: cur, onPick: picked => { if ($("setJoinDate")) $("setJoinDate").value = picked; state.joinDate = picked; save(); renderAll(); if (currentSheet === "settings") openSettingsSheet(); showToast("입사일을 " + picked + "(으)로 저장했습니다 · 달력 상단에 근속년수가 표시됩니다"); } });
+    });
+    if ($("setOnbReopen")) $("setOnbReopen").addEventListener("click", () => {
+      // v1.58 4번: 설정에서 첫 실행 3단계 온보딩 다시 열기 (완료 표시는 그대로)
+      closeSheet();
+      reopenOnboarding();
+      showToast("처음 설정을 다시 열었어요 · 모드 · 패턴 · 내 조를 다시 고를 수 있어요");
+    });
+    if ($("setAdSlotToggle")) $("setAdSlotToggle").addEventListener("change", e => {
+      // v1.57 1번: 광고 배너 슬롯 ON/OFF — 기본 OFF · JSON 백업 adBannerSlot
+      state.adBannerSlot = !!e.target.checked;
+      save(); applyAdSlotUi(); renderAll(); openSettingsSheet();
+      showToast(state.adBannerSlot ? "광고 배너 슬롯 ON · 하단 메뉴 위 50px 예약 영역을 표시합니다" : "광고 배너 슬롯 OFF · 예약 영역을 제거했습니다 (0px)");
+    });
+    if ($("setErrorReportBtn")) $("setErrorReportBtn").addEventListener("click", () => { openErrorReportMail(); });
+    bindAlarmSettingsEvents();
+    if ($("chAdd")) $("chAdd").addEventListener("click", () => {
+      const dk = companyHolidayDateDraft;
+      if (!isValidDateKey(dk)) { showToast("날짜를 선택해 주세요"); return; }
+      const name = $("chName").value.trim().slice(0, 20) || "임시공휴일";
+      state.companyHolidays.push({ date: dk, name: name, yearlyRepeat: $("chRepeat").checked });
+      save(); renderAll(); openSettingsSheet();
+      showToast(name + " (" + dk + ")을 공휴일로 추가했습니다");
+    });
+    $("sheet").querySelectorAll("[data-ch-del]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const i = +btn.dataset.chDel;
+        const item = state.companyHolidays[i];
+        state.companyHolidays.splice(i, 1);
+        save(); renderAll(); openSettingsSheet();
+        if (item) showToast(item.name + " 공휴일을 삭제했습니다");
+      });
+    });
+    if ($("setExport")) $("setExport").addEventListener("click", () => exportBackup());
+    if ($("setResetAll")) $("setResetAll").addEventListener("click", () => {
+      if (!confirm("전체 데이터를 초기화할까요? 되돌릴 수 없습니다.")) return;
+      const teamIndex = state.teamIndex;
+      const presetId = state.presetId;
+      const appMode = state.appMode;
+      state = defaultState();
+      state.teamIndex = teamIndex;
+      state.presetId = presetId;
+      state.appMode = appMode;
+      save(); closeSheet(); renderAll();
+      showToast("전체 데이터를 초기화했습니다");
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v1.57 ~ v1.62 동기화 블록 (안드로이드 v1.57~v1.62 · 웹 해당 기능 전부)
+  //   · v1.57: 달력 하단 이중 공백 제거 + 광고 배너 슬롯(기본 OFF · adBannerSlot) · 커스텀 칩 캡슐 좌우 대칭 여백
+  //   · v1.58: fullShiftName 풀네임 · 마지막 백업으로 되돌리기 · 합산과세 설명 1줄 · 첫 실행 3단계 온보딩
+  //            · 백업 자동화 상태 · 급여 예상 근거 보기 · 오류 제보하기 · 알람 입력칸 슬림 + 시간 비움 상단
+  //   · v1.59: 슬림 시트 핸들 · 근무별 알람 그룹 카드 2줄 · 설정 최상위 `알람` 그룹 + 메모 알람 등록/예정/수정/삭제
+  //   · v1.60: 시트 핸들바 위 여백 8px 통일 · DatePicker 3곳 공통 순백 디자인
+  //   · v1.61: 알람 입력칸 한글 IME 조합 유지 · 공통 `<` 뒤로 / `X` 닫기 원형 배지
+  //   · v1.62: 달력 칸 메모 · 메모 알람 자동 축소 제거 + 고정 크기(9.5px · 7px) + 자연 줄바꿈 · 월/연도 이동 `< >` 주황
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // ───────────────────────── v1.58 1번: 근무 풀네임 (달력 칸 1글자 배지는 기존 그대로) ─────────────────────────
+  function fullShiftName(label) {
+    const t = String(label == null ? "" : label).trim();
+    return ({ "전": "오전근무", "후": "오후근무", "야": "야간근무", "주": "주간근무", "비": "비번", "휴": "휴무" })[t] || t;
+  }
+  /** v1.58 1번: 근무 설명도 풀네임으로 통일 — 예: "전 (오전조)" → "오전근무" */
+  function shiftDescription(label) { return fullShiftName(label); }
+
+  // ───────────────────────── v1.62 1번: 달력 칸 메모 · 메모 알람 분류 (고정 크기 · 자연 줄바꿈) ─────────────────────────
+  /** `HH:mm 내용` 꼴이면 알람 줄 — 내용 길이와 무관하게 고정 크기(7px)를 쓴다 */
+  function isAlarmMemoLine(line) { return alarmMemoContentLength(line) != null; }
+  /** v1.62 1번: 줄 종류별 고정 글자 크기(px) — 일반 메모 9.5px · 알람 메모 7px (축소 없음) */
+  function memoFontPxForLine(line) { return isAlarmMemoLine(line) ? 7 : 9.5; }
+
+  // ───────────────────────── v1.57 1번: 광고 배너 슬롯 (기본 OFF · JSON 백업 adBannerSlot) ─────────────────────────
+  function applyAdSlotUi() {
+    const on = !!(state && state.adBannerSlot);
+    document.body.classList.toggle("ad-slot-on", on);
+    const slot = $("adBannerSlot");
+    if (slot) {
+      slot.classList.toggle("hidden", !on);
+      slot.setAttribute("aria-hidden", on ? "false" : "true");
+    }
+  }
+
+  // ───────────────────────── v1.58 5번: 백업 자동화 상태 (로컬 JSON · Google Drive 자동/수동) ─────────────────────────
+  const BACKUP_STATUS_KEY = "j_shift_web_backup_status";
+  const BACKUP_KIND_LOCAL_JSON = "local_json";
+  const BACKUP_KIND_DRIVE_AUTO = "drive_auto";
+  const BACKUP_KIND_DRIVE_MANUAL = "drive_manual";
+  function loadBackupStatus() {
+    try {
+      const raw = localStorage.getItem(BACKUP_STATUS_KEY);
+      const o = raw ? JSON.parse(raw) : null;
+      if (o && typeof o === "object") {
+        return {
+          successAt: Number(o.successAt) || 0, successKind: String(o.successKind || ""),
+          failureAt: Number(o.failureAt) || 0, failureKind: String(o.failureKind || ""),
+          failureReason: String(o.failureReason || "")
+        };
+      }
+    } catch (e) {}
+    return { successAt: 0, successKind: "", failureAt: 0, failureKind: "", failureReason: "" };
+  }
+  function saveBackupStatus(st) { try { localStorage.setItem(BACKUP_STATUS_KEY, JSON.stringify(st)); } catch (e) {} }
+  function backupKindLabel(kind) {
+    if (kind === BACKUP_KIND_LOCAL_JSON) return "JSON 백업 내보내기";
+    if (kind === BACKUP_KIND_DRIVE_AUTO) return "Google Drive 자동 백업";
+    if (kind === BACKUP_KIND_DRIVE_MANUAL) return "Google Drive 수동 백업";
+    return "백업";
+  }
+  /** v1.58 5번: 백업 시각 표시 — 안드로이드 DriveBackupClient.formatEpoch 와 같은 "yyyy.MM.dd HH:mm" */
+  function formatBackupEpoch(ms) {
+    if (!(ms > 0)) return "없음";
+    const d = new Date(ms);
+    return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function recordLocalBackupSuccess() {
+    const st = loadBackupStatus();
+    st.successAt = Date.now(); st.successKind = BACKUP_KIND_LOCAL_JSON;
+    saveBackupStatus(st);
+  }
+  function recordBackupFailure(kind, reason) {
+    const st = loadBackupStatus();
+    st.failureAt = Date.now(); st.failureKind = kind;
+    st.failureReason = String(reason == null ? "" : reason).trim().replace(/\n/g, " ").slice(0, 120);
+    saveBackupStatus(st);
+  }
+  /** v1.58 5번: 설정 → ③ 연동·백업 표시용 2줄 [마지막 성공 줄, 최근 실패 줄(없으면 "")] — 성공이 실패보다 최근이면 실패 줄은 사라진다 */
+  function backupStatusLines() {
+    const st = loadBackupStatus();
+    const successLine = st.successAt > 0
+      ? ("마지막 백업 성공: " + formatBackupEpoch(st.successAt) + " · " + backupKindLabel(st.successKind))
+      : "마지막 백업 성공: 없음";
+    const failureLine = (st.failureAt > 0 && st.failureAt > st.successAt)
+      ? ("최근 백업 실패: " + formatBackupEpoch(st.failureAt) + " · " + backupKindLabel(st.failureKind) + (st.failureReason ? " · " + st.failureReason : ""))
+      : "";
+    return [successLine, failureLine];
+  }
+
+  // ───────────────────────── v1.58 7번: 오류 제보하기 (mailto · 버전/기기/OS 3줄만 · 개인정보 미첨부) ─────────────────────────
+  const ERROR_REPORT_EMAIL = "jcalendar.help@gmail.com";
+  function errorReportDeviceInfo() {
+    const ua = String((typeof navigator !== "undefined" && navigator.userAgent) || "");
+    if (/iPhone/i.test(ua)) { const m = /OS (\d+)[._](\d+)/.exec(ua); return { device: "Apple iPhone", os: "iOS" + (m ? " " + m[1] + "." + m[2] : "") }; }
+    if (/iPad/i.test(ua)) { const m = /OS (\d+)[._](\d+)/.exec(ua); return { device: "Apple iPad", os: "iOS" + (m ? " " + m[1] + "." + m[2] : "") }; }
+    if (/Android/i.test(ua)) {
+      const vm = /Android\s+([\d.]+)/i.exec(ua);
+      const dm = /Android[\s\d.]+;\s*([^;)]+?)(?:\s+Build\/[^;)]+)?\)/i.exec(ua);
+      return { device: dm ? dm[1].trim() : "Android 기기", os: "Android" + (vm ? " " + vm[1] : "") };
+    }
+    if (/Windows/i.test(ua)) return { device: "PC (Windows)", os: "Windows" };
+    if (/Mac OS X|Macintosh/i.test(ua)) return { device: "Mac", os: "macOS" };
+    if (/Linux/i.test(ua)) return { device: "PC (Linux)", os: "Linux" };
+    return { device: "웹 브라우저", os: "웹" };
+  }
+  function errorReportSubject() { return "[제이달력 오류 제보] v" + APP_VERSION; }
+  function errorReportBody() {
+    const info = errorReportDeviceInfo();
+    return "제이달력 오류 제보입니다.\n\n" +
+      "· 앱 버전: " + APP_VERSION + "\n" +
+      "· 기기: " + info.device + "\n" +
+      "· OS: " + info.os + "\n\n" +
+      "오류가 생긴 상황을 아래에 적어 주세요.\n";
+  }
+  function buildErrorReportUrl() {
+    return "mailto:" + ERROR_REPORT_EMAIL + "?subject=" + encodeURIComponent(errorReportSubject()) + "&body=" + encodeURIComponent(errorReportBody());
+  }
+  function openErrorReportMail() {
+    try {
+      const a = document.createElement("a");
+      a.href = buildErrorReportUrl();
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 120);
+      showToast("메일 앱을 여는 중… · 메일 앱이 없으면 " + ERROR_REPORT_EMAIL + " 로 문의해 주세요");
+      return true;
+    } catch (e) {
+      showToast("메일 앱을 찾을 수 없어요 · " + ERROR_REPORT_EMAIL + " 로 문의해 주세요");
+      return false;
+    }
+  }
+
+  // ───────────────────────── v1.60 2번: 공통 DatePicker 달력 팝업 (3곳 · 순백 #FFFFFF · 20px · #EA580C 선택 · #059669 오늘) ─────────────────────────
+  let dpState = null;
+  function closeDatePicker() {
+    dpState = null;
+    const el = $("dpBackdrop");
+    if (el) el.remove();
+    document.removeEventListener("keydown", dpKeyHandler);
+  }
+  function dpKeyHandler(e) { if (e.key === "Escape") closeDatePicker(); }
+  /** opts = { title, value: "YYYY-MM-DD" | "", onPick(dateKey) } */
+  function openDatePicker(opts) {
+    opts = opts || {};
+    const init = isValidDateKey(opts.value) ? opts.value : TODAY0;
+    const p = ymParts(init.slice(0, 7));
+    dpState = { title: String(opts.title || "날짜 선택"), selected: isValidDateKey(opts.value) ? opts.value : "", viewY: p.y, viewM: p.m, onPick: opts.onPick || null };
+    closeDatePickerEl();
+    const el = document.createElement("div");
+    el.className = "dp-backdrop";
+    el.id = "dpBackdrop";
+    document.body.appendChild(el);
+    el.addEventListener("click", e => { if (e.target === el) closeDatePicker(); });
+    document.addEventListener("keydown", dpKeyHandler);
+    renderDatePicker();
+  }
+  function closeDatePickerEl() { const prev = $("dpBackdrop"); if (prev) prev.remove(); }
+  function renderDatePicker() {
+    const el = $("dpBackdrop");
+    if (!el || !dpState) return;
+    const st = dpState;
+    const ym = ymKey(st.viewY, st.viewM);
+    const firstDow = dowOf(ym + "-01");
+    const len = monthLength(ym);
+    let cells = "";
+    for (let i = 0; i < firstDow; i++) cells += '<span class="dp-blank"></span>';
+    for (let d = 1; d <= len; d++) {
+      const k = ym + "-" + pad2(d);
+      const dow = dowOf(k);
+      const cls = "dp-day" + (k === TODAY0 ? " today" : "") + (k === st.selected ? " sel" : "") + (dow === 0 ? " sun" : (dow === 6 ? " sat" : ""));
+      cells += '<span class="dp-cell"><button class="' + cls + '" type="button" data-dp-day="' + k + '" aria-label="' + st.viewY + "년 " + (st.viewM + 1) + "월 " + d + '일" aria-pressed="' + (k === st.selected ? "true" : "false") + '">' + d + "</button></span>";
+    }
+    el.innerHTML =
+      '<div class="dp-card" role="dialog" aria-modal="true" aria-labelledby="dpTitle">' +
+        '<div class="dp-title" id="dpTitle">' + esc(st.title) + '</div>' +
+        '<div class="dp-divider"></div>' +
+        '<div class="dp-nav">' +
+          '<button class="dp-nav-btn" type="button" id="dpPrev" aria-label="이전 달">‹</button>' +
+          '<div class="dp-month" id="dpMonthLabel">' + st.viewY + ". " + pad2(st.viewM + 1) + '</div>' +
+          '<button class="dp-nav-btn" type="button" id="dpNext" aria-label="다음 달">›</button>' +
+        '</div>' +
+        '<div class="dp-week">' + DOW_KO.map((w, i) => '<span class="dp-weekday' + (i === 0 ? " sun" : (i === 6 ? " sat" : "")) + '">' + w + '</span>').join("") + '</div>' +
+        '<div class="dp-grid" id="dpGrid">' + cells + '</div>' +
+        '<div class="dp-divider"></div>' +
+        '<div class="dp-foot">' +
+          '<button class="dp-cancel" type="button" id="dpCancel">취소</button>' +
+          '<button class="dp-pick" type="button" id="dpPick">선택</button>' +
+        '</div>' +
+      '</div>';
+    $("dpPrev").addEventListener("click", () => { dpState.viewM -= 1; if (dpState.viewM < 0) { dpState.viewM = 11; dpState.viewY -= 1; } renderDatePicker(); });
+    $("dpNext").addEventListener("click", () => { dpState.viewM += 1; if (dpState.viewM > 11) { dpState.viewM = 0; dpState.viewY += 1; } renderDatePicker(); });
+    $("dpCancel").addEventListener("click", closeDatePicker);
+    $("dpPick").addEventListener("click", () => {
+      const picked = dpState.selected;
+      const cb = dpState.onPick;
+      closeDatePicker();
+      if (picked && cb) cb(picked);
+    });
+    $("dpGrid").querySelectorAll("[data-dp-day]").forEach(btn => btn.addEventListener("click", () => {
+      dpState.selected = btn.getAttribute("data-dp-day");
+      renderDatePicker();
+    }));
+  }
+
+  // ───────────────────────── v1.59 3번: 설정 → 알람 · 메모 알람 등록/예정 목록/수정/삭제 ─────────────────────────
+  let alarmUi = { date: null, time: "", label: "", editing: null }; // editing = { date, time } | null
+  let companyHolidayDateDraft = TODAY0; // v1.60 2번: 회사 기념일·임시 공휴일 날짜(DatePicker) 선택값
+  function alarmUiDate() { if (!isValidDateKey(alarmUi.date)) alarmUi.date = TODAY0; return alarmUi.date; }
+  function memoAlarmDateTime(dateKey, time) {
+    const mins = parseHHMM(time);
+    if (mins == null) return null;
+    const d = parseYmd(dateKey);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(mins / 60), mins % 60, 0, 0);
+  }
+  /** 지금 이후에 울릴 예정 메모 알람 — 날짜 · 시간 순 (날짜 상세 시트 · 달력과 같은 memoAlarmEntries 데이터) */
+  function upcomingMemoAlarms(nowDate) {
+    const now = nowDate || new Date();
+    const out = [];
+    const map = state.memoAlarmEntries || {};
+    for (const k of Object.keys(map)) {
+      if (!isValidDateKey(k)) continue;
+      for (const e of normalizeMemoAlarmEntries(map[k])) {
+        const dt = memoAlarmDateTime(k, e.time);
+        if (dt && dt.getTime() > now.getTime()) out.push({ date: k, time: e.time, label: e.label, minutes: parseHHMM(e.time) });
+      }
+    }
+    out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.minutes - b.minutes)));
+    return out;
+  }
+  function memoAlarmShortDate(dateKey) { const d = parseYmd(dateKey); return (d.getMonth() + 1) + "/" + d.getDate() + " (" + DOW_KO[d.getDay()] + ")"; }
+  function memoAlarmDateBtnLabel(dateKey) { const d = parseYmd(dateKey); return "📅 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW_KO[d.getDay()] + ")"; }
+  /** 날짜 · 시간에 메모 알람 등록 — 같은 시간이면 내용을 " / " 로 병합 · 최대 8세트 · 지난 시각은 등록하지 않는다 */
+  function addMemoAlarmAt(dateKey, time, label) {
+    const dt = memoAlarmDateTime(dateKey, time);
+    if (!dt) return { ok: false, error: "time" };
+    if (dt.getTime() <= Date.now()) return { ok: false, past: true };
+    const existing = normalizeMemoAlarmEntries(state.memoAlarmEntries[dateKey] || []);
+    const sameTime = existing.some(e => e.time === time);
+    if (!sameTime && existing.length >= MAX_MEMO_ALARMS_PER_DATE) return { ok: false, error: "max" };
+    const merged = normalizeMemoAlarmEntries(existing.concat([{ time: time, label: sanitizeMemoAlarmLabel(label) }]));
+    setMemoAlarmEntriesFor(dateKey, merged);
+    return { ok: true, count: merged.length };
+  }
+  function removeMemoAlarmAt(dateKey, time) {
+    const existing = normalizeMemoAlarmEntries(state.memoAlarmEntries[dateKey] || []);
+    setMemoAlarmEntriesFor(dateKey, existing.filter(e => e.time !== time));
+  }
+  function memoAlarmSetBoxHtml() {
+    const dateKey = alarmUiDate();
+    const editing = alarmUi.editing;
+    const upcoming = upcomingMemoAlarms();
+    let h = '<div class="setbox" id="setMemoAlarmBox">' +
+      '<div class="setbox-title">메모 알람</div>' +
+      '<div class="ma-input-row">' +
+        '<button class="ma-date-btn" id="maDateBtn" type="button" aria-label="메모 알람 날짜 선택">' + esc(memoAlarmDateBtnLabel(dateKey)) + '<span class="caret">▾</span></button>' +
+        '<input class="ma-time-input" id="maTime" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="09:30" value="' + esc(alarmUi.time) + '" aria-label="메모 알람 시간" />' +
+      '</div>' +
+      '<div class="ma-label-row"><input class="ma-label-input" id="maLabel" type="text" autocomplete="off" maxlength="' + MEMO_ALARM_MAX_LABEL + '" placeholder="알람 내용 (예: 약 먹기 · 회의)" value="' + esc(alarmUi.label) + '" aria-label="메모 알람 내용" /></div>' +
+      '<div class="ma-btn-row">' +
+        '<button class="btn-xs primary ma-submit" id="maSubmit" type="button">' + (editing ? "수정 저장" : "알람 등록") + '</button>' +
+        (editing ? '<button class="btn-xs" id="maCancelEdit" type="button">수정 취소</button>' : "") +
+      '</div>' +
+      '<div class="hr"></div>' +
+      '<div class="ma-list-title" id="maListTitle">예정된 메모 알람 ' + upcoming.length + '건</div>';
+    if (!upcoming.length) {
+      h += '<div class="ma-empty">예정된 메모 알람이 없습니다 · 날짜 · 시간 · 내용을 입력하고 [알람 등록]을 누르면 바로 설정됩니다.</div>';
+    } else {
+      h += '<div class="ma-list">' + upcoming.map(a => {
+        const key = a.date + "|" + a.time;
+        const isEd = !!(editing && editing.date === a.date && editing.time === a.time);
+        return '<div class="ma-item' + (isEd ? " editing" : "") + '" data-ma-item="' + esc(key) + '">' +
+          '<div class="ma-item-col"><div class="ma-item-dt">' + esc(memoAlarmShortDate(a.date) + " " + a.time) + '</div>' +
+          '<div class="ma-item-label">' + esc(a.label || "메모 알람") + '</div></div>' +
+          '<button class="btn-xs ma-edit" type="button" data-ma-edit="' + esc(key) + '">수정</button>' +
+          '<button class="btn-xs clear ma-del" type="button" data-ma-del="' + esc(key) + '">삭제</button>' +
+        '</div>';
+      }).join("") + '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function bindAlarmSettingsEvents() {
+    const sheet = $("sheet");
+    if (!sheet) return;
+    const agCard = $("setAlarmGroupCard");
+    if (agCard) agCard.addEventListener("click", e => {
+      if (e.target.closest("[data-help]")) return;
+      openHelpDialogBody("근무별 알람 그룹 관리 (안드로이드 전용)",
+        "근무별 알람 그룹(오전근무 · 오후근무 · 야간근무 · 휴무)의 등록·수정과 전체화면 알람은 안드로이드 제이달력 앱에서만 지원됩니다.\n\n" +
+        "· 이 웹 앱에서는 아래 메모 알람 등록·예정 목록·수정·삭제와 달력 표시를 사용할 수 있어요.\n" +
+        "· 근무별 알람 그룹 데이터(shiftAlarmGroups)는 JSON 백업에 그대로 보관됩니다.");
+    });
+    if ($("maDateBtn")) $("maDateBtn").addEventListener("click", () => {
+      openDatePicker({ title: "메모 알람 날짜", value: alarmUiDate(), onPick: picked => { alarmUi.date = picked; if (currentSheet === "settings") openSettingsSheet(); } });
+    });
+    if ($("maTime")) $("maTime").addEventListener("input", e => {
+      const f = formatTimeDigits(e.target.value);
+      e.target.value = f;
+      alarmUi.time = f;
+    });
+    if ($("maLabel")) {
+      const inp = $("maLabel");
+      let composing = false;
+      inp.addEventListener("compositionstart", () => { composing = true; });
+      inp.addEventListener("compositionend", e => { composing = false; alarmUi.label = e.target.value.replace(/[\r\n]/g, " ").slice(0, MEMO_ALARM_MAX_LABEL); });
+      inp.addEventListener("input", e => { if (composing || e.isComposing) return; alarmUi.label = e.target.value.replace(/[\r\n]/g, " ").slice(0, MEMO_ALARM_MAX_LABEL); });
+    }
+    if ($("maSubmit")) $("maSubmit").addEventListener("click", () => {
+      const dateKey = alarmUiDate();
+      const rawTime = String(alarmUi.time || "").trim();
+      const t = normalizeTimeInput(rawTime);
+      const label = sanitizeMemoAlarmLabel(alarmUi.label || "");
+      const editing = alarmUi.editing;
+      if (!rawTime || parseHHMM(t) == null) { showToast("메모 알람 시간은 09:30 형식으로 입력해 주세요"); return; }
+      const existingOthers = normalizeMemoAlarmEntries(state.memoAlarmEntries[dateKey] || []).filter(e => !(editing && editing.date === dateKey && e.time === editing.time));
+      const sameTimeMerged = existingOthers.some(e => e.time === t);
+      if (!sameTimeMerged && existingOthers.length >= MAX_MEMO_ALARMS_PER_DATE) {
+        showToast("메모 알람은 한 날짜에 최대 " + MAX_MEMO_ALARMS_PER_DATE + "개까지 설정할 수 있습니다");
+        return;
+      }
+      const dt = memoAlarmDateTime(dateKey, t);
+      if (!dt || dt.getTime() <= Date.now()) { showToast(memoAlarmShortDate(dateKey) + " " + t + " 은 이미 지난 시각이라 알람을 등록하지 않았습니다"); return; }
+      if (editing) removeMemoAlarmAt(editing.date, editing.time);
+      const res = addMemoAlarmAt(dateKey, t, label);
+      if (!res.ok) { showToast(res.error === "max" ? "메모 알람은 한 날짜에 최대 " + MAX_MEMO_ALARMS_PER_DATE + "개까지 설정할 수 있습니다" : "메모 알람 시간을 확인해 주세요"); return; }
+      alarmUi.editing = null; alarmUi.time = ""; alarmUi.label = "";
+      save(); renderAll();
+      if (currentSheet === "settings") openSettingsSheet();
+      showToast(memoAlarmShortDate(dateKey) + " " + t + (editing ? " 메모 알람을 수정했습니다" : " · 알람 등록됨") + " · 달력에 바로 표시됩니다");
+    });
+    if ($("maCancelEdit")) $("maCancelEdit").addEventListener("click", () => { alarmUi.editing = null; alarmUi.time = ""; alarmUi.label = ""; if (currentSheet === "settings") openSettingsSheet(); });
+    sheet.querySelectorAll("[data-ma-edit]").forEach(btn => btn.addEventListener("click", () => {
+      const parts = String(btn.getAttribute("data-ma-edit")).split("|");
+      const dateKey = parts[0], time = parts[1];
+      const list = normalizeMemoAlarmEntries(state.memoAlarmEntries[dateKey] || []);
+      const e = list.find(x => x.time === time);
+      if (!e) return;
+      alarmUi.date = dateKey; alarmUi.time = time; alarmUi.label = e.label || ""; alarmUi.editing = { date: dateKey, time: time };
+      if (currentSheet === "settings") openSettingsSheet();
+      showToast(memoAlarmShortDate(dateKey) + " " + time + " 메모 알람을 수정합니다 · 고친 뒤 [수정 저장]을 누르세요");
+    }));
+    sheet.querySelectorAll("[data-ma-del]").forEach(btn => btn.addEventListener("click", () => {
+      const parts = String(btn.getAttribute("data-ma-del")).split("|");
+      const dateKey = parts[0], time = parts[1];
+      removeMemoAlarmAt(dateKey, time);
+      if (alarmUi.editing && alarmUi.editing.date === dateKey && alarmUi.editing.time === time) { alarmUi.editing = null; alarmUi.time = ""; alarmUi.label = ""; }
+      save(); renderAll();
+      if (currentSheet === "settings") openSettingsSheet();
+      showToast(memoAlarmShortDate(dateKey) + " " + time + " 메모 알람을 삭제했습니다");
+    }));
+  }
+
+  // ───────────────────────── v1.58 6번: 급여 예상 근거 보기 (기본 접힘 + 눌러서 펼치기 · j_salary_* 격리 유지) ─────────────────────────
+  let payEvOpen = false;
+  function payEvRow(label, amount, cls) {
+    return '<div class="ev-row' + (cls ? " " + cls : "") + '"><span class="ev-row-label">' + esc(label) + '</span><span class="ev-row-amt">' + esc(amount) + '</span></div>';
+  }
+  function salaryEvidenceHtml(fc) {
+    const ym = salarySelectedMonth();
+    const settings = sanitizeSalarySettings(salaryVault.settings);
+    const q = Sal.workQuantity(ym, settings, TODAY0);
+    const pr = Sal.periodRange(ym, attendanceStartDayValue());
+    const c = countsForRange(state.teamIndex, pr.start, pr.end, state.overrides, {}, appModeKey());
+    const shortDate = d => (+d.slice(5, 7)) + "/" + (+d.slice(8, 10));
+    const combinedBonus = Math.max(0, Number((salaryVault.combinedBonusByPeriod || {})[ym]) || 0);
+    const combinedIncluded = combinedBonusIncludedOf(ym);
+    const daytime = appModeKey() === "daytime";
+    const bits = [];
+    if (daytime) { bits.push("주간근무 " + c.ju + "일"); bits.push("휴무 " + c.hyu + "일"); }
+    else {
+      if (c.jeon > 0) bits.push("오전근무 " + c.jeon + "일");
+      if (c.hu > 0) bits.push("오후근무 " + c.hu + "일");
+      if (c.ya > 0) bits.push("야간근무 " + c.ya + "일");
+      if (c.ju > 0) bits.push("주간근무 " + c.ju + "일");
+      if (c.bi > 0) bits.push("비번 " + c.bi + "일");
+      if (c.hyu > 0) bits.push("휴무 " + c.hyu + "일");
+    }
+    if (c.earlyIn > 0) bits.push("조출 " + c.earlyIn + "일");
+    if (c.overtime > 0) bits.push("연장 " + c.overtime + "일");
+    if (c.specialWork > 0) bits.push("특근 " + c.specialWork + "일");
+    if (c.halfDay > 0) bits.push("반휴 " + c.halfDay + "일");
+    if (c.annual > 0) bits.push("연차 " + c.annual + "일");
+    if (c.officialLeave > 0) bits.push("공가 " + c.officialLeave + "일");
+    if (c.summerVacation > 0) bits.push("하계휴가 " + c.summerVacation + "일");
+    const shiftText = bits.length ? bits.join(" · ") : "기간 내 기록 없음";
+    const timeBits = [
+      "평일 연장(평연) " + Sal.formatQty(q.pyHours) + "h",
+      "휴일 연장(휴연) " + Sal.formatQty(q.hyHours) + "h",
+      "연장근로 합계 " + Sal.formatQty(q.otHours) + "h",
+      "야간근로(야시) " + Sal.formatQty(q.nightHours) + "h"
+    ];
+    if (q.earlyMinutes > 0) timeBits.push("조출 " + q.earlyMinutes + "분");
+    if (q.lateMinutes > 0) timeBits.push("연장 " + q.lateMinutes + "분");
+    timeBits.push("특근(휴일근로) " + q.holidayWorkDays + "일");
+    const timeText = timeBits.join(" · ");
+
+    // ② 지급 항목별 계산 근거
+    const planById = {}; for (const it of salaryVault.plan) planById[it.id] = it;
+    const payLines = fc.lines.filter(l => l.amountMid > 0);
+    let payHtml = "";
+    if (!payLines.length) payHtml = '<div class="ev-muted">표시할 지급 항목이 없습니다</div>';
+    for (const line of payLines) {
+      const item = planById[line.itemId] || null;
+      let basisText;
+      if (line.itemId === Sal.COMBINED_BONUS_ID) {
+        basisText = "이 달만 · " + (combinedIncluded ? "급여 반영" : "급여 미반영 (세금만)") + " · " + Sal.formatWon(line.amountMid) + "원";
+      } else if (item && salaryItemIsVariable(item)) {
+        const st = salaryVault.rateStates[item.id];
+        const manualRate = item.rateSource === "manual" && item.unitRate > 0;
+        const fallback = (!manualRate && (!st || st.rate <= 0)) ? Sal.rateFallbackFor(item, salaryVault) : null;
+        let src;
+        if (manualRate) src = "직접 입력 단가";
+        else if (fallback) src = fallback.note + " · 배율 ×" + fallback.multiplier;
+        else if (st && st.rate > 0) src = Sal.rateStatusLabel(st);
+        else src = "단가 미학습";
+        basisText = Sal.formatQty(line.quantity) + Sal.unitLabel(item.unit) + " × " + Sal.formatWon(line.unitRate) + Sal.unitSuffix(item.unit) + " = " + Sal.formatWon(line.amountMid) + "원 · " + src;
+      } else if (item && item.category === "NON_TAXABLE") {
+        basisText = "고정 · 비과세";
+      } else if (item && (item.category === "REGULAR_BONUS" || item.category === "PERFORMANCE_BONUS" || item.category === "LEAVE_ALLOWANCE")) {
+        basisText = "고정 · " + (line.note || "지급월 기준");
+      } else {
+        basisText = "고정급여 · " + (line.note || "명세서 기준 금액");
+      }
+      payHtml += '<div class="ev-item"><div class="ev-item-head"><span class="ev-item-name">' + esc(line.label + (Sal.isFallbackNote(line.note) ? " (추정)" : "")) + '</span>' +
+        '<span class="ev-item-amt">' + esc(Sal.formatWon(line.amountMid)) + '원</span></div>' +
+        '<div class="ev-item-basis">' + esc(basisText) + '</div></div>';
+    }
+    payHtml += payEvRow("지급 합계", Sal.formatWon(fc.grossMid) + "원", "bold");
+
+    // ③ 공제 계산 근거
+    const nt = salaryNonTaxableInfo(salaryVault, fc);
+    const taxableShown = Math.max(0, fc.grossMid - nt.sum);
+    const taxBaseLine = "과세 기준: 총 지급 " + Sal.formatWon(fc.grossMid) + "원 − 비과세 " + Sal.formatWon(nt.sum) + "원 = 과세 " + Sal.formatWon(taxableShown) + "원";
+    const methodLine = "소득세 방식: " + Sal.taxMethodLabel(salaryVault.taxModel) + " · 원천징수 " + settings.withholdingRatePct + "% · 공제대상가족 " + settings.dependentsCount + "명 · 자녀 " + settings.childCount + "명" + (combinedBonus > 0 ? " · 별도상여는 공식 표" : "");
+    const extraLine = combinedBonus > 0 ? combinedBonusExtraTaxLine(fc.combinedExtraTax) : "";
+    const dedLines = fc.deductionLines.filter(l => l.amountMid > 0).map(l => payEvRow(l.label, "−" + Sal.formatWon(l.amountMid) + "원", "ded")).join("");
+
+    // ④ 합산
+    const sumHtml = payEvRow("총 지급액", Sal.formatWon(fc.grossMid) + "원", "") +
+      payEvRow("총 공제액", "−" + Sal.formatWon(fc.deductionMid) + "원", "ded") +
+      payEvRow("예상 실수령액", Sal.formatWon(fc.netMid) + "원", "net") +
+      '<div class="ev-note">예상 범위 ' + esc(Sal.formatWon(fc.netLo) + " ~ " + Sal.formatWon(fc.netHi)) + '원 · ' + esc(Sal.confidenceSummary(salaryVault)) + '</div>';
+
+    let h = '<div class="pay-card ev-card" id="payEvidenceCard">' +
+      '<button class="ev-head" type="button" data-ev-head aria-expanded="' + (payEvOpen ? "true" : "false") + '">' +
+        '<span class="ev-title">급여 예상 근거 보기</span>' +
+        '<span class="ev-toggle">' + (payEvOpen ? "접기 ▴" : "펼치기 ▾") + '</span>' +
+      '</button>' +
+      (!payEvOpen ? '<div class="ev-hint">어떤 근무·수당·공제가 얼마로 계산됐는지 눌러서 확인</div>' : "");
+    if (payEvOpen) {
+      h += '<div class="ev-body" id="payEvidenceBody">' +
+        '<div class="ev-sec-title">① 근무 일수 · 산정 기간 ' + esc(shortDate(pr.start) + "~" + shortDate(pr.end)) + '</div>' +
+        '<div class="ev-text" id="evShiftBits">' + esc(shiftText) + '</div>' +
+        '<div class="ev-text" id="evTimeBits">' + esc(timeText) + '</div>' +
+        '<div class="ev-hair"></div>' +
+        '<div class="ev-sec-title">② 지급 항목 계산 근거</div>' +
+        '<div id="evPayList">' + payHtml + '</div>' +
+        '<div class="ev-hair"></div>' +
+        '<div class="ev-sec-title">③ 공제 계산 근거</div>' +
+        '<div class="ev-text" id="evTaxBase">' + esc(taxBaseLine) + '</div>' +
+        '<div class="ev-text" id="evTaxMethod">' + esc(methodLine) + '</div>' +
+        (extraLine ? '<div class="ev-extra" id="evExtraTax">' + esc(extraLine) + '</div>' : "") +
+        '<div id="evDedList">' + dedLines + '</div>' +
+        '<div class="ev-hair"></div>' +
+        '<div class="ev-sec-title">④ 합산</div>' +
+        sumHtml +
+      '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  // ───────────────────────── v1.58 4번: 첫 실행 3단계 온보딩 (모드 → 회사·교대 패턴 → 내 조) ─────────────────────────
+  const ONB_DONE_KEY = "j_shift_web_onboarding_v158_done";
+  let onboardingFromSettings = false;
+  let onbState = { step: 0, mode: "general", presetId: null, teamIndex: 0, company: "__all__", query: "" };
+  function onboardingV158Done() { try { return localStorage.getItem(ONB_DONE_KEY) === "1"; } catch (e) { return false; } }
+  function markOnboardingDone() { try { localStorage.setItem(ONB_DONE_KEY, "1"); } catch (e) {} }
+  function onbStepCount() { return onbState.mode === "shift" ? 3 : 2; }
+  function onbPickedPreset() { return presetById(onbState.presetId || state.presetId || PRESET_ID); }
+  function onbPickedTeamIndex() { const p = onbPickedPreset(); return clamp(Number(onbState.teamIndex) || 0, 0, Math.max(0, (p.teamNames.length || 1) - 1)); }
+  function onbCompanies() {
+    const seen = {}, list = [];
+    for (const p of sortedPresetCatalog()) { const c = String(p.company || "").trim(); if (c && !seen[c]) { seen[c] = true; list.push(c); } }
+    return list;
+  }
+  function onbPresetRowsHtml() {
+    const q = String(onbState.query || "").trim().toLowerCase();
+    const comp = onbState.company || "__all__";
+    const pickedId = onbPickedPreset().id;
+    const rows = sortedPresetCatalog().filter(p => (comp === "__all__" || String(p.company || "").trim() === comp) &&
+      (!q || (p.company + " " + p.shortName + " " + p.id).toLowerCase().indexOf(q) >= 0));
+    if (!rows.length) return '<div class="pay-note" style="padding:6px 4px">검색 결과가 없습니다</div>';
+    return rows.map(p => '<button class="onb-preset-opt' + (p.id === pickedId ? " sel" : "") + '" type="button" data-onb-preset="' + esc(p.id) + '">' +
+      '<span class="onb-preset-name">' + esc((p.company ? p.company + " · " : "") + p.shortName) + '</span>' + (p.id === pickedId ? '<span class="preset-check">✓</span>' : "") + "</button>").join("");
+  }
+  function onbCloseBtnHtml() {
+    return onboardingFromSettings ? '<button class="onb-close" id="onbClose" type="button">닫기</button>' : "";
+  }
+  function renderOnboarding() {
+    const el = $("onboarding");
+    if (!el) return;
+    const mode = onbState.mode;
+    const step = onbState.step;
+    const stepCount = onbStepCount();
+    const eyebrow = "제이달력 시작하기 · " + (step + 1) + "/" + stepCount + " 단계";
+    let inner = "";
+    if (step === 0) {
+      onboardingSelected = mode; // 기존 변수 호환
+      inner =
+        '<div class="onb-head-row"><div class="onb-eyebrow">' + esc(eyebrow) + '</div>' + onbCloseBtnHtml() + '</div>' +
+        '<div class="onb-title" id="onbTitle">어떻게 사용하실 건가요?</div>' +
+        '<div class="onb-desc">사용 목적에 맞는 모드를 하나 고르면 달력과 메뉴가 맞춰져요. 언제든 하단 설정 탭에서 바꿀 수 있고, 저장된 메모·알람·급여 데이터는 그대로 유지됩니다.</div>' +
+        '<div class="onb-cards">' +
+          APP_MODE_ORDER.map(k => {
+            const m = APP_MODES[k];
+            const sel = k === mode;
+            return '<button class="onb-card' + (sel ? " sel" : "") + '" type="button" data-onb-mode="' + k + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
+              '<span class="onb-icon">' + onbIconFor(k) + "</span>" +
+              '<span class="onb-text"><span class="onb-label">' + esc(m.label) + '</span><span class="onb-one">' + esc(m.oneLiner) + "</span></span>" +
+              '<span class="onb-check">✓</span></button>';
+          }).join("") +
+        "</div>" +
+        '<div class="onb-bullets">· 교대근무: 전·후·야 교대 근무표와 교대·급여·통계<br/>· 주간근무: 월~금 주간 근무 기준 — 연차·특근·급여·통계<br/>· 일상 달력: 메모·알람 중심의 넓은 달력 (근무·급여 메뉴 숨김)</div>' +
+        '<button class="onb-start" id="onbStart" type="button">‘' + esc(appModeLabel(mode)) + "’ 모드로 시작하기</button>" +
+        '<button class="onb-skip" id="onbSkip" type="button">건너뛰기 · 일상 달력으로 시작</button>';
+    } else if (step === 1) {
+      const p = onbPickedPreset();
+      const companies = onbCompanies();
+      inner =
+        '<div class="onb-head-row"><div class="onb-eyebrow">' + esc(eyebrow) + '</div>' + onbCloseBtnHtml() + '</div>' +
+        '<div class="onb-title" id="onbTitle">회사 · 교대 패턴을 골라 주세요</div>' +
+        '<div class="onb-desc">' + (mode === "daytime"
+          ? "주간근무는 월~금 평일 근무 기준이에요. 함께 쓰는 회사·교대 패턴도 골라 두면 교대근무로 바꿀 때 바로 이어서 써요."
+          : "회사 이름이나 근무 형태(예: 4조 2교대)로 찾아 고르면 교대 근무표가 바로 만들어져요.") + '</div>' +
+        '<div class="onb-sel-card"><div class="onb-sel-title">선택한 패턴 · ' + esc((p.company ? p.company + " · " : "") + p.shortName) + '</div>' +
+          '<div class="onb-sel-sub">' + esc(p.pattern.length + "일 주기 · " + p.teamNames.length + "개 조 · " + p.pattern.join(" ")) + '</div></div>' +
+        '<div class="onb-pfilter">' +
+          '<select class="small-input onb-company-sel" id="onbCompanySel" aria-label="회사 필터">' +
+            '<option value="__all__"' + (onbState.company === "__all__" ? " selected" : "") + '>전체 (' + sortedPresetCatalog().length + "종)</option>" +
+            companies.map(c => '<option value="' + esc(c) + '"' + (onbState.company === c ? " selected" : "") + ">" + esc(c) + "</option>").join("") +
+          '</select>' +
+          '<input class="small-input onb-search" id="onbPresetSearch" type="text" autocomplete="off" placeholder="회사·프리셋 검색" value="' + esc(onbState.query) + '" />' +
+        '</div>' +
+        '<div class="onb-preset-list" id="onbPresetList">' + onbPresetRowsHtml() + '</div>' +
+        '<div class="onb-nav-row">' +
+          '<button class="onb-prev" id="onbPrev" type="button">이전</button>' +
+          '<button class="onb-start onb-next" id="onbNext" type="button">' + (mode === "shift" ? "다음 · 내 조 선택" : "‘" + esc(appModeLabel(mode)) + "’ 모드로 시작하기") + '</button>' +
+        '</div>';
+    } else {
+      const p = onbPickedPreset();
+      const names = p.teamNames;
+      const selIdx = onbPickedTeamIndex();
+      let teamHtml = "";
+      for (let i = 0; i < names.length; i += 3) {
+        teamHtml += '<div class="onb-team-row">' + names.slice(i, i + 3).map((n, j) => {
+          const idx = i + j;
+          return '<button class="onb-team-btn' + (idx === selIdx ? " sel" : "") + '" type="button" data-onb-team="' + idx + '" aria-pressed="' + (idx === selIdx ? "true" : "false") + '">' + esc(n) + "</button>";
+        }).join("") + "</div>";
+      }
+      inner =
+        '<div class="onb-head-row"><div class="onb-eyebrow">' + esc(eyebrow) + '</div>' + onbCloseBtnHtml() + '</div>' +
+        '<div class="onb-title" id="onbTitle">내 조를 골라 주세요</div>' +
+        '<div class="onb-desc">' + esc((p.company ? p.company + " · " : "") + p.shortName + " · " + p.teamNames.length + "개 조 중 내 조를 고르면 달력에 오늘 근무가 바로 표시돼요. 언제든 설정에서 바꿀 수 있어요.") + '</div>' +
+        '<div class="onb-team-grid" id="onbTeamGrid">' + teamHtml + '</div>' +
+        '<div class="onb-anchor-note">기준일 ' + esc(p.anchorDate) + ' · 패턴 ' + esc(p.pattern.join(" ")) + '</div>' +
+        '<div class="onb-nav-row">' +
+          '<button class="onb-prev" id="onbPrev" type="button">이전</button>' +
+          '<button class="onb-start onb-next" id="onbFinish" type="button">‘' + esc(names[selIdx]) + '’ · 시작하기</button>' +
+        '</div>';
+    }
+    el.innerHTML = '<div class="onb-inner">' + inner + "</div>";
+    bindOnboardingEvents();
+  }
+  function bindOnboardingEvents() {
+    const el = $("onboarding");
+    if (!el) return;
+    if ($("onbClose")) $("onbClose").addEventListener("click", dismissOnboarding);
+    el.querySelectorAll("[data-onb-mode]").forEach(btn => btn.addEventListener("click", () => {
+      onbState.mode = btn.getAttribute("data-onb-mode");
+      onboardingSelected = onbState.mode;
+      // v1.41 회귀: 모드 카드 선택은 DOM 클래스만 즉시 갱신(같은 단계 유지) + 시작 버튼 문구 변경
+      el.querySelectorAll("[data-onb-mode]").forEach(b => {
+        const sel = b.getAttribute("data-onb-mode") === onbState.mode;
+        b.classList.toggle("sel", sel);
+        b.setAttribute("aria-pressed", sel ? "true" : "false");
+      });
+      const st = $("onbStart");
+      if (st) st.textContent = "‘" + appModeLabel(onbState.mode) + "’ 모드로 시작하기";
+      const eb = el.querySelector(".onb-eyebrow");
+      if (eb) eb.textContent = "제이달력 시작하기 · 1/" + onbStepCount() + " 단계";
+    }));
+    if ($("onbStart")) $("onbStart").addEventListener("click", () => {
+      if (onbState.mode === "general") completeFirstRunOnboarding("general", onbState.presetId, onbState.teamIndex);
+      else { onbState.step = 1; renderOnboarding(); }
+    });
+    if ($("onbSkip")) $("onbSkip").addEventListener("click", () => { completeFirstRunOnboarding("general", onbState.presetId, onbState.teamIndex); });
+    if ($("onbPrev")) $("onbPrev").addEventListener("click", () => { onbState.step = Math.max(0, onbState.step - 1); renderOnboarding(); });
+    if ($("onbNext")) $("onbNext").addEventListener("click", () => {
+      if (onbState.mode === "shift") { onbState.step = 2; renderOnboarding(); }
+      else completeFirstRunOnboarding(onbState.mode, onbState.presetId, onbState.teamIndex);
+    });
+    if ($("onbFinish")) $("onbFinish").addEventListener("click", () => { completeFirstRunOnboarding(onbState.mode, onbState.presetId, onbPickedTeamIndex()); });
+    if ($("onbCompanySel")) $("onbCompanySel").addEventListener("change", e => {
+      onbState.company = e.target.value || "__all__";
+      const list = $("onbPresetList"); if (list) list.innerHTML = onbPresetRowsHtml();
+      bindOnbPresetListEvents();
+    });
+    if ($("onbPresetSearch")) $("onbPresetSearch").addEventListener("input", e => {
+      onbState.query = e.target.value;
+      const list = $("onbPresetList"); if (list) list.innerHTML = onbPresetRowsHtml();
+      bindOnbPresetListEvents();
+    });
+    bindOnbPresetListEvents();
+    el.querySelectorAll("[data-onb-team]").forEach(btn => btn.addEventListener("click", () => {
+      onbState.teamIndex = Number(btn.getAttribute("data-onb-team")) || 0;
+      renderOnboarding();
+    }));
+  }
+  function bindOnbPresetListEvents() {
+    const list = $("onbPresetList");
+    if (!list) return;
+    list.querySelectorAll("[data-onb-preset]").forEach(btn => btn.addEventListener("click", () => {
+      onbState.presetId = btn.getAttribute("data-onb-preset");
+      onbState.teamIndex = 0;
+      renderOnboarding();
+    }));
+  }
+  function completeFirstRunOnboarding(mode, presetId, teamIndex) {
+    if (APP_MODE_KEYS.indexOf(mode) < 0) mode = "general";
+    state.appMode = mode;
+    if (mode !== "general") {
+      const p = presetById(presetId || state.presetId || PRESET_ID);
+      state.presetId = p.id;
+      state.teamIndex = clamp(Number(teamIndex) || 0, 0, Math.max(0, (p.teamNames.length || 1) - 1));
+      if (!p.custom) state.attendanceDisplay = !!p.attendanceDefault;
+    }
+    markOnboardingDone();
+    appModeOnboardingPending = false;
+    onboardingFromSettings = false;
+    save();
+    closeOnboarding();
+    renderAll();
+    if (mode === "general") showToast("‘일상 달력’ 모드로 시작합니다 · 설정에서 언제든 바꿀 수 있어요");
+    else showToast("‘" + appModeLabel(mode) + "’ · " + presetTitle() + " " + teamNames()[state.teamIndex] + "로 시작합니다");
+  }
+  function openOnboarding(fromSettings) {
+    const el = $("onboarding");
+    if (!el) return;
+    onboardingFromSettings = !!fromSettings;
+    onbState = { step: 0, mode: "general", presetId: (activePreset() ? activePreset().id : PRESET_ID), teamIndex: state.teamIndex, company: "__all__", query: "" };
+    onboardingSelected = "general";
+    el.classList.remove("hidden");
+    renderOnboarding();
+  }
+  function reopenOnboarding() { onboardingFromSettings = true; openOnboarding(true); }
+  function dismissOnboarding() { onboardingFromSettings = false; closeOnboarding(); renderAll(); }
+  function closeOnboarding() {
+    const el = $("onboarding");
+    if (!el) return;
+    el.classList.add("hidden");
+    el.innerHTML = "";
+  }
+  function onboardingOpen() { const el = $("onboarding"); return !!el && !el.classList.contains("hidden"); }
+  function renderOnboardingSelection() {
+    const el = $("onboarding");
+    if (!el) return;
+    el.querySelectorAll("[data-onb-mode]").forEach(btn => {
+      const sel = btn.getAttribute("data-onb-mode") === onboardingSelected;
+      btn.classList.toggle("sel", sel);
+      btn.setAttribute("aria-pressed", sel ? "true" : "false");
+    });
+    const st = $("onbStart");
+    if (st) st.textContent = "‘" + appModeLabel(onboardingSelected) + "’ 모드로 시작하기";
+  }
+
 
   // ───────────────────────── 시작 ─────────────────────────
   loadState();
@@ -11048,6 +12930,21 @@
     getSettingsGroup: () => settingsGroup, setSettingsGroup: (g) => { settingsGroup = g; },
     getPresetCustomUi: () => presetCustomUi ? JSON.parse(JSON.stringify(presetCustomUi)) : null,
     allPresets, savedPresetById, applyPresetById, presetById, presetExists,
+    // v1.57~v1.62 검증용 공개 API
+    fullShiftName, isAlarmMemoLine, memoFontPxForLine,
+    applyAdSlotUi, backupStatusLines, loadBackupStatus, recordLocalBackupSuccess, recordBackupFailure, formatBackupEpoch, BACKUP_STATUS_KEY,
+    BACKUP_KIND_LOCAL_JSON, BACKUP_KIND_DRIVE_AUTO, BACKUP_KIND_DRIVE_MANUAL, backupKindLabel,
+    ERROR_REPORT_EMAIL, errorReportSubject, errorReportBody, errorReportDeviceInfo, buildErrorReportUrl, openErrorReportMail,
+    openDatePicker, closeDatePicker,
+    upcomingMemoAlarms, addMemoAlarmAt, removeMemoAlarmAt, memoAlarmDateTime, memoAlarmSetBoxHtml,
+    getAlarmUi: () => JSON.parse(JSON.stringify(alarmUi)), setAlarmUi: (o) => { alarmUi = Object.assign({ date: null, time: "", label: "", editing: null }, o || {}); },
+    salaryEvidenceHtml, getPayEvOpen: () => payEvOpen, setPayEvOpen: (v) => { payEvOpen = !!v; },
+    onboardingV158Done, markOnboardingDone, ONB_DONE_KEY, isOnboardingFromSettings: () => onboardingFromSettings,
+    reopenOnboarding, dismissOnboarding, completeFirstRunOnboarding, getOnbState: () => JSON.parse(JSON.stringify(onbState)),
+    settingsAlarmGroupsEnabledCount,
+    getSettingsGroups: () => SETTINGS_GROUPS.slice(),
+    getAdBannerSlot: () => !!state.adBannerSlot,
+    getDayDraft: () => dayDraft ? JSON.parse(JSON.stringify(dayDraft)) : null,
   };
 })();
 </script>

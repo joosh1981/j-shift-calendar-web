@@ -1,7 +1,7 @@
 {
-  "name": "제이달력 — LG디스플레이 5조 3교대 (v1.56)",
-  "short_name": "제이달력 (v1.56)",
-  "description": "LG디스플레이 5조 3교대 근무표 · 전체 조 · 급여 · 통계 · 메모 · 근태 요약 (v1.56)",
+  "name": "제이달력 — LG디스플레이 5조 3교대 (v1.62)",
+  "short_name": "제이달력 (v1.62)",
+  "description": "LG디스플레이 5조 3교대 근무표 · 전체 조 · 급여 · 통계 · 메모 · 근태 요약 (v1.62)",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F8FAFC",
