@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.62</title>
+<title>제이달력 v1.67</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -1204,6 +1204,37 @@
   .dp-foot { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 8px 12px 12px; }
   .dp-cancel { border: none; background: transparent; color: #475569; font-size: 13px; font-weight: 700; padding: 8px 12px; cursor: pointer; }
   .dp-pick { border: none; background: #EA580C; color: #FFFFFF; border-radius: 10px; padding: 8px 18px; font-size: 13px; font-weight: 800; cursor: pointer; }
+
+  /* ═══════════════════════ v1.63 ~ v1.67: 설정 맨 아래 `위치 알림` 메뉴 · 비좌표 장소 / 위치 알림 목록 · 편집 폼 · 삭제 확인 다이얼로그 ═══════════════════════ */
+  .set-place-card { display: flex; align-items: center; gap: 8px; width: 100%; border: 1px solid var(--line); background: #F8FAFC; border-radius: 12px; padding: 9px 10px; margin-top: 6px; cursor: pointer; text-align: left; }
+  .set-place-card:active { background: #FFF7ED; }
+  .place-ios-note { margin-top: 2px; padding: 8px 10px; border-radius: 10px; background: #F1F5F9; color: #475569; font-size: 11px; line-height: 1.4; }
+  .place-count { font-size: 10.5px; font-weight: 700; color: var(--sub); }
+  .place-sel { flex: 1 1 auto; min-width: 0; width: auto; height: 34px; padding: 0 8px; font-size: 12.5px; }
+  .place-edit-form { border-color: #FDBA74; background: #FFFBF5; }
+  .place-list, .place-rem-list { display: flex; flex-direction: column; gap: 4px; }
+  .place-card { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 5px 6px; min-width: 0; }
+  .place-card-col { flex: 1 1 auto; min-width: 0; }
+  .place-card-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .place-name { font-size: 12.5px; font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .place-kind-badge { flex: 0 0 auto; font-size: 9.5px; font-weight: 700; color: #1D4ED8; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 999px; padding: 1px 5px; white-space: nowrap; }
+  .place-meta { font-size: 10px; line-height: 1.35; color: var(--sub); margin-top: 1px; word-break: break-all; }
+  .place-memo { font-size: 10px; line-height: 1.35; color: var(--muted); margin-top: 1px; word-break: break-all; }
+  .place-card .btn-xs, .place-rem-card .btn-xs { height: 26px; padding: 0 8px; font-size: 10.5px; }
+  .place-rem-card { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 10px; background: #FFFFFF; padding: 5px 6px; min-width: 0; }
+  .place-rem-col { flex: 1 1 auto; min-width: 0; }
+  .place-rem-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .place-rem-place { font-size: 12px; font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .place-rem-badge { flex: 0 0 auto; font-size: 9.5px; font-weight: 700; color: #C2410C; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 999px; padding: 1px 5px; white-space: nowrap; }
+  .place-rem-dt { font-size: 11px; line-height: 1.3; font-weight: 700; color: var(--text); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .place-rem-label { font-size: 10.5px; line-height: 1.3; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .place-del-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .place-del-card { width: 100%; max-width: 340px; background: #FFFFFF; border-radius: 18px; padding: 16px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22); }
+  .place-del-title { font-size: 15px; font-weight: 800; color: #0F172A; }
+  .place-del-msg { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: #475569; }
+  .place-del-btns { display: flex; gap: 6px; margin-top: 12px; }
+  .place-del-btns .btn-xs { flex: 1 1 auto; height: 36px; font-size: 12.5px; }
+  .place-del-ok { color: var(--holiday) !important; border-color: #FECACA !important; }
 </style>
 </head>
 <body>
@@ -1293,12 +1324,12 @@
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.62 — 제이달력 안드로이드 v1.62 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
+   제이달력 웹 v1.67 — 제이달력 안드로이드 v1.67 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.62";
+  const APP_VERSION = "1.67";
   const APP_ID = "com.jei.lgdshift";
 
   // ───────────────────────── v1.41~v1.43: 앱 모드 3종 (SHIFT / DAYTIME / GENERAL) ─────────────────────────
@@ -1509,6 +1540,10 @@
       attendanceStartDay: 20,
       attendanceItems: null,
       adBannerSlot: false,
+      // v1.64~v1.67: 비좌표 장소 · 위치 알림 · 방문 기록 (안드로이드 v1.67 스키마 하위 호환 · 위·경도 좌표 없음)
+      places: [],
+      placeReminders: [],
+      placeVisits: [],
       remoteData: { current: null, previous: null, appliedAt: "" }
     };
   }
@@ -1730,6 +1765,10 @@
       const okRemote = o => (o && typeof o === "object" && Number(o.schema) === 1 && typeof o.version === "string") ? o : null;
       out.remoteData = { current: okRemote(src.remoteData.current), previous: okRemote(src.remoteData.previous), appliedAt: String(src.remoteData.appliedAt || "") };
     }
+    // v1.64~v1.67: 비좌표 장소 · 위치 알림 · 방문 기록 (allow-list 정리 — 위·경도 좌표 필드는 통과 0건 · repeatMode 없으면 once 하위 호환)
+    out.places = sanitizePlaces(src.places);
+    out.placeReminders = sanitizePlaceReminders(src.placeReminders);
+    out.placeVisits = sanitizePlaceVisits(src.placeVisits);
     return out;
   }
 
@@ -2908,7 +2947,7 @@
       "v1.55 근태 항목 설정 = 날짜 상세 [항목 설정]에서 기본 6개 항목의 이름·단위(분 10 / 시간 0.5 / 일 1)·숨김을 바꾸고, 커스텀 항목(최대 6개)을 추가할 수 있습니다. 커스텀 항목은 수동 입력값만 사용하며 단위는 항목 설정·통계 상세에만 표시되고, 하단 요약표·PNG·달력 칸에는 숫자만 표시됩니다. 커스텀 칩은 근무일/휴무일 구분대로 근무일·휴무일 합계에 더해집니다.",
       "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
-    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.62)\n" + crits.map(c => "· " + c).join("\n");
+    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.67)\n" + crits.map(c => "· " + c).join("\n");
     h += '<div class="note-muted" style="margin-top:4px;display:flex;align-items:center;gap:6px"><span style="flex:1 1 auto">근태 계산 기준은 [설명]에서 확인할 수 있어요</span><span class="help-pill" data-stats-help="crit">설명</span></div>';
 
     // 4) 이번 달 타일 (v1.41: DAYTIME 은 주/휴)
@@ -3819,7 +3858,7 @@
     $("sheet").classList.add("share-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.62과 JSON 백업 호환</div></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.67과 JSON 백업 호환</div></div>' +
       '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="setbox bk-opt-box share-bk-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목</div>' + backupOptsRowsHtml("share") + "</div>" +
       '<div class="btn-row share-json-btns" style="flex-direction:column">' +
@@ -4209,6 +4248,10 @@
     // v1.24 3번: 내보내기 JSON 백업에서 joinDate 제외 (아래 opts.joinDate=true 내부 전용)
     if (inc.joinDate) root.joinDate = state.joinDate;
     root.holidayCache = state.holidayCache ? Object.assign({}, state.holidayCache) : null;
+    // v1.64~v1.67: 비좌표 장소 · 위치 알림 · 방문 기록 pass-through (allow-list → 내보내기 좌표 0건 · repeatMode/completed/completedAt/lastFiredDate 등 그대로 보존)
+    root.places = sanitizePlaces(state.places);
+    root.placeReminders = sanitizePlaceReminders(state.placeReminders);
+    root.placeVisits = sanitizePlaceVisits(state.placeVisits);
     return root;
   }
   function exportJsonString(opts) { return JSON.stringify(buildBackupObject(opts), null, 2); }
@@ -5035,7 +5078,8 @@
     "calendarEventIds", "preset", "presetId", "teamIndex", "attendanceDisplay", "overrideLabels", "companyHolidays",
     "extraHolidays", "calendarImportedEventIds", "shiftAlarmGroups", "shiftAlarmManualOffUsesRestGroup", "joinDate",
     "team", "monthMemos", "appMode",
-    "attendanceStartDay", "savedPresets", "customChips", "customOverrides", "attendanceItems"
+    "attendanceStartDay", "savedPresets", "customChips", "customOverrides", "attendanceItems",
+    "places", "placeReminders", "placeVisits"
   ];
 
   // v1.25: 백업 루트에서 날짜별 메모 알람 세트를 모아 정규화한다 — 새 memoAlarmEntries 우선 + 구버전 memoAlarmTimes · memoTimes 합침.
@@ -5355,6 +5399,10 @@
     if (Object.prototype.hasOwnProperty.call(root, "attendanceStartDay") && root.attendanceStartDay != null) next.attendanceStartDay = sanitizeAttendanceStartDay(root.attendanceStartDay);
     // v1.57 1번: 광고 배너 슬롯(선택 필드) — 구버전(v1.56 이하) 백업에 없으면 기본 OFF
     next.adBannerSlot = root.adBannerSlot === true;
+    // v1.64~v1.67: 비좌표 장소 · 위치 알림 · 방문 기록 (백업에 배열이 있을 때만 교체 · allow-list 로 좌표 필드 제거)
+    if (Array.isArray(root.places)) next.places = sanitizePlaces(root.places);
+    if (Array.isArray(root.placeReminders)) next.placeReminders = sanitizePlaceReminders(root.placeReminders);
+    if (Array.isArray(root.placeVisits)) next.placeVisits = sanitizePlaceVisits(root.placeVisits);
     // v1.41: 앱 모드(선택 필드) — 백업에 appMode 가 있으면 그 모드, 없으면(v1.40 이하 백업) SHIFT 기본 (병합은 현재 모드 유지)
     next.appMode = APP_MODE_KEYS.indexOf(root.appMode) >= 0 ? root.appMode : "shift";
     return next;
@@ -5607,6 +5655,22 @@
     if (!cur.joinDate && isValidDateKey(root.joinDate)) {
       cur.joinDate = String(root.joinDate).trim(); bump("joinDate");
     }
+    // v1.64~v1.67: 비좌표 장소 · 위치 알림 · 방문 기록 — id 기준 없는 항목만 추가(병합) · allow-list 로 좌표 필드 제거
+    if (Array.isArray(root.places)) {
+      const curPlaceIds = (cur.places || []).map(p => p.id);
+      const addPlaces = sanitizePlaces(root.places).filter(p => curPlaceIds.indexOf(p.id) < 0);
+      if (addPlaces.length) { cur.places = sanitizePlaces((cur.places || []).concat(addPlaces)); for (const p of addPlaces) bump("places"); }
+    }
+    if (Array.isArray(root.placeReminders)) {
+      const curRemIds = (cur.placeReminders || []).map(r => r.id);
+      const addRems = sanitizePlaceReminders(root.placeReminders).filter(r => curRemIds.indexOf(r.id) < 0);
+      if (addRems.length) { cur.placeReminders = sanitizePlaceReminders((cur.placeReminders || []).concat(addRems)); for (const r of addRems) bump("placeReminders"); }
+    }
+    if (Array.isArray(root.placeVisits)) {
+      const curVisitIds = (cur.placeVisits || []).map(v => v.id);
+      const addVisits = sanitizePlaceVisits(root.placeVisits).filter(v => curVisitIds.indexOf(v.id) < 0);
+      if (addVisits.length) { cur.placeVisits = sanitizePlaceVisits((cur.placeVisits || []).concat(addVisits)); for (const v of addVisits) bump("placeVisits"); }
+    }
     // 팀(teamIndex)·기본 연차 수(annualBase)·배율(teamsScale)·근태 표시(attendanceDisplay)·gpsSettings·
     // shiftAlarmManualOffUsesRestGroup 등은 병합 시 항상 기존 값 유지한다.
     return added;
@@ -5645,7 +5709,9 @@
       monthlyMemoCount: Object.keys(state.monthlyMemos).length,
       memoAlarmDayCount: Object.keys(state.memoAlarmEntries).length,
       gpsRecordCount: Object.keys(state.gpsRecords).length,
-      companyHolidayCount: state.companyHolidays.length
+      companyHolidayCount: state.companyHolidays.length,
+      placeCount: (state.places || []).length,
+      placeReminderCount: (state.placeReminders || []).length
     };
   }
 
@@ -5782,9 +5848,9 @@
   const SALARY_KEYS = { vault: "j_salary_vault_v1", schema: "j_salary_vault_schema", savedAt: "j_salary_vault_saved_at" };
   const SALARY_SCHEMA = "jshift.salary.vault";
   const SALARY_SCHEMA_VERSION = 1;
-  const SALARY_VAULT_APP_VERSION = "1.62";
+  const SALARY_VAULT_APP_VERSION = "1.67";
   const SALARY_SCHEMA_LABEL = "jshift.salary.vault/1";
-  const SALARY_APP_TITLE = "1.62";
+  const SALARY_APP_TITLE = "1.67";
 
   // ── v1.40: 간이세액표 파서 (SimplifiedTaxTable.kt 1:1) ──
   const TaxTable = (function () {
@@ -9961,9 +10027,9 @@
       '<div class="cp-pattern-info" id="cpPatternInfo">' + (pattern.length ? (pattern.length + "일 주기 · " + esc(pattern.join("")) + " · 근무 코드 " + (workCodes.length ? workCodes.join(" ") : "없음")) : "패턴을 입력해 주세요 (예: 전전전전 휴휴)") + '</div>' +
       '<div class="cp-lbl">근무 시각 — 숫자만 입력해도 자동 변환 (19000700 → 19:00~07:00)</div>' +
       '<div id="cpTimesWrap">' + (workCodes.length ? workCodes.map(code =>
-        '<div class="row-between" style="margin-top:3px"><span class="cp-lbl cp-code">' + code + '</span><input class="small-input cp-time" id="cpTime_' + code + '" data-cp-time="' + code + '" type="text" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="' + defaultPresetTimeFor(code).label + '" value="' + esc(u.times[code] || defaultPresetTimeFor(code).label) + '" style="flex:1 1 auto" /></div>'
+        '<div class="row-between" style="margin-top:3px"><span class="cp-lbl cp-code">' + code + '</span><input class="small-input cp-time" id="cpTime_' + code + '" data-cp-time="' + code + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + defaultPresetTimeFor(code).label + '" value="' + esc(u.times[code] || defaultPresetTimeFor(code).label) + '" style="flex:1 1 auto" /></div>'
       ).join("") : '<div class="note-small" style="margin-top:0">근무 코드(전·후·야·주)가 들어가면 시각 입력칸이 나타납니다.</div>') + "</div>" +
-      '<div class="row-between" style="margin-top:4px"><span class="cp-lbl">기준일</span><input class="small-input cp-anchor" id="cpAnchor" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="2026-12-06" value="' + esc(u.anchor || "") + '" style="flex:1 1 auto" /></div>' +
+      '<div class="row-between" style="margin-top:4px"><span class="cp-lbl">기준일</span><input class="small-input cp-anchor" id="cpAnchor" type="text" inputmode="numeric" autocomplete="off" placeholder="2026-12-06" value="' + esc(u.anchor || "") + '" style="flex:1 1 auto" /></div>' +
       '<div class="note-small">근무 시각·기준일은 숫자만 입력해도 자동 변환됩니다 (19000700 → 19:00~07:00 · 20261206 → 2026-12-06).</div>';
     if (u.pendingOverwriteId) {
       const dup = savedPresetById(u.pendingOverwriteId);
@@ -10051,14 +10117,14 @@
       const have = Array.from(wrap.querySelectorAll("[data-cp-time]")).map(x => x.getAttribute("data-cp-time"));
       if (have.join(",") !== workCodes.join(",")) {
         wrap.innerHTML = workCodes.length ? workCodes.map(code =>
-          '<div class="row-between" style="margin-top:3px"><span class="cp-lbl cp-code">' + code + '</span><input class="small-input cp-time" id="cpTime_' + code + '" data-cp-time="' + code + '" type="text" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="' + defaultPresetTimeFor(code).label + '" value="' + esc(u.times[code] || defaultPresetTimeFor(code).label) + '" style="flex:1 1 auto" /></div>'
+          '<div class="row-between" style="margin-top:3px"><span class="cp-lbl cp-code">' + code + '</span><input class="small-input cp-time" id="cpTime_' + code + '" data-cp-time="' + code + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + defaultPresetTimeFor(code).label + '" value="' + esc(u.times[code] || defaultPresetTimeFor(code).label) + '" style="flex:1 1 auto" /></div>'
         ).join("") : '<div class="note-small" style="margin-top:0">근무 코드(전·후·야·주)가 들어가면 시각 입력칸이 나타납니다.</div>';
         bindCustomPresetTimes();
       }
     });
     bindCustomPresetTimes();
     const an = $("cpAnchor");
-    if (an) an.addEventListener("input", e => { const f2 = formatDateInput(e.target.value); e.target.value = f2; u.anchor = f2; });
+    if (an) bindDateTimeInput(an, "date", f2 => { u.anchor = f2; });
     if ($("cpSave")) $("cpSave").addEventListener("click", () => submitCustomPreset(null));
     if ($("cpCancel")) $("cpCancel").addEventListener("click", () => { presetCustomUi = null; openSettingsSheet(); });
     if ($("cpNewBtn")) $("cpNewBtn").addEventListener("click", () => { presetCustomUi = null; openCustomPresetEditor(null); presetCustomUi.name = "직접 입력"; showToast("새 프리셋으로 작성합니다 · 회사명·프리셋 이름을 확인해 주세요"); });
@@ -10069,12 +10135,8 @@
     const u = presetCustomUi;
     if (!u) return;
     document.querySelectorAll("#customPresetForm [data-cp-time]").forEach(inp => {
-      inp.addEventListener("input", e => {
-        const code = e.target.getAttribute("data-cp-time");
-        const f = formatTimeRangeInput(e.target.value);
-        e.target.value = f;
-        u.times[code] = f;
-      });
+      // v1.63: 커서 보존 포맷터 — 커서 앞 숫자 개수(digitsBeforeCursor)로 포맷 뒤 커서 위치를 다시 잡는다 (selectionStart/selectionEnd 보존)
+      bindDateTimeInput(inp, "timeRange", f => { const code = inp.getAttribute("data-cp-time"); u.times[code] = f; });
     });
   }
 
@@ -11829,7 +11891,7 @@
   }
 
   function openSettingsSheet() {
-    if (currentSheet !== "settings") { settingsFold = { shift: false, join: false, annual: false, holiday: false, iphone: false, backup: false, data: false }; settingsGroup = null; }
+    if (currentSheet !== "settings") { settingsFold = { shift: false, join: false, annual: false, holiday: false, iphone: false, backup: false, data: false }; settingsGroup = null; resetPlaceUi(); }
     if (settingsGroup && !settingsGroupVisible(settingsGroup)) settingsGroup = null;
     const keepScrollTop = (currentSheet === "settings" && $("sheet")) ? $("sheet").scrollTop : 0;
     const mode = appModeKey();
@@ -11948,7 +12010,7 @@
 
     const joinSummary = state.joinDate ? ("입사일 " + state.joinDate + (tenureNow ? " · " + tenureNow : "")) : "미설정 · 펼쳐서 입사일 입력";
     const joinBodyHtml =
-      '<div class="row-between"><input class="small-input" id="setJoinDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" style="flex:1 1 auto" value="' + esc(state.joinDate) + '" />' +
+      '<div class="row-between"><input class="small-input" id="setJoinDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" style="flex:1 1 auto" value="' + esc(state.joinDate) + '" />' +
       '<button class="btn-xs" id="setJoinDatePick" type="button" aria-label="입사일 날짜 선택" style="height:38px">📅 날짜 선택</button></div>' +
       '<div class="row-between" style="margin-top:4px"><button class="btn-xs primary" id="setJoinSave" style="flex:1 1 auto">저장</button><button class="btn-xs clear" id="setJoinClear" style="flex:1 1 auto">비우기</button></div>' +
       '<div class="note-small">' + (tenureNow ? "현재: " + esc(tenureNow) : "입사일을 입력하면 달력 상단에 ‘근속 X년 X개월 · XXXX일째’가 표시됩니다 (입사일 당일 = 1일째 · 미래 날짜는 숨김).") + "</div>";
@@ -12019,6 +12081,7 @@
       if (settingsGroup === "pay") return salaryLinkBoxHtml + holidayBoxHtml;
       if (settingsGroup === "link") return shareLinkBoxHtml + backupStatusBoxHtml + backupFoldHtml + iphoneFoldHtml;
       if (settingsGroup === "data") return remoteBoxHtml + adSlotBoxHtml + appInfoBoxHtml + dataFoldHtml;
+      if (settingsGroup === "place") return placeAlertDetailHtml();
       return "";
     })() : "";
 
@@ -12030,11 +12093,11 @@
           '<span class="sg-col"><span class="sg-title">' + esc(g.title) + '</span><span class="sg-sum">' + esc(settingsGroupSummary(g.key)) + '</span></span>' +
           '<span class="sg-arrow">›</span>' +
         '</button>'
-      ).join("") + '<div class="set-group-foot">항목을 누르면 상세 설정으로 이동합니다 · 앱 모드는 위에서 바로 바꿀 수 있습니다.</div>';
+      ).join("") + placeMenuCardHtml() + '<div class="set-group-foot">항목을 누르면 상세 설정으로 이동합니다 · 앱 모드는 위에서 바로 바꿀 수 있습니다.</div>';
     } else {
-      const g = SETTINGS_GROUPS.find(x => x.key === settingsGroup);
+      const g = SETTINGS_GROUPS.find(x => x.key === settingsGroup) || { no: "", title: "위치 알림" };
       groupsHtml = '<div class="set-group-head"><button class="nav-back-btn" id="setBackBtn" type="button" aria-label="뒤로가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.4 4.3 8.6 12l6.8 7.7"/></svg></button>' +
-        '<div class="set-group-title">' + esc(g.no + " " + g.title) + '</div></div>' + groupDetail;
+        '<div class="set-group-title">' + esc(g.no ? (g.no + " " + g.title) : g.title) + '</div></div>' + groupDetail;
     }
 
     $("sheet").classList.remove("fill", "ds-sheet", "share-sheet");
@@ -12049,6 +12112,8 @@
     openSheet("settings");
     $("sheet").classList.add("set-sheet");
     $("sheet").scrollTop = keepScrollTop;
+    // v1.63: 날짜 · 시간대 입력칸은 다시 그린 뒤에도 커서를 글자 끝으로 동기화 (DatePicker 선택 등)
+    syncDateTimeInputCursors();
     if (settingsGroup === "work" && mode === "shift" && settingsFold.shift) bindPresetPickerEvents();
     bindBackupOpts("set");
     $("sheet").querySelectorAll("[data-app-mode]").forEach(btn => btn.addEventListener("click", () => {
@@ -12059,10 +12124,11 @@
     }));
     $("sheet").querySelectorAll("[data-set-group]").forEach(btn => btn.addEventListener("click", () => {
       settingsGroup = btn.getAttribute("data-set-group");
+      resetPlaceUi();
       openSettingsSheet();
       const el = $("sheet"); if (el) el.scrollTop = 0;
     }));
-    if ($("setBackBtn")) $("setBackBtn").addEventListener("click", () => { settingsGroup = null; openSettingsSheet(); const el = $("sheet"); if (el) el.scrollTop = 0; });
+    if ($("setBackBtn")) $("setBackBtn").addEventListener("click", () => { settingsGroup = null; resetPlaceUi(); openSettingsSheet(); const el = $("sheet"); if (el) el.scrollTop = 0; });
     $("sheet").querySelectorAll("[data-fold-toggle]").forEach(btn => btn.addEventListener("click", () => {
       const k = btn.getAttribute("data-fold-toggle");
       settingsFold[k] = !settingsFold[k];
@@ -12099,6 +12165,7 @@
       state.joinDate = raw; save(); renderAll(); openSettingsSheet();
       showToast("입사일을 " + raw + "(으)로 저장했습니다 · 달력 상단에 근속년수가 표시됩니다");
     });
+    if ($("setJoinDate")) bindDateTimeInput($("setJoinDate"), "date");
     if ($("setJoinClear")) $("setJoinClear").addEventListener("click", () => { state.joinDate = ""; save(); renderAll(); openSettingsSheet(); showToast("입사일을 비웠습니다 · 달력에서 근속년수 표시를 숨깁니다"); });
     if ($("setAnnualSave")) $("setAnnualSave").addEventListener("click", () => {
       const v = Number($("setAnnualBase").value);
@@ -12129,6 +12196,7 @@
     });
     if ($("setErrorReportBtn")) $("setErrorReportBtn").addEventListener("click", () => { openErrorReportMail(); });
     bindAlarmSettingsEvents();
+    bindPlaceAlertEvents();
     if ($("chAdd")) $("chAdd").addEventListener("click", () => {
       const dk = companyHolidayDateDraft;
       if (!isValidDateKey(dk)) { showToast("날짜를 선택해 주세요"); return; }
@@ -12841,6 +12909,560 @@
   }
 
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v1.63 ~ v1.67 동기화 블록 (안드로이드 v1.63 ~ v1.67 · 웹 해당 기능 전부)
+  //   · v1.63: 날짜(YYYY-MM-DD) · 시간대(HH:mm~HH:mm) 입력 커서 점프 버그 수정 —
+  //            TimeInput.kt formatDateValue / formatTimeRangeValue (digitsBeforeCursor / cursorAfterDigits) 이식
+  //   · v1.64~v1.67: 비좌표 장소 · 위치 알림 · 방문 기록 스키마 하위 호환 (위·경도 좌표 절대 미포함)
+  //            설정 맨 아래(④ 화면 · 데이터 아래) `위치 알림` 메뉴 · iOS Safari PWA 제약 안내 1줄 ·
+  //            장소 / 위치 알림 목록 보기·편집(`수정` + `삭제` 버튼 · 기존 id 유지 · `1회만` / `매일 반복` ·
+  //            장소 삭제 시 연결된 위치 알림 함께 삭제 확인 다이얼로그)
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // ───────────────────────── v1.63: 날짜 · 시간대 입력 커서 보존 포맷터 (TimeInput.kt 이식) ─────────────────────────
+  function tiIsDigitChar(ch) { return ch >= "0" && ch <= "9"; }
+  /** v1.63: 커서 위치(selectionStart) 앞에 있는 숫자 개수 — 커서 매핑의 기준 */
+  function tiDigitsBeforeCursor(text, cursor) {
+    const s = String(text == null ? "" : text);
+    const end = Math.max(0, Math.min(s.length, Number(cursor) || 0));
+    let n = 0;
+    for (let i = 0; i < end; i++) if (tiIsDigitChar(s.charAt(i))) n++;
+    return n;
+  }
+  /** v1.63: 포맷된 문자열에서 n번째 숫자 바로 뒤(이어지는 구분자 포함)의 커서 위치 */
+  function tiCursorAfterDigits(formatted, digits) {
+    const s = String(formatted == null ? "" : formatted);
+    if (!(digits > 0)) return 0;
+    let seen = 0;
+    for (let i = 0; i < s.length; i++) {
+      if (tiIsDigitChar(s.charAt(i))) {
+        seen++;
+        if (seen === digits) {
+          let pos = i + 1;
+          while (pos < s.length && !tiIsDigitChar(s.charAt(pos))) pos++;
+          return pos;
+        }
+      }
+    }
+    return s.length;
+  }
+  /** v1.63: YYYY-MM-DD 입력칸 포맷터 — 20261204 → 2026-12-04 · 커서 보존 · 이미 같은 글자면 그대로(멱등) */
+  function formatDateValue(text, cursor) {
+    const raw = String(text == null ? "" : text);
+    const cur = (cursor == null || cursor === "" || !isFinite(Number(cursor))) ? raw.length : Math.max(0, Math.min(raw.length, Number(cursor)));
+    const formatted = formatDateInput(raw);
+    if (formatted === raw) return { text: raw, cursor: cur, changed: false };
+    return { text: formatted, cursor: tiCursorAfterDigits(formatted, tiDigitsBeforeCursor(raw, cur)), changed: true };
+  }
+  /** v1.63: HH:mm~HH:mm 입력칸 포맷터 — 19000700 → 19:00~07:00 · 커서 보존 · 이미 같은 글자면 그대로(멱등) */
+  function formatTimeRangeValue(text, cursor) {
+    const raw = String(text == null ? "" : text);
+    const cur = (cursor == null || cursor === "" || !isFinite(Number(cursor))) ? raw.length : Math.max(0, Math.min(raw.length, Number(cursor)));
+    const formatted = formatTimeRangeInput(raw);
+    if (formatted === raw) return { text: raw, cursor: cur, changed: false };
+    return { text: formatted, cursor: tiCursorAfterDigits(formatted, tiDigitsBeforeCursor(raw, cur)), changed: true };
+  }
+  /** v1.63: 실제 <input> 에 적용 — 값이 바뀐 경우에만 value 교체 + selectionStart/End 를 보존 커서로 되돌린다 */
+  function applyDateTimeInputFormat(el, kind) {
+    if (!el) return "";
+    const before = String(el.value == null ? "" : el.value);
+    const cursor = (typeof el.selectionStart === "number") ? el.selectionStart : before.length;
+    const res = kind === "timeRange" ? formatTimeRangeValue(before, cursor) : formatDateValue(before, cursor);
+    if (res.changed) {
+      el.value = res.text;
+      try { el.setSelectionRange(res.cursor, res.cursor); } catch (e) {}
+    }
+    return res.text;
+  }
+  /** v1.63: DatePicker 등으로 값이 바뀐 뒤 커서를 글자 끝으로 동기화 */
+  function syncInputCursorEnd(el) {
+    if (!el) return;
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+  }
+  /** v1.63: 설정 시트를 다시 그린 뒤 모든 날짜 · 시간대 입력칸의 커서를 글자 끝으로 맞춘다 (DatePicker · 선택 저장 동기화) */
+  function syncDateTimeInputCursors() {
+    ["setJoinDate", "cpAnchor", "remDate", "remTimeRange"].forEach(id => { const el = $(id); if (el) syncInputCursorEnd(el); });
+    document.querySelectorAll("#customPresetForm [data-cp-time]").forEach(el => syncInputCursorEnd(el));
+  }
+  /** v1.63: 날짜 · 시간대 입력칸 공통 바인딩 (한글 조합 중에는 건너뜀) */
+  function bindDateTimeInput(el, kind, onFormatted) {
+    if (!el || el.dataset.dtBound === "1") return;
+    el.dataset.dtBound = "1";
+    el.addEventListener("input", e => {
+      if (e.isComposing) return;
+      const f = applyDateTimeInputFormat(e.target, kind);
+      if (onFormatted) onFormatted(f);
+    });
+  }
+
+  // ───────────────────────── v1.64~v1.67: 비좌표 장소 · 위치 알림 · 방문 기록 (안드로이드 PlaceModels.kt · Storage.kt 스키마 100% 호환) ─────────────────────────
+  //  ★ 좌표 격리: 장소 위·경도 좌표(위도 · 경도 · 좌표 객체 등)는 이 웹 앱에 아예 저장하지 않으며
+  //    sanitize 단계에서 허용 목록(allow-list) 밖의 필드를 모두 버리므로 JSON 내보내기에 좌표가 0건으로 남는다.
+  //  ★ j_salary_* 격리 유지 — 위치 알림 데이터는 백업 JSON 외 PNG · 급여 경로에 섞이지 않는다.
+  const PLACE_KINDS = [
+    { key: "general", label: "일반 장소" },
+    { key: "workplace", label: "근무지" },
+    { key: "stop", label: "출퇴근 정류장·역" }
+  ];
+  const PLACE_RADIUS_OPTIONS = [100, 200, 300, 500, 1000];
+  const PLACE_DEFAULT_RADIUS = 200;
+  const PLACE_COOLDOWN_4H = "4h";
+  const PLACE_COOLDOWN_DAILY = "daily";
+  const PLACE_REPEAT_ONCE = "once";
+  const PLACE_REPEAT_DAILY = "daily";
+  const PLACE_MAX_PLACES = 20;
+  const PLACE_MAX_REMINDERS = 60;
+  const PLACE_MAX_VISITS = 2000;
+  const PLACE_MAX_NAME = 20;
+  const PLACE_MAX_MEMO = 120;
+  const PLACE_MAX_LABEL = 60;
+
+  function placeKindKey(raw) {
+    const s = String(raw == null ? "" : raw);
+    for (const k of PLACE_KINDS) if (k.key === s || k.label === s) return k.key;
+    return "general";
+  }
+  function placeKindLabel(key) {
+    const k = placeKindKey(key);
+    for (const o of PLACE_KINDS) if (o.key === k) return o.label;
+    return "일반 장소";
+  }
+  function placeNormalizeRadius(raw) {
+    const n = Number(raw);
+    if (!isFinite(n)) return PLACE_DEFAULT_RADIUS;
+    let best = PLACE_DEFAULT_RADIUS, bestD = 1e9;
+    for (const o of PLACE_RADIUS_OPTIONS) { const d = Math.abs(o - n); if (d < bestD) { bestD = d; best = o; } }
+    return best;
+  }
+  function placeSanitizeName(raw) {
+    return String(raw == null ? "" : raw).replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, PLACE_MAX_NAME).trim();
+  }
+  function placeSanitizeMemo(raw) {
+    return String(raw == null ? "" : raw).replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim().slice(0, PLACE_MAX_MEMO);
+  }
+  function placeSanitizeLabel(raw) {
+    return String(raw == null ? "" : raw).replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, PLACE_MAX_LABEL).trim();
+  }
+  /** v1.64: 장소 1곳 — 좌표 없는 메타데이터만 (허용 목록 밖 필드 = 위·경도 포함 전부 제거) */
+  function sanitizePlace(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const id = String(raw.id == null ? "" : raw.id).trim();
+    const name = placeSanitizeName(raw.name);
+    if (!id || !name) return null;
+    const kind = placeKindKey(raw.kind);
+    return {
+      id: id,
+      name: name,
+      radiusMeters: placeNormalizeRadius(raw.radiusMeters),
+      kind: kind,
+      enabled: raw.enabled == null ? true : !!raw.enabled,
+      visitAutoRecord: !!raw.visitAutoRecord,
+      memo: placeSanitizeMemo(raw.memo),
+      memoEnabled: !!raw.memoEnabled,
+      memoCooldownMode: raw.memoCooldownMode === PLACE_COOLDOWN_DAILY ? PLACE_COOLDOWN_DAILY : PLACE_COOLDOWN_4H,
+      commuteChecklist: !!raw.commuteChecklist && kind !== "general",
+      createdAt: isFinite(Number(raw.createdAt)) ? Math.round(Number(raw.createdAt)) : 0
+    };
+  }
+  function sanitizePlaces(list) {
+    const out = [];
+    if (!Array.isArray(list)) return out;
+    const seen = {};
+    for (const item of list) {
+      const p = sanitizePlace(item);
+      if (!p || seen[p.id]) continue;
+      seen[p.id] = true;
+      out.push(p);
+      if (out.length >= PLACE_MAX_PLACES) break;
+    }
+    return out;
+  }
+  /** v1.64~v1.65: 위치 알림 1건 — repeatMode 없으면 once(1회만) 하위 호환 · lastFiredDate(YYYY-MM-DD) 보존 */
+  function sanitizePlaceReminder(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const id = String(raw.id == null ? "" : raw.id).trim();
+    const placeId = String(raw.placeId == null ? "" : raw.placeId).trim();
+    const date = String(raw.date == null ? "" : raw.date).trim();
+    if (!id || !placeId || !isValidDateKey(date)) return null;
+    const allDay = raw.allDay == null ? true : !!raw.allDay;
+    let startTime = "", endTime = "";
+    if (!allDay) {
+      startTime = normalizeTimeInput(raw.startTime || "");
+      endTime = normalizeTimeInput(raw.endTime || "");
+      if (parseHHMM(startTime) == null || parseHHMM(endTime) == null) return null;
+    }
+    const lf = String(raw.lastFiredDate == null ? "" : raw.lastFiredDate).trim();
+    return {
+      id: id,
+      placeId: placeId,
+      date: date,
+      allDay: allDay,
+      startTime: startTime,
+      endTime: endTime,
+      label: placeSanitizeLabel(raw.label),
+      source: raw.source === "memo" ? "memo" : "manual",
+      completed: !!raw.completed,
+      completedAt: isFinite(Number(raw.completedAt)) ? Math.round(Number(raw.completedAt)) : 0,
+      createdAt: isFinite(Number(raw.createdAt)) ? Math.round(Number(raw.createdAt)) : 0,
+      repeatMode: raw.repeatMode === PLACE_REPEAT_DAILY ? PLACE_REPEAT_DAILY : PLACE_REPEAT_ONCE,
+      lastFiredDate: isValidDateKey(lf) ? lf : ""
+    };
+  }
+  function sanitizePlaceReminders(list) {
+    const out = [];
+    if (!Array.isArray(list)) return out;
+    const seen = {};
+    for (const item of list) {
+      const r = sanitizePlaceReminder(item);
+      if (!r || seen[r.id]) continue;
+      seen[r.id] = true;
+      out.push(r);
+      if (out.length >= PLACE_MAX_REMINDERS) break;
+    }
+    return out;
+  }
+  /** v1.64: 방문 기록 1건 (placeId · date · inTime · outTime) */
+  function sanitizePlaceVisit(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const id = String(raw.id == null ? "" : raw.id).trim();
+    const placeId = String(raw.placeId == null ? "" : raw.placeId).trim();
+    const inTime = normalizeTimeInput(raw.inTime || "");
+    if (!id || !placeId || parseHHMM(inTime) == null) return null;
+    const outRaw = normalizeTimeInput(raw.outTime || "");
+    return {
+      id: id,
+      placeId: placeId,
+      date: String(raw.date == null ? "" : raw.date).trim(),
+      inTime: inTime,
+      outTime: parseHHMM(outRaw) != null ? outRaw : ""
+    };
+  }
+  function sanitizePlaceVisits(list) {
+    const out = [];
+    if (!Array.isArray(list)) return out;
+    const seen = {};
+    for (const item of list) {
+      const v = sanitizePlaceVisit(item);
+      if (!v || seen[v.id]) continue;
+      seen[v.id] = true;
+      out.push(v);
+    }
+    if (out.length > PLACE_MAX_VISITS) return out.slice(out.length - PLACE_MAX_VISITS);
+    return out;
+  }
+  /** 예정 위치 알림 — 미완료 · 1회만은 오늘 포함 이후 · 매일 반복은 항상 예정 */
+  function placeReminderIsPending(r) {
+    if (!r || r.completed) return false;
+    if (r.repeatMode === PLACE_REPEAT_DAILY) return true;
+    return r.date >= TODAY0;
+  }
+  function placePendingReminders() {
+    return (state.placeReminders || []).filter(placeReminderIsPending);
+  }
+  function placeAlertSummary() {
+    return "장소 " + (state.places || []).length + "곳 · 예정 위치 알림 " + placePendingReminders().length + "건";
+  }
+
+  // ───────────────────────── v1.64~v1.67: 설정 맨 아래 `위치 알림` 메뉴 · 상세 UI ─────────────────────────
+  let placeUi = { editingPlaceId: null, placeDraft: null, editingReminderId: null, remDraft: null, deletePlaceId: null };
+  function resetPlaceUi() { placeUi = { editingPlaceId: null, placeDraft: null, editingReminderId: null, remDraft: null, deletePlaceId: null }; }
+
+  function placeMenuCardHtml() {
+    return '<button class="set-place-card" type="button" data-place-open="1" id="setPlaceMenuCard">' +
+      '<span class="sg-no">📍</span>' +
+      '<span class="sg-col"><span class="sg-title">위치 알림</span><span class="sg-sum">' + esc(placeAlertSummary()) + '</span></span>' +
+      '<span class="sg-arrow">›</span></button>';
+  }
+  function placeCardHtml(p) {
+    const toggles = [];
+    toggles.push(p.enabled ? "사용" : "사용 안 함");
+    toggles.push("반경 " + p.radiusMeters + "m");
+    if (p.visitAutoRecord) toggles.push("방문 자동 기록");
+    if (p.memoEnabled) toggles.push("상시 메모 · " + (p.memoCooldownMode === PLACE_COOLDOWN_DAILY ? "하루 1회" : "4시간 간격"));
+    if (p.commuteChecklist) toggles.push("출퇴근 체크리스트");
+    const visits = (state.placeVisits || []).filter(v => v.placeId === p.id).length;
+    if (visits) toggles.push("방문 기록 " + visits + "건");
+    return '<div class="place-card" data-place-id="' + esc(p.id) + '">' +
+      '<div class="place-card-col">' +
+        '<div class="place-card-head"><span class="place-name">' + esc(p.name) + '</span><span class="place-kind-badge">' + esc(placeKindLabel(p.kind)) + '</span></div>' +
+        '<div class="place-meta">' + esc(toggles.join(" · ")) + '</div>' +
+        (p.memo ? '<div class="place-memo">메모 · ' + esc(p.memo) + '</div>' : "") +
+      '</div>' +
+      '<button class="btn-xs place-edit" type="button" data-place-edit="' + esc(p.id) + '">수정</button>' +
+      '<button class="btn-xs clear place-del" type="button" data-place-del="' + esc(p.id) + '">삭제</button>' +
+    '</div>';
+  }
+  function placeReminderCardHtml(r) {
+    const p = (state.places || []).find(x => x.id === r.placeId) || null;
+    const daily = r.repeatMode === PLACE_REPEAT_DAILY;
+    const badge = daily ? (r.lastFiredDate === TODAY0 ? "매일 · 오늘 완료" : "매일 반복") : "1회";
+    const dateText = daily ? (r.date + "부터 매일") : r.date;
+    const win = r.allDay ? "종일" : (r.startTime + "~" + r.endTime);
+    const status = r.completed ? "완료" : (placeReminderIsPending(r) ? "예정" : "지난 날짜");
+    return '<div class="place-rem-card" data-rem-id="' + esc(r.id) + '">' +
+      '<div class="place-rem-col">' +
+        '<div class="place-rem-top"><span class="place-rem-place">' + esc(p ? p.name : "장소 없음") + '</span><span class="place-rem-badge">' + esc(badge) + '</span></div>' +
+        '<div class="place-rem-dt">' + esc(dateText + " · " + win) + '</div>' +
+        '<div class="place-rem-label">' + esc((r.label || "위치 알림") + " · " + status) + '</div>' +
+      '</div>' +
+      '<button class="btn-xs rem-edit" type="button" data-rem-edit="' + esc(r.id) + '">수정</button>' +
+      '<button class="btn-xs clear rem-del" type="button" data-rem-del="' + esc(r.id) + '">삭제</button>' +
+    '</div>';
+  }
+  function placeEditFormHtml() {
+    const d = placeUi.placeDraft;
+    if (!d) return "";
+    const isNew = placeUi.editingPlaceId === "__new__";
+    const kind = placeKindKey(d.kind);
+    return '<div class="setbox place-edit-form" id="placeEditForm">' +
+      '<div class="setbox-title">' + (isNew ? "장소 추가" : "장소 수정") + '</div>' +
+      '<div class="row-between"><input class="small-input" id="plName" type="text" autocomplete="off" maxlength="' + PLACE_MAX_NAME + '" placeholder="장소 이름 (최대 20자)" value="' + esc(d.name || "") + '" style="flex:1 1 auto" /></div>' +
+      '<div class="row-between" style="margin-top:4px"><span class="cp-lbl">종류</span><select class="small-input place-sel" id="plKind">' +
+        PLACE_KINDS.map(k => '<option value="' + k.key + '"' + (kind === k.key ? " selected" : "") + '>' + esc(k.label) + '</option>').join("") +
+      '</select></div>' +
+      '<div class="cp-lbl" style="margin-top:4px">반경</div><div class="pay-pills-row" id="plRadiusRow">' +
+        PLACE_RADIUS_OPTIONS.map(m => '<button class="pay-pill' + (placeNormalizeRadius(d.radiusMeters) === m ? " sel" : "") + '" type="button" data-pl-radius="' + m + '">' + m + 'm</button>').join("") +
+      '</div>' +
+      '<div class="set-att-row" style="margin-top:4px"><span class="set-att-label">사용</span><span class="spacer"></span><label class="switch"><input type="checkbox" id="plEnabled"' + (d.enabled ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
+      '<div class="set-att-row"><span class="set-att-label">방문 자동 기록</span><span class="spacer"></span><label class="switch"><input type="checkbox" id="plVisit"' + (d.visitAutoRecord ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
+      '<div class="set-att-row"><span class="set-att-label">상시 장소 메모</span><span class="spacer"></span><label class="switch"><input type="checkbox" id="plMemoEnabled"' + (d.memoEnabled ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
+      '<div class="row-between" style="margin-top:4px"><span class="cp-lbl">상시 메모 간격</span><select class="small-input place-sel" id="plMemoCooldown">' +
+        '<option value="4h"' + (d.memoCooldownMode !== PLACE_COOLDOWN_DAILY ? " selected" : "") + '>4시간 간격</option>' +
+        '<option value="daily"' + (d.memoCooldownMode === PLACE_COOLDOWN_DAILY ? " selected" : "") + '>하루 1회</option>' +
+      '</select></div>' +
+      '<div class="row-between" style="margin-top:4px"><input class="small-input" id="plMemo" type="text" autocomplete="off" maxlength="' + PLACE_MAX_MEMO + '" placeholder="상시 메모 내용 (최대 120자 · 선택)" value="' + esc(d.memo || "") + '" style="flex:1 1 auto" /></div>' +
+      '<div class="set-att-row" style="margin-top:4px"><span class="set-att-label">출퇴근 체크리스트</span><span class="spacer"></span><label class="switch"><input type="checkbox" id="plCommute"' + (d.commuteChecklist ? " checked" : "") + (kind === "general" ? " disabled" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
+      '<div class="note-small">위·경도 좌표는 이 웹 앱에 저장하지 않습니다 · 이름 · 반경 · 메모 같은 비좌표 정보만 JSON 백업에 보관됩니다.</div>' +
+      '<div class="row-between" style="margin-top:6px"><button class="btn-xs primary" id="plSave" type="button" style="flex:1 1 auto">저장</button><button class="btn-xs" id="plCancel" type="button" style="flex:1 1 auto">취소</button></div>' +
+    '</div>';
+  }
+  function placeReminderEditFormHtml() {
+    const d = placeUi.remDraft;
+    if (!d) return "";
+    const isNew = placeUi.editingReminderId === "__new__";
+    const allDay = !!d.allDay;
+    return '<div class="setbox place-edit-form" id="remEditForm">' +
+      '<div class="setbox-title">' + (isNew ? "날짜 · 시간대 × 위치 알림" : "위치 알림 수정") + '</div>' +
+      '<div class="row-between"><span class="cp-lbl">장소</span><select class="small-input place-sel" id="remPlace">' +
+        (state.places || []).map(p => '<option value="' + esc(p.id) + '"' + (p.id === d.placeId ? " selected" : "") + '>' + esc(p.name) + '</option>').join("") +
+      '</select></div>' +
+      '<div class="row-between" style="margin-top:4px"><span class="cp-lbl">날짜</span>' +
+        '<input class="small-input" id="remDate" type="text" inputmode="numeric" autocomplete="off" placeholder="YYYY-MM-DD" value="' + esc(d.date || "") + '" style="flex:1 1 auto" />' +
+        '<button class="btn-xs" id="remDatePick" type="button" aria-label="위치 알림 날짜 선택">📅 날짜 선택</button></div>' +
+      '<div class="set-att-row" style="margin-top:4px"><span class="set-att-label">종일</span><span class="spacer"></span><label class="switch"><input type="checkbox" id="remAllDay"' + (allDay ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
+      (allDay ? "" : '<div class="row-between" style="margin-top:4px"><span class="cp-lbl">시간대</span><input class="small-input" id="remTimeRange" type="text" inputmode="numeric" autocomplete="off" placeholder="HH:mm~HH:mm" value="' + esc(d.timeRange || "") + '" style="flex:1 1 auto" /></div>') +
+      '<div class="cp-lbl" style="margin-top:4px">반복</div><div class="pay-pills-row">' +
+        '<button class="pay-pill' + (d.repeatMode === PLACE_REPEAT_DAILY ? "" : " sel") + '" type="button" data-rem-repeat="once">1회만</button>' +
+        '<button class="pay-pill' + (d.repeatMode === PLACE_REPEAT_DAILY ? " sel" : "") + '" type="button" data-rem-repeat="daily">매일 반복</button>' +
+      '</div>' +
+      '<div class="note-small">' + (d.repeatMode === PLACE_REPEAT_DAILY ? "매일 반복 (하루 1회) · 날짜는 시작일 — 그 날부터 매일 같은 시간대에 안내합니다." : "1회만 · 입력한 날짜의 시간대에 한 번만 안내합니다.") + '</div>' +
+      '<div class="row-between" style="margin-top:4px"><input class="small-input" id="remLabel" type="text" autocomplete="off" maxlength="' + PLACE_MAX_LABEL + '" placeholder="내용 (예: 약 챙기기 · 최대 60자)" value="' + esc(d.label || "") + '" style="flex:1 1 auto" /></div>' +
+      '<div class="row-between" style="margin-top:6px"><button class="btn-xs primary" id="remSave" type="button" style="flex:1 1 auto">' + (isNew ? "위치 알림 등록" : "수정 저장") + '</button><button class="btn-xs" id="remCancel" type="button" style="flex:1 1 auto">취소</button></div>' +
+    '</div>';
+  }
+  function placeDeleteDialogHtml() {
+    if (!placeUi.deletePlaceId) return "";
+    const p = (state.places || []).find(x => x.id === placeUi.deletePlaceId);
+    if (!p) return "";
+    const linked = (state.placeReminders || []).filter(r => r.placeId === p.id).length;
+    const msg = (linked ? "연결된 위치 알림 " + linked + "건 · " : "") + "방문 기록이 함께 삭제됩니다";
+    return '<div class="place-del-backdrop" id="placeDeleteDialog">' +
+      '<div class="place-del-card" role="dialog" aria-modal="true" aria-labelledby="placeDelTitle">' +
+        '<div class="place-del-title" id="placeDelTitle">장소 삭제</div>' +
+        '<div class="place-del-msg">‘' + esc(p.name) + '’ 장소를 삭제할까요?<br/>' + esc(msg) + '</div>' +
+        '<div class="place-del-btns"><button class="btn-xs" id="placeDelCancel" type="button">취소</button><button class="btn-xs clear place-del-ok" id="placeDelOk" type="button">삭제</button></div>' +
+      '</div></div>';
+  }
+  function placeAlertDetailHtml() {
+    const pending = placePendingReminders().length;
+    let h = '<div class="place-ios-note" id="placeIosNote">iOS Safari PWA 제약 · 백그라운드 GPS 자동 감지 · 실시간 지오펜스 푸시 알림 미지원 (안드로이드 앱 전용)</div>';
+    if (placeUi.editingPlaceId) h += placeEditFormHtml();
+    h += '<div class="setbox" id="placeListBox"><div class="setbox-title">장소 <span class="place-count" id="placeCountLabel">' + (state.places || []).length + '곳</span></div>';
+    if (!(state.places || []).length) h += '<div class="note-small" style="margin-top:0">저장된 장소가 없습니다 · JSON 백업에 비좌표 장소가 있으면 여기에서 보고 수정할 수 있어요.</div>';
+    else h += '<div class="place-list" id="placeList">' + state.places.map(placeCardHtml).join("") + '</div>';
+    h += '<button class="btn-xs primary" id="placeAddBtn" type="button" style="width:100%;margin-top:6px">+ 장소 추가</button></div>';
+    if (placeUi.editingReminderId) h += placeReminderEditFormHtml();
+    h += '<div class="setbox" id="placeRemBox"><div class="setbox-title">위치 알림 <span class="place-count" id="placeRemCountLabel">' + (state.placeReminders || []).length + '건 · 예정 ' + pending + '건</span></div>';
+    if (!(state.placeReminders || []).length) h += '<div class="note-small" style="margin-top:0">저장된 위치 알림이 없습니다 · [+ 위치 알림 추가]로 1회만 또는 매일 반복 위치 알림을 등록할 수 있어요.</div>';
+    else h += '<div class="place-rem-list" id="placeReminderList">' + state.placeReminders.map(placeReminderCardHtml).join("") + '</div>';
+    h += '<button class="btn-xs primary" id="placeRemAddBtn" type="button" style="width:100%;margin-top:6px">+ 위치 알림 추가</button></div>';
+    h += placeDeleteDialogHtml();
+    return h;
+  }
+
+  function submitPlaceDraft() {
+    const d = placeUi.placeDraft;
+    if (!d) return;
+    const isNew = placeUi.editingPlaceId === "__new__";
+    const name = placeSanitizeName(d.name || "");
+    if (!name) { showToast("장소 이름을 입력해 주세요"); return; }
+    const kind = placeKindKey(d.kind);
+    let list = (state.places || []).slice();
+    let id = placeUi.editingPlaceId;
+    if (isNew) {
+      if (list.length >= PLACE_MAX_PLACES) { showToast("장소는 최대 " + PLACE_MAX_PLACES + "곳까지 저장할 수 있어요"); return; }
+      id = "pl-" + Date.now();
+      while (list.some(p => p.id === id)) id = id + "1";
+      list.push({ id: id, name: name, radiusMeters: placeNormalizeRadius(d.radiusMeters), kind: kind, enabled: d.enabled !== false, visitAutoRecord: !!d.visitAutoRecord, memo: placeSanitizeMemo(d.memo || ""), memoEnabled: !!d.memoEnabled, memoCooldownMode: d.memoCooldownMode === PLACE_COOLDOWN_DAILY ? PLACE_COOLDOWN_DAILY : PLACE_COOLDOWN_4H, commuteChecklist: !!d.commuteChecklist && kind !== "general", createdAt: Date.now() });
+    } else {
+      list = list.map(p => p.id === id ? Object.assign({}, p, { name: name, radiusMeters: placeNormalizeRadius(d.radiusMeters), kind: kind, enabled: d.enabled !== false, visitAutoRecord: !!d.visitAutoRecord, memo: placeSanitizeMemo(d.memo || ""), memoEnabled: !!d.memoEnabled, memoCooldownMode: d.memoCooldownMode === PLACE_COOLDOWN_DAILY ? PLACE_COOLDOWN_DAILY : PLACE_COOLDOWN_4H, commuteChecklist: !!d.commuteChecklist && kind !== "general" }) : p);
+    }
+    state.places = sanitizePlaces(list);
+    placeUi.editingPlaceId = null; placeUi.placeDraft = null;
+    save(); renderAll(); openSettingsSheet();
+    showToast((isNew ? "장소를 저장했습니다" : "장소를 수정 저장했습니다") + " · " + name + " (반경 " + placeNormalizeRadius(d.radiusMeters) + "m)");
+  }
+  function submitPlaceReminder() {
+    const d = placeUi.remDraft;
+    if (!d) return;
+    const isNew = placeUi.editingReminderId === "__new__";
+    const placeId = String(d.placeId || "");
+    if (!(state.places || []).some(p => p.id === placeId)) { showToast("연결할 장소를 선택해 주세요"); return; }
+    const date = formatDateInput(d.date || "");
+    if (!isValidDateKey(date)) { showToast("날짜를 YYYY-MM-DD 형식으로 입력해 주세요 (예: 2026-12-31)"); return; }
+    const allDay = !!d.allDay;
+    let startTime = "", endTime = "";
+    if (!allDay) {
+      const tr = parsePresetTimeRange(formatTimeRangeInput(d.timeRange || ""));
+      if (!tr) { showToast("시간대를 HH:mm~HH:mm 형식으로 입력해 주세요 (예: 09:00~18:00)"); return; }
+      const parts = String(tr.label).split("~");
+      startTime = parts[0]; endTime = parts[1];
+    }
+    const label = placeSanitizeLabel(d.label || "");
+    const repeatMode = d.repeatMode === PLACE_REPEAT_DAILY ? PLACE_REPEAT_DAILY : PLACE_REPEAT_ONCE;
+    let list = (state.placeReminders || []).slice();
+    if (isNew) {
+      // addPlaceReminder 와 같은 결정적 id — 같은 장소 · 날짜 · 시간대면 교체 (안드로이드와 동일 규칙)
+      const newId = "manual|" + placeId + "|" + date + "|" + (allDay ? "allday" : startTime);
+      if (!list.some(r => r.id === newId) && list.length >= PLACE_MAX_REMINDERS) { showToast("위치 알림은 최대 " + PLACE_MAX_REMINDERS + "건까지 저장할 수 있어요"); return; }
+      list = list.filter(r => r.id !== newId);
+      list.push({ id: newId, placeId: placeId, date: date, allDay: allDay, startTime: startTime, endTime: endTime, label: label, source: "manual", completed: false, completedAt: 0, createdAt: Date.now(), repeatMode: repeatMode, lastFiredDate: "" });
+      list.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.startTime < b.startTime ? -1 : a.startTime > b.startTime ? 1 : 0)));
+    } else {
+      // v1.67: 기존 id 유지 · completed · completedAt · lastFiredDate · source · createdAt 상태 보존
+      list = list.map(r => r.id === placeUi.editingReminderId ? Object.assign({}, r, { placeId: placeId, date: date, allDay: allDay, startTime: startTime, endTime: endTime, label: label, repeatMode: repeatMode }) : r);
+    }
+    state.placeReminders = sanitizePlaceReminders(list);
+    placeUi.editingReminderId = null; placeUi.remDraft = null;
+    save(); renderAll(); openSettingsSheet();
+    showToast(isNew ? "위치 알림을 등록했습니다" : "위치 알림을 수정 저장했습니다 · 기존 id 유지");
+  }
+  function confirmDeletePlace() {
+    const id = placeUi.deletePlaceId;
+    if (!id) return;
+    const p = (state.places || []).find(x => x.id === id);
+    const linked = (state.placeReminders || []).filter(r => r.placeId === id).length;
+    state.places = sanitizePlaces((state.places || []).filter(x => x.id !== id));
+    state.placeReminders = sanitizePlaceReminders((state.placeReminders || []).filter(r => r.placeId !== id));
+    state.placeVisits = sanitizePlaceVisits((state.placeVisits || []).filter(v => v.placeId !== id));
+    placeUi.deletePlaceId = null;
+    if (placeUi.editingPlaceId === id) { placeUi.editingPlaceId = null; placeUi.placeDraft = null; }
+    if (placeUi.remDraft && placeUi.remDraft.placeId === id) { placeUi.editingReminderId = null; placeUi.remDraft = null; }
+    save(); renderAll(); openSettingsSheet();
+    showToast("장소 ‘" + (p ? p.name : "") + "’ 삭제" + (linked ? " · 연결된 위치 알림 " + linked + "건 함께 삭제" : ""));
+  }
+
+  function bindPlaceAlertEvents() {
+    const sheet = $("sheet");
+    if (!sheet) return;
+    const pm = $("setPlaceMenuCard");
+    if (pm) pm.addEventListener("click", () => { resetPlaceUi(); settingsGroup = "place"; openSettingsSheet(); const el = $("sheet"); if (el) el.scrollTop = 0; });
+    sheet.querySelectorAll("[data-place-edit]").forEach(b => b.addEventListener("click", () => {
+      const id = b.getAttribute("data-place-edit");
+      const p = (state.places || []).find(x => x.id === id);
+      if (!p) return;
+      placeUi.editingPlaceId = id;
+      placeUi.placeDraft = Object.assign({}, p);
+      placeUi.editingReminderId = null; placeUi.remDraft = null; placeUi.deletePlaceId = null;
+      openSettingsSheet();
+      const el = $("sheet"); if (el) el.scrollTop = 0;
+    }));
+    sheet.querySelectorAll("[data-place-del]").forEach(b => b.addEventListener("click", () => {
+      placeUi.deletePlaceId = b.getAttribute("data-place-del");
+      placeUi.editingPlaceId = null; placeUi.placeDraft = null;
+      openSettingsSheet();
+    }));
+    sheet.querySelectorAll("[data-rem-edit]").forEach(b => b.addEventListener("click", () => {
+      const id = b.getAttribute("data-rem-edit");
+      const r = (state.placeReminders || []).find(x => x.id === id);
+      if (!r) return;
+      placeUi.editingReminderId = id;
+      placeUi.remDraft = { placeId: r.placeId, date: r.date, allDay: !!r.allDay, startTime: r.startTime, endTime: r.endTime, timeRange: r.allDay ? "" : (r.startTime + "~" + r.endTime), label: r.label, repeatMode: r.repeatMode === PLACE_REPEAT_DAILY ? PLACE_REPEAT_DAILY : PLACE_REPEAT_ONCE };
+      placeUi.editingPlaceId = null; placeUi.placeDraft = null; placeUi.deletePlaceId = null;
+      openSettingsSheet();
+      const el = $("sheet"); if (el) el.scrollTop = 0;
+    }));
+    sheet.querySelectorAll("[data-rem-del]").forEach(b => b.addEventListener("click", () => {
+      const id = b.getAttribute("data-rem-del");
+      if (placeUi.editingReminderId === id) { placeUi.editingReminderId = null; placeUi.remDraft = null; }
+      const before = (state.placeReminders || []).length;
+      state.placeReminders = sanitizePlaceReminders((state.placeReminders || []).filter(r => r.id !== id));
+      save(); renderAll(); openSettingsSheet();
+      showToast(before !== state.placeReminders.length ? "위치 알림을 삭제했습니다" : "위치 알림을 찾지 못했습니다");
+    }));
+    if ($("placeAddBtn")) $("placeAddBtn").addEventListener("click", () => {
+      placeUi.editingReminderId = null; placeUi.remDraft = null; placeUi.deletePlaceId = null;
+      placeUi.editingPlaceId = "__new__";
+      placeUi.placeDraft = { name: "", kind: "general", radiusMeters: PLACE_DEFAULT_RADIUS, enabled: true, visitAutoRecord: false, memoEnabled: false, memoCooldownMode: PLACE_COOLDOWN_4H, commuteChecklist: false, memo: "" };
+      openSettingsSheet();
+      const el = $("sheet"); if (el) el.scrollTop = 0;
+    });
+    if ($("placeRemAddBtn")) $("placeRemAddBtn").addEventListener("click", () => {
+      if (!(state.places || []).length) { showToast("먼저 장소를 추가해 주세요 · [+ 장소 추가]"); return; }
+      placeUi.editingPlaceId = null; placeUi.placeDraft = null; placeUi.deletePlaceId = null;
+      placeUi.editingReminderId = "__new__";
+      placeUi.remDraft = { placeId: state.places[0].id, date: TODAY0, allDay: true, startTime: "", endTime: "", timeRange: "", label: "", repeatMode: PLACE_REPEAT_ONCE };
+      openSettingsSheet();
+      const el = $("sheet"); if (el) el.scrollTop = 0;
+    });
+    // 장소 편집 폼
+    if ($("plName")) $("plName").addEventListener("input", e => { if (placeUi.placeDraft) placeUi.placeDraft.name = e.target.value; });
+    if ($("plKind")) $("plKind").addEventListener("change", e => {
+      if (!placeUi.placeDraft) return;
+      placeUi.placeDraft.kind = placeKindKey(e.target.value);
+      if (placeUi.placeDraft.kind === "general") placeUi.placeDraft.commuteChecklist = false;
+      openSettingsSheet();
+    });
+    sheet.querySelectorAll("[data-pl-radius]").forEach(b => b.addEventListener("click", () => {
+      if (!placeUi.placeDraft) return;
+      placeUi.placeDraft.radiusMeters = Number(b.getAttribute("data-pl-radius")) || PLACE_DEFAULT_RADIUS;
+      openSettingsSheet();
+    }));
+    if ($("plEnabled")) $("plEnabled").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.enabled = !!e.target.checked; });
+    if ($("plVisit")) $("plVisit").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.visitAutoRecord = !!e.target.checked; });
+    if ($("plMemoEnabled")) $("plMemoEnabled").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.memoEnabled = !!e.target.checked; });
+    if ($("plMemoCooldown")) $("plMemoCooldown").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.memoCooldownMode = e.target.value === "daily" ? PLACE_COOLDOWN_DAILY : PLACE_COOLDOWN_4H; });
+    if ($("plMemo")) $("plMemo").addEventListener("input", e => { if (placeUi.placeDraft) placeUi.placeDraft.memo = e.target.value; });
+    if ($("plCommute")) $("plCommute").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.commuteChecklist = !!e.target.checked; });
+    if ($("plSave")) $("plSave").addEventListener("click", submitPlaceDraft);
+    if ($("plCancel")) $("plCancel").addEventListener("click", () => { placeUi.editingPlaceId = null; placeUi.placeDraft = null; openSettingsSheet(); });
+    // 위치 알림 편집 폼 (v1.63 커서 보존 포맷터 적용: 날짜 YYYY-MM-DD · 시간대 HH:mm~HH:mm)
+    if ($("remPlace")) $("remPlace").addEventListener("change", e => { if (placeUi.remDraft) placeUi.remDraft.placeId = e.target.value; });
+    if ($("remDate")) bindDateTimeInput($("remDate"), "date", f => { if (placeUi.remDraft) placeUi.remDraft.date = f; });
+    if ($("remDatePick")) $("remDatePick").addEventListener("click", () => {
+      const cur = (placeUi.remDraft && isValidDateKey(placeUi.remDraft.date)) ? placeUi.remDraft.date : TODAY0;
+      openDatePicker({ title: "위치 알림 날짜", value: cur, onPick: picked => { if (placeUi.remDraft) placeUi.remDraft.date = picked; if (currentSheet === "settings") openSettingsSheet(); } });
+    });
+    if ($("remAllDay")) $("remAllDay").addEventListener("change", e => {
+      if (!placeUi.remDraft) return;
+      placeUi.remDraft.allDay = !!e.target.checked;
+      if (!placeUi.remDraft.allDay && !placeUi.remDraft.timeRange && placeUi.remDraft.startTime && placeUi.remDraft.endTime) placeUi.remDraft.timeRange = placeUi.remDraft.startTime + "~" + placeUi.remDraft.endTime;
+      openSettingsSheet();
+    });
+    if ($("remTimeRange")) bindDateTimeInput($("remTimeRange"), "timeRange", f => { if (placeUi.remDraft) placeUi.remDraft.timeRange = f; });
+    sheet.querySelectorAll("[data-rem-repeat]").forEach(b => b.addEventListener("click", () => {
+      if (!placeUi.remDraft) return;
+      placeUi.remDraft.repeatMode = b.getAttribute("data-rem-repeat") === "daily" ? PLACE_REPEAT_DAILY : PLACE_REPEAT_ONCE;
+      openSettingsSheet();
+    }));
+    if ($("remLabel")) $("remLabel").addEventListener("input", e => { if (placeUi.remDraft) placeUi.remDraft.label = e.target.value; });
+    if ($("remSave")) $("remSave").addEventListener("click", submitPlaceReminder);
+    if ($("remCancel")) $("remCancel").addEventListener("click", () => { placeUi.editingReminderId = null; placeUi.remDraft = null; openSettingsSheet(); });
+    // 장소 삭제 확인 다이얼로그
+    if ($("placeDelCancel")) $("placeDelCancel").addEventListener("click", () => { placeUi.deletePlaceId = null; openSettingsSheet(); });
+    if ($("placeDelOk")) $("placeDelOk").addEventListener("click", confirmDeletePlace);
+  }
+
   // ───────────────────────── 시작 ─────────────────────────
   loadState();
   loadSalaryVaultFromStorage();
@@ -12946,6 +13568,22 @@
     getAdBannerSlot: () => !!state.adBannerSlot,
     getDayDraft: () => dayDraft ? JSON.parse(JSON.stringify(dayDraft)) : null,
   };
+
+  // ══════════════════ v1.63 ~ v1.67 검증용 공개 API ══════════════════
+  Object.assign(window.__app, {
+    // v1.63: 날짜 · 시간대 입력 커서 보존 포맷터
+    tiDigitsBeforeCursor, tiCursorAfterDigits, formatDateValue, formatTimeRangeValue, applyDateTimeInputFormat, syncInputCursorEnd,
+    // v1.64~v1.67: 비좌표 장소 · 위치 알림 · 방문 기록
+    sanitizePlaces, sanitizePlaceReminders, sanitizePlaceVisits, sanitizePlace, sanitizePlaceReminder, sanitizePlaceVisit,
+    placeKindKey, placeKindLabel, placeNormalizeRadius, placeReminderIsPending, placePendingReminders, placeAlertSummary,
+    placeAlertDetailHtml, placeMenuCardHtml, placeCardHtml, placeReminderCardHtml,
+    PLACE_KINDS, PLACE_RADIUS_OPTIONS, PLACE_REPEAT_ONCE, PLACE_REPEAT_DAILY, PLACE_COOLDOWN_4H, PLACE_COOLDOWN_DAILY,
+    getPlaceUi: () => JSON.parse(JSON.stringify(placeUi)),
+    setSettingsGroup: (g) => { settingsGroup = g; resetPlaceUi(); },
+    resetPlaceUi,
+    submitPlaceDraft, submitPlaceReminder, confirmDeletePlace,
+    getPlacesState: () => JSON.parse(JSON.stringify({ places: state.places || [], placeReminders: state.placeReminders || [], placeVisits: state.placeVisits || [] }))
+  });
 })();
 </script>
 </body>
