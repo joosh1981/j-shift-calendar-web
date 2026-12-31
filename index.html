@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.72</title>
+<title>제이달력 v1.73</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -1504,12 +1504,12 @@
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.72 — 제이달력 안드로이드 v1.72 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
+   제이달력 웹 v1.73 — 제이달력 안드로이드 v1.73 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.72";
+  const APP_VERSION = "1.73";
   const APP_ID = "com.jei.lgdshift";
 
   // ───────────────────────── v1.41~v1.43: 앱 모드 3종 (SHIFT / DAYTIME / GENERAL) ─────────────────────────
@@ -3127,7 +3127,7 @@
       "v1.55 근태 항목 설정 = 날짜 상세 [항목 설정]에서 기본 6개 항목의 이름·단위(분 10 / 시간 0.5 / 일 1)·숨김을 바꾸고, 커스텀 항목(최대 6개)을 추가할 수 있습니다. 커스텀 항목은 수동 입력값만 사용하며 단위는 항목 설정·통계 상세에만 표시되고, 하단 요약표·PNG·달력 칸에는 숫자만 표시됩니다. 커스텀 칩은 근무일/휴무일 구분대로 근무일·휴무일 합계에 더해집니다.",
       "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
-    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.72)\n" + crits.map(c => "· " + c).join("\n");
+    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.73)\n" + crits.map(c => "· " + c).join("\n");
     h += '<div class="note-muted" style="margin-top:4px;display:flex;align-items:center;gap:6px"><span style="flex:1 1 auto">근태 계산 기준은 [설명]에서 확인할 수 있어요</span><span class="help-pill" data-stats-help="crit">설명</span></div>';
 
     // 4) 이번 달 타일 (v1.41: DAYTIME 은 주/휴)
@@ -4038,7 +4038,7 @@
     $("sheet").classList.add("share-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.72과 JSON 백업 호환</div></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.73과 JSON 백업 호환</div></div>' +
       '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="setbox bk-opt-box share-bk-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목</div>' + backupOptsRowsHtml("share") + "</div>" +
       '<div class="btn-row share-json-btns" style="flex-direction:column">' +
@@ -6028,9 +6028,9 @@
   const SALARY_KEYS = { vault: "j_salary_vault_v1", schema: "j_salary_vault_schema", savedAt: "j_salary_vault_saved_at" };
   const SALARY_SCHEMA = "jshift.salary.vault";
   const SALARY_SCHEMA_VERSION = 1;
-  const SALARY_VAULT_APP_VERSION = "1.72";
+  const SALARY_VAULT_APP_VERSION = "1.73";
   const SALARY_SCHEMA_LABEL = "jshift.salary.vault/1";
-  const SALARY_APP_TITLE = "1.72";
+  const SALARY_APP_TITLE = "1.73";
 
   // ── v1.40: 간이세액표 파서 (SimplifiedTaxTable.kt 1:1) ──
   const TaxTable = (function () {
@@ -6359,11 +6359,12 @@
       lines: linesOf(raw.lines), deductionLines: linesOf(raw.deductionLines), confidence: String(raw.confidence || "no_data"), remainingWorkDays: Math.round(Number(raw.remainingWorkDays) || 0) };
   }
   function upgradeSalaryVault(vault) {
-    // v1.34~v1.72: 스키마 손실 0 · 멱등 마이그레이션 체인 (Android SalaryMigration v1.70~v1.72 1:1 포팅)
+    // v1.34~v1.73: 스키마 손실 0 · 멱등 마이그레이션 체인 (Android SalaryMigration v1.70~v1.73 1:1 포팅)
     //   v1.68 · v1.69 는 볼트 스키마 변경 없음(필드 추가·삭제 0) — 버전만 올리고 세금 모델 재적합
     //   v1.70: ① 고정급여 1칸 통합(base+allow_etc → 기본급+각종수당) ② 변동수당 4종 라벨·단위·수량 기준 개편
     //   v1.71: ③ 빈 0원 관찰 정리 · plan 기준값 복원(restorePlanFromObservations)
     //   v1.72: ④ 연장근로수당(휴일) 수량 기준 원복(WEEKEND_OT_HOURS) · 단가 상태·pending·snapshots 재계산
+    //   v1.73: ⑤ 스키마 변경 없음(필드 추가·삭제 0 · 데이터 손실 0) — appVersion 만 1.73 으로 · 소득세 모델 재적합 (Android upgradeFromV172 1:1)
     let clean = Object.assign({}, vault);
     clean.settings = sanitizeSalarySettings(vault.settings);
     clean = withV170FixedMerged(clean);
@@ -13672,7 +13673,7 @@
 
 
   // ═════════════════════════════════════════════════════════════════════════
-  // v1.68 ~ v1.72 동기화 블록 (안드로이드 v1.68 ~ v1.72 · 웹 해당 기능 전부)
+  // v1.68 ~ v1.73 동기화 블록 (안드로이드 v1.68 ~ v1.73 · 웹 해당 기능 전부 + v1.73 은 버전·호환 문자열만 동기화)
   //   · v1.68: 위치 알림 UI 단순화 (방문 자동 기록 · 상시 장소 메모 · 출차 알림/출퇴근 체크리스트 3종 제거 · 기존 저장값 하위 호환 보존)
   //   · v1.69: 명세서 입력 미저장 월 자동 채움 제거(빈칸/0원) · 통계 장소 방문 기록 카드 없음 유지
   //   · v1.70: 일상 달력 위치 알림 허용 유지 · 고정급여 1칸 통합(기본급+각종수당 · base id 유지) ·
@@ -13680,6 +13681,8 @@
   //   · v1.71: 명세서 삭제 시 plan 기준값 복원(restorePlanFromObservations) · 빈 0원 관찰 정리 · latestEffectiveObservation
   //   · v1.72: 연장근로수당(휴일) 수량 기준 WEEKEND_OT_HOURS 원복 · 휴일근로수당 HOLIDAY_WORK_HOURS 유지 · 재계산 멱등
   //   · + 달력 좌우 스와이프(월 넘기기) · 두 손가락 핀치 줌(확대) · viewport 확대 허용 · 시스템 다크 모드
+  //   · v1.73: 안드로이드 v1.73 은 AI 연동 중복 Inbox 파일 방어(최신 수정 파일 우선 · 구 파일 미적용 op 병합 · DUPLICATE_INBOX 경고) —
+  //            Google Drive AI 연동은 안드로이드 앱 전용이라 웹 화면·기능 변화 없음. 스냅샷/가이드/버전 문자열·JSON 백업 호환성만 v1.73 기준으로 정렬
   // ═════════════════════════════════════════════════════════════════════════
 
   // ───────────────────────── v1.71: 실효 관찰 · plan 기준값 복원 ─────────────────────────
@@ -14218,7 +14221,7 @@
     getPlacesState: () => JSON.parse(JSON.stringify({ places: state.places || [], placeReminders: state.placeReminders || [], placeVisits: state.placeVisits || [] }))
   });
 
-  // ══════════════════ v1.68 ~ v1.72 검증용 공개 API ══════════════════
+  // ══════════════════ v1.68 ~ v1.73 검증용 공개 API ══════════════════
   Object.assign(window.__app, {
     // v1.70~v1.72: 급여 마이그레이션 · 실효 관찰 · 변동수당 라벨/수량 기준
     salaryIsEffectiveObservation, salaryLatestEffectiveObservation, restorePlanFromObservations,
