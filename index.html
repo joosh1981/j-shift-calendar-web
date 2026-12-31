@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#EA580C" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.67</title>
+<title>제이달력 v1.72</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -1235,6 +1235,183 @@
   .place-del-btns { display: flex; gap: 6px; margin-top: 12px; }
   .place-del-btns .btn-xs { flex: 1 1 auto; height: 36px; font-size: 12.5px; }
   .place-del-ok { color: var(--holiday) !important; border-color: #FECACA !important; }
+
+  /* ═══════════════════════ v1.72: 달력 핀치 줌(확대) · 좌우 스와이프 · 다크 모드 · iOS 입력칸 16px ═══════════════════════ */
+  /* ── 달력 확대(핀치 줌) 스크롤 컨테이너 — 100%일 때는 기존 레이아웃과 동일 ── */
+  #viewCalendar { position: relative; }
+  .cal-zoom-scroll {
+    flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; touch-action: pan-x pan-y; scrollbar-width: none;
+  }
+  .cal-zoom-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .cal-zoom-box { overflow: hidden; }
+  #calZoomBox > #calGrid { flex: none; }
+  #calGrid { transform-origin: 0 0; }
+  .cal-zoom-badge {
+    position: absolute; top: 42px; right: 8px; z-index: 8; height: 26px; padding: 0 10px;
+    border-radius: 13px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
+    font-size: 11.5px; font-weight: 800; line-height: 24px; white-space: nowrap; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  }
+  .cal-zoom-badge:active { opacity: .75; }
+
+  /* ── iOS Safari 입력칸 자동 확대 방지 — v1.72 에서 viewport 확대를 허용(스와이프·핀치 줌)하므로 입력칸 폰트를 16px 이상으로 ── */
+  /*   iOS Safari(-webkit-touch-callout 지원)에서만 적용 — 데스크톱·안드로이드 크롬 레이아웃 회귀 0 */
+  @supports (-webkit-touch-callout: none) {
+    input, select, textarea { font-size: 16px !important; }
+  }
+
+  /* ── 시스템 다크 모드 (prefers-color-scheme: dark) — 기본 밝은 테마는 그대로 유지 ── */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0B1220;
+      --surface: #111A2C;
+      --line: #243044;
+      --soft: #1A2438;
+      --text: #E7ECF5;
+      --sub: #A9B6CC;
+      --muted: #7E8CA3;
+      --accent: #FB923C;
+      --today-bg: #0E2A22;
+      --today-accent: #34D399;
+      --accent-tint: #3A2414;
+      --holiday: #F87171;
+      --sat: #7DA2D6;
+      --navy: #C7D2FE;
+      --team-chip-bg: #1B2740;
+      --team-chip-border: #33415C;
+      --jeon-bg: #F59E0B; --jeon-fg: #1F1300;
+      --hu-bg: #3B5B8C; --hu-fg: #F1F5F9;
+      --ya-bg: #22304F; --ya-fg: #E2E8F0;
+      --hyu-bg: #3A2830; --hyu-fg: #F0A7B4;
+      --ju-bg: #F59E0B; --ju-fg: #1F1300;
+      --bi-bg: #273244; --bi-fg: #94A3B8;
+      --ov-early: #FCD34D; --ov-over: #A78BFA; --ov-special: #FB923C;
+      --gps-auto: #94A3B8; --gps-manual: #FBBF24; --att-line: #5EEAD4;
+      --memo-hl: #3B3A1A; --memo-fg: #F1F5F9;
+      --pay-orange: #FB923C; --pay-orange-soft: #2B1D10; --pay-orange-border: #7C3E12; --pay-orange-text: #FDBA74;
+      --pay-red: #F87171; --pay-red-bg: #2C1618; --pay-red-border: #7F2A2A;
+      --pay-stroke: #243044; --pay-hair: #1E293B; --pay-muted: #7E8CA3;
+    }
+    html, body { background: var(--bg); color: var(--text); }
+
+    /* 바탕 · 상단 · 탭바 */
+    .app { background: var(--surface); }
+    .top-fixed, .topbar, .month-memo-wrap, .subtitle, .dow-row, .view.scroll,
+    .teams-top, .teams-note-row, .teams-scroll, .bottom-dock, .tabbar { background: var(--surface); }
+    .dow-row { border-bottom-color: var(--line); }
+    .dow-row .dow { color: var(--sub); }
+    .tab { color: var(--muted); }
+    .tab .tab-pill { color: var(--muted); }
+    .tab.active .tab-pill { background: var(--accent-tint); color: var(--accent); }
+    .ad-banner-slot { background: var(--soft); color: var(--muted); }
+    .subtitle .preset-name, .subtitle { color: var(--sub); }
+
+    /* 달력 */
+    .grid { background: var(--line); border-bottom-color: var(--line); }
+    .cell { background: var(--surface); }
+    .cell.other { background: #0E1626; }
+    .cell.today { background: var(--today-bg); box-shadow: inset 0 0 0 1.8px var(--today-accent); }
+    .cell.today .day-num { background: var(--today-accent); color: #06231A; }
+    .cell-att .manual, .preview-main .manual { color: #FBBF24; }
+    .attendance { background: var(--bg); border-top-color: var(--line); }
+    .att-table { background: var(--surface); border-color: var(--line); }
+    .att-row.head .att-cell { background: var(--soft); color: var(--sub); }
+    .att-row.values .att-cell { background: var(--surface); color: var(--text); }
+    .att-cell { border-right-color: var(--line); }
+    .att-cell.acc { background: #10243A !important; color: #BEE3FF !important; }
+    .att-cell.manual { color: #FBBF24 !important; }
+
+    /* 입력칸 · 버튼 공통 */
+    input, select, textarea { background-color: var(--surface); color: var(--text); border-color: var(--line); }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    .small-input, .time-input, .pay-in, .att-ov-input, .memo-alarm-time, .memo-alarm-label,
+    .ma-date-btn, .ma-time-input, .ma-label-input, .att-ov-revert-all, .month-memo, .month-memo-btn.save {
+      background: var(--surface); color: var(--text); border-color: var(--line);
+    }
+    .month-memo { background: var(--soft); }
+    .month-memo-btn.save { background: var(--soft); color: var(--text); }
+    .month-memo-btn.del { background: var(--soft); color: var(--sub); }
+    .month-memo-btn.del:not(:disabled) { background: #3A1D22; color: #FCA5A5; }
+    .pill, .pill.soft { background: var(--soft); color: var(--text); border-color: var(--line); }
+    .icon-btn { color: var(--text); }
+    .btn, .btn.danger, .btn-xs, .wide-btn, .team-pill, .pay-btn, .chip, .half-chip, .att-ov-step,
+    .att-ov-item, .att-ov-revert-all, .preset-filter-btn, .saved-preset-card, .onb-prev, .onb-team-btn, .place-card, .place-rem-card {
+      background: var(--surface); color: var(--text); border-color: var(--line);
+    }
+    .btn-xs.primary, .pay-btn.primary { background: var(--accent); border-color: var(--accent); color: #1A0E04; }
+
+    /* 시트 · 카드 · 설정 */
+    .sheet, .help-card, .onb-card, .dp-card, .place-del-card, .pay-card, .pacc, .setbox, .card, .foldbox, .foldbox-inner {
+      background: var(--surface); color: var(--text); border-color: var(--pay-stroke, var(--line));
+    }
+    .set-group-card, .set-place-card { background: #16223A; border-color: var(--line); }
+    .set-group-card:active, .set-place-card:active { background: #1D2C48; }
+    .set-group-sum, .sg-sum { color: var(--sub); }
+    .place-ios-note { background: var(--soft); color: var(--sub); }
+    .place-edit-form { background: #182238; }
+    .place-kind-badge { background: #172A44; color: #BFDBFE; }
+    .place-rem-badge { background: #3A2A14; color: #FDBA74; }
+    .place-del-title, .dp-title, .dp-month, .dp-day, .dp-day.today { color: var(--text); }
+    .place-del-msg, .dp-nav-btn, .dp-weekday, .dp-cancel { color: var(--sub); }
+    .place-rem-badge, .place-del-title { color: #FDBA74; }
+    .place-del-title { color: var(--text); }
+    .place-del-msg { color: var(--sub); }
+    .pacc-sign.plus { background: #3B2A17; color: #FDBA74; }
+    .pacc-sign.minus { background: #3A1F24; color: #FCA5A5; }
+    .pacc-sign.neutral { background: var(--soft); color: var(--sub); }
+    .pay-in { border-color: var(--line); }
+    .pay-pill { background: var(--surface); color: var(--text); border-color: var(--line); }
+    .pay-pill.sel { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+    .pay-btn.danger, .btn.danger { color: #FCA5A5; border-color: #7F2A2A; }
+    .combined-toggle.off { background: var(--soft); color: var(--text); }
+    .combined-extra-tax, .cp-editing, .undo-box, .sheet.share-sheet .undo-box { background: #33290F; color: #FDE68A; }
+    .remote-msg.info { background: #10243A; color: #BFDBFE; }
+    .remote-msg.ok { background: #0E2A22; color: #A7F3D0; }
+    .remote-msg.err, .cp-dup, .ds-memo-del { background: #3A1D22; color: #FCA5A5; }
+    .remote-msg.new { background: #3A2A14; color: #FDBA74; }
+    .preset-opt.sel, .preset-current, .onb-card.sel, .onb-sel-card, .onb-preset-opt.sel { background: var(--accent-tint); }
+    .preset-drop { background: var(--surface); border-color: var(--line); }
+    .saved-preset-sec { background: #0E1626; }
+    .cp-form { background: #1A2338; }
+    .chip-mgr { background: var(--soft); }
+    .sw-bar { background: var(--soft); }
+    .sw-month, .quick-chip, .restore-preview, .remote-status, .set-shift-sum { color: var(--sub); }
+    .tile.blue { background: #10243A; }
+    .tile.blue .t-label, .tile.blue .t-value { color: #BEE3FF; }
+    .tile.green { background: #0E2A22; }
+    .tile.green .t-label, .tile.green .t-value { color: #A7F3D0; }
+    .preview-main { color: #FDBA74; }
+    .ds-sheet .att-ov-item.custom .att-ov-label { color: #FBBF24; }
+    .ev-row.net .ev-row-amt { color: #FDBA74; }
+    .ev-extra { color: #FBBF24; }
+    .onb-sel-title { color: #FDBA74; }
+    .onb-preset-opt.sel { color: #FDBA74; }
+    .mode-seg-note.warn, .mode-seg-note.warn b { color: #FDBA74; }
+    .mode-seg-note b, .cur-mode-text b, .preset-current-name { color: #FDBA74; }
+    .onb-card.sel .onb-label { color: #FDBA74; }
+    .place-rem-badge { color: #FDBA74; }
+    .ds-sheet .memo-alarm-clear-top, .ds-sheet .memo-alarm-add { background: var(--surface); color: var(--text); }
+    .ma-item { background: var(--surface); }
+    .dp-day.sel, .dp-pick, .onb-start, .mode-seg-btn.sel, .onb-team-btn.sel, .onb-card.sel .onb-icon, .onb-check, .sheet.share-sheet #undoRestoreBtn {
+      background: var(--accent); color: #1A0E04;
+    }
+    .team-row.sel { background: #17233A; }
+    .team-cell.today-cell { background: rgba(52, 211, 153, 0.14); }
+    .sw-card.mine { background: var(--accent-tint); }
+    .half-chip.sel, .preview, .team-pill.sel { background: var(--accent-tint); color: var(--text); }
+    .x-btn { color: var(--sub); }
+    .x-btn:active { background: #3A1D22; }
+    .nav-back-btn { background: var(--accent-tint); color: var(--accent); border-color: var(--pay-orange-border); }
+    .nav-back-btn:active { background: #4A2C14; }
+    .sheet-confirm .help-card, .help-card { background: var(--surface); }
+    .dp-divider { background: var(--line); }
+    .switch .knob { background: #F8FAFC; }
+    .switch .track { background: #33415C; }
+    .toast { background: rgba(226, 232, 240, 0.94); color: #0B1220; }
+    .backdrop, .help-backdrop { background: rgba(2, 6, 16, 0.62); }
+  }
 </style>
 </head>
 <body>
@@ -1279,7 +1456,10 @@
     <div class="dow-row">
       <div class="sun">일</div><div class="dow">월</div><div class="dow">화</div><div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="sat">토</div>
     </div>
-    <div class="grid" id="calGrid"></div>
+    <div class="cal-zoom-scroll" id="calScroll">
+      <div class="cal-zoom-box" id="calZoomBox"><div class="grid" id="calGrid"></div></div>
+    </div>
+    <button class="cal-zoom-badge hidden" id="calZoomBadge" type="button" aria-label="달력 확대 초기화 · 100%">100%</button>
     <div class="attendance" id="attendanceBar"></div>
   </main>
 
@@ -1324,12 +1504,12 @@
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.67 — 제이달력 안드로이드 v1.67 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
+   제이달력 웹 v1.72 — 제이달력 안드로이드 v1.72 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.67";
+  const APP_VERSION = "1.72";
   const APP_ID = "com.jei.lgdshift";
 
   // ───────────────────────── v1.41~v1.43: 앱 모드 3종 (SHIFT / DAYTIME / GENERAL) ─────────────────────────
@@ -2947,7 +3127,7 @@
       "v1.55 근태 항목 설정 = 날짜 상세 [항목 설정]에서 기본 6개 항목의 이름·단위(분 10 / 시간 0.5 / 일 1)·숨김을 바꾸고, 커스텀 항목(최대 6개)을 추가할 수 있습니다. 커스텀 항목은 수동 입력값만 사용하며 단위는 항목 설정·통계 상세에만 표시되고, 하단 요약표·PNG·달력 칸에는 숫자만 표시됩니다. 커스텀 칩은 근무일/휴무일 구분대로 근무일·휴무일 합계에 더해집니다.",
       "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
-    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.67)\n" + crits.map(c => "· " + c).join("\n");
+    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.72)\n" + crits.map(c => "· " + c).join("\n");
     h += '<div class="note-muted" style="margin-top:4px;display:flex;align-items:center;gap:6px"><span style="flex:1 1 auto">근태 계산 기준은 [설명]에서 확인할 수 있어요</span><span class="help-pill" data-stats-help="crit">설명</span></div>';
 
     // 4) 이번 달 타일 (v1.41: DAYTIME 은 주/휴)
@@ -3858,7 +4038,7 @@
     $("sheet").classList.add("share-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.67과 JSON 백업 호환</div></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.72과 JSON 백업 호환</div></div>' +
       '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="setbox bk-opt-box share-bk-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목</div>' + backupOptsRowsHtml("share") + "</div>" +
       '<div class="btn-row share-json-btns" style="flex-direction:column">' +
@@ -5848,9 +6028,9 @@
   const SALARY_KEYS = { vault: "j_salary_vault_v1", schema: "j_salary_vault_schema", savedAt: "j_salary_vault_saved_at" };
   const SALARY_SCHEMA = "jshift.salary.vault";
   const SALARY_SCHEMA_VERSION = 1;
-  const SALARY_VAULT_APP_VERSION = "1.67";
+  const SALARY_VAULT_APP_VERSION = "1.72";
   const SALARY_SCHEMA_LABEL = "jshift.salary.vault/1";
-  const SALARY_APP_TITLE = "1.67";
+  const SALARY_APP_TITLE = "1.72";
 
   // ── v1.40: 간이세액표 파서 (SimplifiedTaxTable.kt 1:1) ──
   const TaxTable = (function () {
@@ -5981,11 +6161,17 @@
     ["income_tax", "소득세"], ["local_tax", "주민세"], ["pension", "국민연금"],
     ["health", "건강보험"], ["employment", "고용보험"], ["other", "기타공제"]
   ];
-  const QTY_INPUT_ALL = ["holiday_work_days", "ot_hours", "night_hours"];
-  const QTY_INPUT_LABELS = { holiday_work_days: "휴일근로일수(특근)", ot_hours: "연장근로시간", night_hours: "야근(야시)" };
-  const QTY_INPUT_UNITS = { holiday_work_days: "일", ot_hours: "h", night_hours: "h" };
-  const QTY_BASIS_TO_INPUT = { HOLIDAY_WORK_DAYS: "holiday_work_days", OT_HOURS: "ot_hours", NIGHT_HOURS: "night_hours" };
-  const QTY_LEGACY_KEYS = { ot_hours: "weekday_ot", holiday_work_days: "holiday_work", night_hours: "night" };
+  // v1.70: 명세서 입력 근태 수량 4종 (모두 시간(h)) — 평일 연장 · 주말 연장 · 휴일 근로 · 야간(야시)
+  const QTY_INPUT_ALL = ["weekday_ot_hours", "weekend_ot_hours", "holiday_work_hours", "night_hours"];
+  const QTY_INPUT_LABELS = { weekday_ot_hours: "평일 연장", weekend_ot_hours: "주말 연장", holiday_work_hours: "휴일 근로", night_hours: "야간(야시)" };
+  const QTY_INPUT_UNITS = { weekday_ot_hours: "h", weekend_ot_hours: "h", holiday_work_hours: "h", night_hours: "h" };
+  // 수량 기준(QuantityBasis) → 직접 입력 수량 키 (레거시 기준 OT_HOURS · HOLIDAY_WORK_DAYS 는 대응하는 새 키로 연결)
+  const QTY_BASIS_TO_INPUT = { WEEKDAY_OT_HOURS: "weekday_ot_hours", WEEKEND_OT_HOURS: "weekend_ot_hours", HOLIDAY_WORK_HOURS: "holiday_work_hours", NIGHT_HOURS: "night_hours", OT_HOURS: "weekday_ot_hours", HOLIDAY_WORK_DAYS: "holiday_work_hours" };
+  const QTY_LEGACY_KEYS = { weekday_ot_hours: "weekday_ot", weekend_ot_hours: "holiday_ot", holiday_work_hours: "holiday_work", night_hours: "night" };
+  // v1.70: 휴일 근로 1일 = 8시간(h) · 고정급여 1칸 라벨 · 변동수당 4종 라벨 (Android SalaryModels.kt 1:1)
+  const QTY_HOLIDAY_WORK_HOURS_PER_DAY = 8.0;
+  const FIXED_COMBINED_LABEL = "기본급+각종수당";
+  const SALARY_VARIABLE_LABELS = { ot_pay: "연장근로수당(평일)", holiday_ot_pay: "연장근로수당(휴일)", special_pay: "휴일근로수당", night_pay: "야간근로수당" };
   const SALARY_WITHHOLDING_ALL = [80, 100, 120];
   const PAY_DAY_RULES = ["prev", "next", "none"];
   const UNPAID_POLICIES = ["manual", "learnedPerDay", "dailyFromFixed"];
@@ -6026,14 +6212,15 @@
       id: id, label: label, statementLabel: label, category: category, taxable: true, unit: "COUNT", basis: "NONE",
       amount: 0, unitRate: 0, rateSource: "none", payMonths: [], basedOn: "amount", enabled: true, oneOff: false, note: ""
     }, o || {});
+    // v1.70: 고정급여 1칸(기본급+각종수당 · 내부 항목 id `base` 유지) · 변동수당 4종 라벨/단위/수량 기준 개편
+    // v1.72: 연장근로수당(휴일) 수량 기준 원복 — 주말 연장(WEEKEND_OT_HOURS · 주말 연장 h) · 휴일근로수당 special_pay 는 HOLIDAY_WORK_HOURS 유지
     return [
-      mk("base", "기본급", "FIXED"),
-      mk("allow_etc", "각종수당", "FIXED"),
+      mk("base", FIXED_COMBINED_LABEL, "FIXED"),
       mk("bonus_regular", "정기상여", "REGULAR_BONUS"),
-      mk("ot_pay", "연장근로수당", "VARIABLE", { unit: "HOUR", basis: "OT_HOURS" }),
-      mk("holiday_ot_pay", "휴일연장근로수당", "VARIABLE", { unit: "HOUR", basis: "OT_HOURS" }),
-      mk("special_pay", "특근수당", "VARIABLE", { unit: "DAY", basis: "HOLIDAY_WORK_DAYS" }),
-      mk("night_pay", "야간근로수당", "VARIABLE", { unit: "HOUR", basis: "NIGHT_HOURS" }),
+      mk("ot_pay", SALARY_VARIABLE_LABELS.ot_pay, "VARIABLE", { unit: "HOUR", basis: "WEEKDAY_OT_HOURS" }),
+      mk("holiday_ot_pay", SALARY_VARIABLE_LABELS.holiday_ot_pay, "VARIABLE", { unit: "HOUR", basis: "WEEKEND_OT_HOURS" }),
+      mk("special_pay", SALARY_VARIABLE_LABELS.special_pay, "VARIABLE", { unit: "HOUR", basis: "HOLIDAY_WORK_HOURS" }),
+      mk("night_pay", SALARY_VARIABLE_LABELS.night_pay, "VARIABLE", { unit: "HOUR", basis: "NIGHT_HOURS" }),
       mk("other_allow", "기타수당", "OTHER")
     ];
   }
@@ -6051,7 +6238,8 @@
     out.category = ["FIXED", "REGULAR_BONUS", "VARIABLE", "OTHER", "PERFORMANCE_BONUS", "NON_TAXABLE", "LEAVE_ALLOWANCE"].indexOf(src.category) >= 0 ? src.category : "FIXED";
     out.taxable = src.taxable == null ? true : !!src.taxable;
     out.unit = ["HOUR", "DAY", "COUNT"].indexOf(src.unit) >= 0 ? src.unit : "COUNT";
-    out.basis = ["NONE", "PY_HOURS", "HY_HOURS", "SPECIAL_WORK_COUNT", "NIGHT_HOURS", "NIGHT_DAY_COUNT", "EARLY_MINUTES", "OVERTIME_MARK_DAYS", "EARLY_IN_MARK_DAYS", "WORK_DAYS", "REST_DAYS", "OT_HOURS", "HOLIDAY_WORK_DAYS"].indexOf(src.basis) >= 0 ? src.basis : "NONE";
+    // v1.70: 수량 기준 3종 추가 (WEEKDAY_OT_HOURS · WEEKEND_OT_HOURS · HOLIDAY_WORK_HOURS) — 구버전 기준(OT_HOURS · HOLIDAY_WORK_DAYS)도 읽기 호환
+    out.basis = ["NONE", "PY_HOURS", "HY_HOURS", "SPECIAL_WORK_COUNT", "NIGHT_HOURS", "NIGHT_DAY_COUNT", "EARLY_MINUTES", "OVERTIME_MARK_DAYS", "EARLY_IN_MARK_DAYS", "WORK_DAYS", "REST_DAYS", "OT_HOURS", "HOLIDAY_WORK_DAYS", "WEEKDAY_OT_HOURS", "WEEKEND_OT_HOURS", "HOLIDAY_WORK_HOURS"].indexOf(src.basis) >= 0 ? src.basis : "NONE";
     out.amount = Math.max(0, Math.round(Number(src.amount) || 0));
     out.unitRate = Math.max(0, Math.round(Number(src.unitRate) || 0));
     out.rateSource = String(src.rateSource || "none");
@@ -6171,14 +6359,22 @@
       lines: linesOf(raw.lines), deductionLines: linesOf(raw.deductionLines), confidence: String(raw.confidence || "no_data"), remainingWorkDays: Math.round(Number(raw.remainingWorkDays) || 0) };
   }
   function upgradeSalaryVault(vault) {
-    // v1.34~v1.40 → v1.43: 스키마 손실 0 · appVersion 만 1.43 · 소득세 모델 재적합 · combinedBonusByPeriod 0 이하 정리 (멱등)
-    const clean = Object.assign({}, vault);
+    // v1.34~v1.72: 스키마 손실 0 · 멱등 마이그레이션 체인 (Android SalaryMigration v1.70~v1.72 1:1 포팅)
+    //   v1.68 · v1.69 는 볼트 스키마 변경 없음(필드 추가·삭제 0) — 버전만 올리고 세금 모델 재적합
+    //   v1.70: ① 고정급여 1칸 통합(base+allow_etc → 기본급+각종수당) ② 변동수당 4종 라벨·단위·수량 기준 개편
+    //   v1.71: ③ 빈 0원 관찰 정리 · plan 기준값 복원(restorePlanFromObservations)
+    //   v1.72: ④ 연장근로수당(휴일) 수량 기준 원복(WEEKEND_OT_HOURS) · 단가 상태·pending·snapshots 재계산
+    let clean = Object.assign({}, vault);
     clean.settings = sanitizeSalarySettings(vault.settings);
+    clean = withV170FixedMerged(clean);
+    clean = withV170ItemsNormalized(clean);
+    clean = withV171Normalized(clean);
+    clean = withV172Normalized(clean);
     const cb = {};
-    for (const k of Object.keys(vault.combinedBonusByPeriod || {})) { const v = Math.round(Number(vault.combinedBonusByPeriod[k]) || 0); if (v > 0) cb[k] = v; }
+    for (const k of Object.keys(clean.combinedBonusByPeriod || {})) { const v = Math.round(Number(clean.combinedBonusByPeriod[k]) || 0); if (v > 0) cb[k] = v; }
     clean.combinedBonusByPeriod = cb;
     const cbi = {};
-    for (const k of Object.keys(vault.combinedBonusIncludedByPeriod || {})) { if (vault.combinedBonusIncludedByPeriod[k] === true) cbi[k] = true; }
+    for (const k of Object.keys(clean.combinedBonusIncludedByPeriod || {})) { if (clean.combinedBonusIncludedByPeriod[k] === true) cbi[k] = true; }
     clean.combinedBonusIncludedByPeriod = cbi;
     clean.appVersion = SALARY_VAULT_APP_VERSION;
     clean.taxModel = Sal.fitTaxModel(clean.observations, clean.settings, Sal.nowIso());
@@ -6214,7 +6410,8 @@
     const PLANNED_NIGHT_HOURS_YA = 7.0, PLANNED_NIGHT_HOURS_HU = 1.0, BADGE_DEFAULT_EXTRA_HOURS = 4.0;
     const COMBINED_BONUS_ID = "combined_bonus", COMBINED_BONUS_LABEL = "합산과세 별도상여", COMBINED_BONUS_NOTE = "이 달만";
     const FALLBACK_NOTE_PREFIX = "추정";
-    const RATE_FALLBACK_SOURCES = { special_pay: { sourceItemId: "ot_pay", multiplier: 8, formula: "연장 1h 단가 × 8" }, holiday_ot_pay: { sourceItemId: "night_pay", multiplier: 4, formula: "야시 1h 단가 × 4" } };
+    // v1.70: 휴일근로수당(special_pay) 단위가 일 → h(1일 = 8h)로 바뀌어 대체 단가도 시간 기준으로 조정 — 연장 1h 단가 × 1.5(휴일근로 가산)
+    const RATE_FALLBACK_SOURCES = { special_pay: { sourceItemId: "ot_pay", multiplier: 1.5, formula: "연장 1h 단가 × 1.5" }, holiday_ot_pay: { sourceItemId: "night_pay", multiplier: 4.0, formula: "야시 1h 단가 × 4" } };
 
     function round10(v) { return Math.round(v / 10) * 10; }
     function floor1(v) { return Math.floor(v + 1e-9); }
@@ -6332,6 +6529,10 @@
         case "REST_DAYS": return q.restDays;
         case "OT_HOURS": return q.otHours;
         case "HOLIDAY_WORK_DAYS": return q.holidayWorkDays;
+        // v1.70: 변동수당 4종 수량 기준 — 평일 연장(평연 py) · 주말 연장(휴연 hy) · 휴일 근로(휴일근로일수 × 8h)
+        case "WEEKDAY_OT_HOURS": return q.pyHours;
+        case "WEEKEND_OT_HOURS": return q.hyHours;
+        case "HOLIDAY_WORK_HOURS": return q.holidayWorkDays * QTY_HOLIDAY_WORK_HOURS_PER_DAY;
         default: return 0;
       }
     }
@@ -6558,7 +6759,7 @@
       if (!source) return null;
       const src = baseRateUse(source, vault);
       if (!src) return null;
-      const rate = src.rate * spec.multiplier, lo = src.lo * spec.multiplier, hi = src.hi * spec.multiplier;
+      const rate = Math.round(src.rate * spec.multiplier), lo = Math.round(src.lo * spec.multiplier), hi = Math.round(src.hi * spec.multiplier);
       return { rate: rate, lo: Math.min(lo, rate), hi: Math.max(hi, rate), sourceItemId: source.id, sourceLabel: source.label,
         multiplier: spec.multiplier, formula: spec.formula, note: FALLBACK_NOTE_PREFIX + " · " + spec.formula };
     }
@@ -6570,6 +6771,8 @@
       return { rate: 0, lo: 0, hi: 0, note: "단가 입력 필요" };
     }
     function isFallbackNote(note) { return String(note || "").indexOf(FALLBACK_NOTE_PREFIX) === 0; }
+    /** v1.70: 대체(추정) 공식 배율 표시 — 정수 배율은 정수로(×4) · 소수 배율은 소수로(×1.5) */
+    function formatMultiplier(v) { return v === Math.floor(v) ? String(Math.trunc(v)) : String(Math.round(Number(v) * 100) / 100); }
 
     // ── 예측 ──
     function forecast(vault, ym, today) {
@@ -6635,7 +6838,8 @@
       const old = vault.snapshots[ym] || null;
       let status = "forecast";
       if (existingObs) status = "paid"; else if (pr.end < today) status = "period_closed";
-      const snap = { ym: ym, periodStart: pr.start, periodEnd: pr.end, payDate: due, status: status, forecast: fc, observation: existingObs || (old && old.observation) || null, updatedAt: now };
+      // v1.71: 스냅샷 관찰은 vault.observations 에 실제로 존재하는 달만 — 삭제된 달(빈 스냅샷/0원)의 예전 observation 을 되살리지 않는다
+      const snap = { ym: ym, periodStart: pr.start, periodEnd: pr.end, payDate: due, status: status, forecast: fc, observation: existingObs, updatedAt: now };
       const snaps = Object.assign({}, vault.snapshots); snaps[ym] = snap;
       return Object.assign({}, vault, { snapshots: snaps, updatedAt: now });
     }
@@ -6681,7 +6885,8 @@
       const now = nowIso();
       const lineById = {};
       for (const l of obs.lines || []) lineById[l.itemId] = l;
-      const plan = (vault.plan || []).map(item => {
+      // v1.71: 빈(0원) 관찰은 기준 금액을 0으로 덮지 않는다 — 값 없이 [저장]한 빈 명세서가 고정급여(base) 등 기준값을 지우지 않게 한다
+      const plan = !salaryIsEffectiveObservation(obs) ? (vault.plan || []) : (vault.plan || []).map(item => {
         if (item.category === "FIXED" || item.category === "NON_TAXABLE" || item.category === "LEAVE_ALLOWANCE") {
           const line = lineById[item.id]; if (!line) return item;
           return Object.assign({}, item, { amount: Math.max(0, line.amount) });
@@ -6701,7 +6906,8 @@
       const prevBase = prevBaseItem ? prevBaseItem.amount : 0;
       const newBase = lineById["base"] ? lineById["base"].amount : 0;
       const baseRaiseRatio = (prevBase > 0 && newBase > 0) ? (newBase - prevBase) / prevBase : 0;
-      const baseRaise = Math.abs(baseRaiseRatio) >= BASE_RAISE_PCT;
+      // v1.71: 빈(0원) 관찰은 기본급 변동(구조변화)으로 보지 않는다
+      const baseRaise = salaryIsEffectiveObservation(obs) && Math.abs(baseRaiseRatio) >= BASE_RAISE_PCT;
       const rateStates = Object.assign({}, vault.rateStates || {});
       const changes = [], notes = [];
       if (baseRaise) notes.push("기본급이 " + (baseRaiseRatio * 100 >= 0 ? "+" : "") + (baseRaiseRatio * 100).toFixed(1) + "% 바뀌었어요 — 변동수당 단가도 새 기준으로 다시 확인합니다");
@@ -6792,19 +6998,29 @@
         if (remaining.length === (st.observations || []).length && pending === st.pending) rateStates[id] = st;
         else rateStates[id] = computeRateState(id, remaining, normalizeRateState({ itemId: id, qtyScale: st.qtyScale, pending: pending }), n);
       }
+      // v1.71: 빈(0원) 관찰 정리 — 남은 관찰에서 제외해 기준값 복원·최근 명세서 표시가 0원 잔존 데이터에 오염되지 않게 한다
+      const keptObservations = {}; const droppedEmpty = [];
+      for (const k of Object.keys(observations)) { if (salaryIsEffectiveObservation(observations[k])) keptObservations[k] = observations[k]; else droppedEmpty.push(k); }
       const fixedDeductions = {};
       for (const pair of SALARY_FIXED_DEDUCTIONS) {
-        const amounts = Object.values(observations).sort((a, b) => a.ym < b.ym ? -1 : a.ym > b.ym ? 1 : 0)
+        const amounts = Object.values(keptObservations).sort((a, b) => a.ym < b.ym ? -1 : a.ym > b.ym ? 1 : 0)
           .map(o => { const l = (o.deductions || []).find(d => d.id === "fixed_" + pair[0]); return l && l.amount > 0 ? l.amount : null; }).filter(v => v != null);
         if (amounts.length) fixedDeductions[pair[0]] = { id: pair[0], lastAmount: amounts[amounts.length - 1], observedCount: amounts.length, spread: 0 };
       }
-      const taxModel = fitTaxModel(observations, vault.settings, n);
+      // v1.71: plan 기준값 재구성 — 남은 실효 관찰(최신 월 기준)에서 고정급여(base) · 정기상여 · 기타수당 등 기준 금액 복원
+      //        (남은 실효 관찰 0개면 기준 금액 0 · 수동 단가 해제로 안전 초기화)
+      const plan = restorePlanFromObservations(vault.plan || [], keptObservations);
+      const taxModel = fitTaxModel(keptObservations, vault.settings, n);
       const calibrations = (vault.calibrations || []).filter(c => c.ym !== ymStr);
-      const oldSnap = (vault.snapshots || {})[ymStr];
-      const snapshots = Object.assign({}, vault.snapshots || {});
-      if (oldSnap) snapshots[ymStr] = Object.assign({}, oldSnap, { observation: null, status: "forecast", updatedAt: n });
-      return Object.assign({}, vault, { appVersion: SALARY_VAULT_APP_VERSION, rateStates: rateStates, taxModel: taxModel,
-        fixedDeductions: fixedDeductions, observations: observations, snapshots: snapshots, calibrations: calibrations, updatedAt: n });
+      const snapshots = {};
+      for (const k of Object.keys(vault.snapshots || {})) {
+        const snap = vault.snapshots[k];
+        if (k === ymStr) snapshots[k] = Object.assign({}, snap, { observation: null, status: "forecast", updatedAt: n });
+        else if (droppedEmpty.indexOf(k) >= 0 && snap && snap.observation != null) snapshots[k] = Object.assign({}, snap, { observation: null, updatedAt: n });
+        else snapshots[k] = snap;
+      }
+      return Object.assign({}, vault, { appVersion: SALARY_VAULT_APP_VERSION, plan: plan, rateStates: rateStates, taxModel: taxModel,
+        fixedDeductions: fixedDeductions, observations: keptObservations, snapshots: snapshots, calibrations: calibrations, updatedAt: n });
     }
     function buildObservationLines(vault, pay, ym) {
       const out = [];
@@ -6918,7 +7134,9 @@
       tableIncomeTax, taxableBase, fitTaxModel, incomeTaxFor, taxMethodLabel, withRefittedTaxModel, computeDeductions, computeDeductionsWithCombinedBonus,
       baseRateUse, rateFallbackFor, rateUseFor, isFallbackNote, forecast, withSnapshot, confidenceOf, rateStatusLabel, confidenceSummary,
       directQuantityFor, applyObservation, removeObservation, buildObservationLines, buildObservationDeductions, saveObservationInput, deleteObservation,
-      taxMethodHelpText, ratesHelpText };
+      taxMethodHelpText, ratesHelpText,
+      // v1.71~v1.72: 실효 관찰 · 최근 입력 명세서 · plan 기준값 복원 · 대체 단가 배율 표시
+      formatMultiplier, isEffectiveObservation: salaryIsEffectiveObservation, latestEffectiveObservation: salaryLatestEffectiveObservation, restorePlanFromObservations };
   })();
 
   // ── v1.40: 기기 내 전용 저장 (localStorage j_salary_* — 기존 j_shift_web_v2·백업·공유·PNG·AI 경로와 완전 격리) ──
@@ -7009,20 +7227,21 @@
       "· 소득세는 국세청 근로소득 간이세액표(2026.2.27 개정 · 2026.3.1 시행) × 원천징수 비율을 기본으로 하고, 명세서 소득세와의 차이(오프셋)로 보정합니다. 명세서가 2개월 이상이면 간이세액표(보정 포함)와 최소제곱 회귀(OLS)의 평균 오차(MAE)가 적은 쪽에 더 큰 비중을 두는 자동 블렌딩으로 계산하고, 주민세는 소득세의 10% 로 계산합니다." },
     qty: { title: "수량 계산 안내", body:
       "· 예상 급여의 수량은 산정 기간(예: 20일~19일) 전체를 기준으로 계산합니다.\n" +
-      "· 휴일근로일수(특근) = 기본 근무계획상 특근(평일 공휴일의 근무일 · 달력의 '특근' 표시)을 포함하고, 실제 출근 기록의 특근도 합칩니다. 연차로 바꾼 날은 제외합니다.\n" +
-      "· 연장근로시간 = 달력에 기록된 연장근무(평연 + 휴연). GPS 자동 기록과 수기로 입력해 둔 출퇴근 시간을 모두 반영합니다.\n" +
-      "· 야간근로시간(야시) = 출퇴근 기록이 있는 날은 실제 기록의 야간 시간(8×야근 + 야시), 기록이 없는 날은 근무계획 기준입니다 — 야간근무(야) 1일 = 7시간 · 오후근무(후) 1일 = 1시간. 휴무·연차는 제외합니다.\n" +
+      "· 평일 연장 = 달력에 기록된 평일 연장근무(평연). 주말 연장 = 달력에 기록된 휴일 연장근무(휴연). GPS 자동 기록과 수기로 입력해 둔 출퇴근 시간을 모두 반영합니다.\n" +
+      "· 휴일 근로 = 기본 근무계획상 특근(평일 공휴일의 근무일 · 달력의 '특근' 표시)을 포함하고, 실제 출근 기록의 특근도 합칩니다. 1일 = 8시간(h)으로 환산합니다. 연차로 바꾼 날은 제외합니다.\n" +
+      "· 야간(야시) = 출퇴근 기록이 있는 날은 실제 기록의 야간 시간(8×야근 + 야시), 기록이 없는 날은 근무계획 기준입니다 — 야간근무(야) 1일 = 7시간 · 오후근무(후) 1일 = 1시간. 휴무·연차는 제외합니다.\n" +
       "· 달력에 조출·연장 배지가 있고 출퇴근 기록·수동 근태 수정이 없는 날은 예상 급여 계산에만 기본 4시간을 더합니다(평일 근무일 → 평연 4h · 주말·공휴일·휴무·비번·특근 → 휴연 4h · 달력 근태 통계는 그대로).\n" +
       "· 연차·공가·하계휴가는 유급이라 급여 계산 수량에서 제외합니다 — 연차를 써도 급여가 달라지지 않습니다.\n" +
-      "· 명세서 입력 화면에는 명세서에 적힌 수량을 직접 입력합니다(달력 근태를 자동으로 가져오지 않습니다)." },
+      "· 명세서 입력 화면에는 명세서에 적힌 근태 수량을 직접 입력합니다(달력 근태를 자동으로 가져오지 않습니다).\n" +
+      "· 달력 근태와 연동된 예상 급여·수량은 `급여 예상` 홈 화면에서만 표시합니다." },
     "var": { title: "변동수당 · 수량 직접 입력 안내", body:
-      "· 명세서에 적힌 수량(휴일근로일수(특근) · 연장근로시간 · 야근(야시))과 금액을 직접 입력하면 단가를 역산합니다: 단가 = 금액 ÷ 수량.\n" +
-      "· 연장근로수당 · 휴일연장근로수당은 '연장근로시간'으로, 특근수당은 '휴일근로일수(특근)'로, 야간근로수당은 '야근(야시)'으로 단가를 학습합니다.\n" +
+      "· 명세서에 적힌 근태 수량(평일 연장 · 주말 연장 · 휴일 근로 · 야간(야시) · 모두 h)과 변동수당 금액을 직접 입력하면 단가를 역산합니다: 단가 = 금액 ÷ 수량.\n" +
+      "· 연장근로수당(평일)은 '평일 연장'으로, 연장근로수당(휴일)은 '주말 연장'으로, 휴일근로수당은 '휴일 근로'로, 야간근로수당은 '야간(야시)'으로 단가를 학습합니다.\n" +
       "· 수량은 금액이 있는 항목에 꼭 입력하세요. 수량이 비어 있으면 단가 학습에서 제외됩니다.\n" +
-      "· 처음 열면 달력 기준 예상 수량이 채워져 있습니다 — 명세서와 다르면 그대로 고쳐 주세요.\n" +
-      "· 학습·직접 단가가 없는 항목은 추정 공식으로 계산합니다: 특근수당 = 연장근로 1시간 단가 × 8 · 휴일연장근로수당 = 야시 1시간 단가 × 4. 원천 단가도 없으면 0원이며, 화면에 `추정`으로 표시됩니다." },
+      "· 명세서 입력은 저장하기 전까지 모든 칸이 빈칸(0)으로 시작합니다 — 명세서에 적힌 수량·금액을 직접 입력해 저장한 달에만 기록·학습됩니다.\n" +
+      "· 학습·직접 단가가 없는 항목은 추정 공식으로 계산합니다: 휴일근로수당 = 연장근로수당(평일) 1시간 단가 × 1.5 · 연장근로수당(휴일) = 야시 1시간 단가 × 4. 원천 단가도 없으면 0원이며, 화면에 `추정`으로 표시됩니다." },
     fixed: { title: "고정급여 · 기타수당 안내", body:
-      "· 고정급여는 기본급 · 각종수당 2칸입니다. 직무수당·교대수당 등은 각종수당에 합쳐 입력하세요.\n" +
+      "· 고정급여는 기본급+각종수당 1칸입니다. 기본급·직무수당·교대수당 등 고정 수당을 모두 합쳐 입력하세요. (v1.70 부터 기본급 · 각종수당 두 칸을 한 칸으로 합쳤으며, 예전에 저장한 달은 합산 값으로 보입니다)\n" +
       "· 정기상여는 고정급여 다음 칸에 따로 입력하며 지급 총액·과세/공제에 그대로 반영됩니다.\n" +
       "· 기타수당 1칸에는 성과급·휴무격려금·식대 등 그 밖의 수당을 합쳐 입력합니다.\n" +
       "· 입력한 금액은 다음 달 예상에 그대로 기준 금액으로 쓰입니다." },
@@ -7238,7 +7457,7 @@
 
     if (!hasObs) {
       h += '<div class="pay-card"><div class="pay-card-head"><span class="pay-card-title">명세서를 1번 입력하면 학습을 시작해요</span></div>' +
-        '<div class="pay-note">· 급여명세서 1장으로 항목별 단가와 소득세 모델을 학습합니다.<br/>· 수량(휴일근로일수(특근)·연장근로시간·야근(야시))과 금액은 명세서를 보고 직접 입력합니다.<br/>· 급여 정보는 이 기기의 전용 저장소(j_salary_*)에만 저장됩니다.<br/>· 달력 백업·AI 연동·위젯·달력 이미지에는 들어가지 않아요.</div></div>';
+        '<div class="pay-note">· 급여명세서 1장으로 항목별 단가와 소득세 모델을 학습합니다.<br/>· 근태(평일 연장 · 주말 연장 · 휴일 근로 · 야간(야시))와 변동수당 금액은 명세서를 보고 직접 입력합니다.<br/>· 급여 정보는 이 기기의 전용 저장소(j_salary_*)에만 저장됩니다.<br/>· 달력 백업·AI 연동·위젯·달력 이미지에는 들어가지 않아요.</div></div>';
     }
 
     // 합산과세 별도상여 (이 달만) — v1.53 1번: 단일 토글(기본 급여 미반영 (세금만)) · v1.55 2·5번: 추가 세금 1줄 · 상태별 색상
@@ -7270,8 +7489,8 @@
       const cls = (manual || fb) ? " pay-rate manual" : " pay-rate";
       rateRows += '<div class="pay-rate-row"><span class="pay-rate-label">' + esc(item.label) + '</span><span class="' + cls.trim() + '">' + esc(rateText) + '</span></div>';
     }
-    const obsList = Object.values(salaryVault.observations || {}).sort((a, b) => a.ym < b.ym ? -1 : 1);
-    const lastObs = obsList.length ? obsList[obsList.length - 1] : null;
+    // v1.71: vault.observations 에 실제 금액이 있는 최신 월만 표시 — 삭제된 달 · 빈(0원) 관찰은 제외
+    const lastObs = Sal.latestEffectiveObservation(salaryVault);
     h += '<div class="pay-card"><div class="pay-card-head"><span class="pay-card-title">학습된 단가</span></div>' +
       rateRows +
       (lastObs ? '<div class="pay-note">최근 입력 명세서: ' + (+lastObs.ym.slice(0, 4)) + '년 ' + (+lastObs.ym.slice(5, 7)) + '월 · 실수령 ' + esc(Sal.formatWon(lastObs.netPay)) + '원</div>' : '') +
@@ -7312,56 +7531,41 @@
   let paySlip = null;
   function buildPayslipDraft(vault, ym) {
     const obs = (vault.observations || {})[ym] || null;
+    // v1.69: 미저장 월 — 달력 근태·예상 급여(forecast)·예상 수량(quantity)으로 자동 프리필하지 않는다.
+    //   · 고정급여 · 정기상여 · 변동수당(수량·금액) · 기타수당 · 공제내역 · 비과세(항목) · 무급휴가/결근 · 실수령액 칸 모두 빈칸으로 시작(화면 placeholder `0`).
+    //   · 상단 실수령액 · 총 지급액 · 총 공제액도 0원으로 시작한다.
+    //   · 학습용 금액·수량은 사용자가 직접 입력해 저장한 월(observations)에만 기록된다 — 미저장 월을 열기만 해도 저장·학습되지 않는다.
+    if (!obs) {
+      const pay0 = {}, qty0 = {};
+      for (const item of vault.plan) pay0[item.id] = "";
+      for (const key of QTY_INPUT_ALL) qty0[key] = "";
+      return { pay: pay0, ded: {}, qty: qty0, unpaid: "0", absence: "0", actualNet: "", excludeFromTaxLearning: false };
+    }
     const pay = {}, ded = {}, qty = {};
-    if (obs) {
-      for (const item of vault.plan) {
-        const line = (obs.lines || []).find(l => l.itemId === item.id);
-        pay[item.id] = line && line.amount > 0 ? String(line.amount) : "";
-      }
-      for (const d of obs.deductions || []) {
-        let key = d.id;
-        if (d.id === "fixed_other" || d.id.indexOf("fixed_") === 0) key = "other";
-        else if (d.id === "ltc") key = "health";
-        if (key === "health" && ded["health"] != null) ded["health"] = String(salParseAmount(ded["health"]) + d.amount);
-        else ded[key] = d.amount > 0 ? String(d.amount) : "";
-      }
-      for (const key of QTY_INPUT_ALL) {
-        let v = (obs.statementQuantities || {})[key];
-        if (v == null) {
-          const hit = Object.keys(obs.statementQuantities || {}).find(k => { const it = vault.plan.find(x => x.id === k); return it && QTY_BASIS_TO_INPUT[it.basis] === key; });
-          if (hit) v = obs.statementQuantities[hit];
-        }
-        if (v == null && QTY_LEGACY_KEYS[key]) v = (obs.statementQuantities || {})[QTY_LEGACY_KEYS[key]];
-        qty[key] = (v != null && v > 0) ? Sal.formatQty(v) : "";
-      }
-      const computedNet = obs.gross - obs.deductionSum;
-      return { pay: pay, ded: ded, qty: qty, unpaid: Sal.formatQty(obs.inputs.unpaidLeaveDays), absence: Sal.formatQty(obs.inputs.absenceDays),
-        actualNet: obs.netPay !== computedNet ? String(obs.netPay) : "", excludeFromTaxLearning: !!(obs.flags && obs.flags.excludeFromTaxLearning) };
-    }
-    const fc = Sal.forecast(vault, ym, TODAY0);
-    const q = Sal.workQuantity(ym, sanitizeSalarySettings(vault.settings), TODAY0);
-    const lineById = {}; for (const l of fc.lines) lineById[l.itemId] = l;
+    const sq = obs.statementQuantities || {};
     for (const item of vault.plan) {
-      const line = lineById[item.id];
-      if (salaryItemIsVariable(item)) pay[item.id] = line && line.amountMid > 0 ? String(line.amountMid) : "";
-      else if (item.category === "REGULAR_BONUS" || item.category === "PERFORMANCE_BONUS") {
-        const mv = Number(ym.slice(5, 7));
-        const paid = !item.payMonths.length || item.payMonths.indexOf(mv) >= 0;
-        pay[item.id] = paid && item.amount > 0 ? String(item.amount) : "";
-      } else pay[item.id] = item.amount > 0 ? String(item.amount) : "";
+      const line = (obs.lines || []).find(l => l.itemId === item.id);
+      pay[item.id] = line && line.amount > 0 ? String(line.amount) : "";
     }
-    const byId = {}; for (const d of fc.deductionLines) byId[d.itemId] = d;
-    const putDed = (k, v) => { ded[k] = v > 0 ? String(v) : ""; };
-    putDed("income_tax", (byId["income_tax"] && byId["income_tax"].amountMid) || 0);
-    putDed("local_tax", (byId["local_tax"] && byId["local_tax"].amountMid) || 0);
-    putDed("pension", (byId["pension"] && byId["pension"].amountMid) || 0);
-    putDed("health", ((byId["health"] && byId["health"].amountMid) || 0) + ((byId["ltc"] && byId["ltc"].amountMid) || 0));
-    putDed("employment", (byId["employment"] && byId["employment"].amountMid) || 0);
-    putDed("other", (byId["fixed_other"] && byId["fixed_other"].amountMid) || 0);
-    qty["holiday_work_days"] = q.holidayWorkDays > 0 ? String(q.holidayWorkDays) : "";
-    qty["ot_hours"] = q.otHours > 0 ? Sal.formatQty(q.otHours) : "";
-    qty["night_hours"] = q.nightHours > 0 ? Sal.formatQty(q.nightHours) : "";
-    return { pay: pay, ded: ded, qty: qty, unpaid: q.unpaidLeaveDays > 0 ? Sal.formatQty(q.unpaidLeaveDays) : "0", absence: "0", actualNet: "", excludeFromTaxLearning: false };
+    for (const d of obs.deductions || []) {
+      let key = d.id;
+      if (d.id === "fixed_other" || d.id.indexOf("fixed_") === 0) key = "other";
+      else if (d.id === "ltc") key = "health";
+      if (key === "health" && ded["health"] != null) ded["health"] = String(salParseAmount(ded["health"]) + d.amount);
+      else ded[key] = d.amount > 0 ? String(d.amount) : "";
+    }
+    for (const key of QTY_INPUT_ALL) {
+      let v = sq[key];
+      if (v == null) {
+        const hit = Object.keys(sq).find(k => { const it = vault.plan.find(x => x.id === k); return it && QTY_BASIS_TO_INPUT[it.basis] === key; });
+        if (hit) v = sq[hit];
+      }
+      if (v == null && QTY_LEGACY_KEYS[key]) v = sq[QTY_LEGACY_KEYS[key]];
+      qty[key] = (v != null && v > 0) ? Sal.formatQty(v) : "";
+    }
+    const computedNet = obs.gross - obs.deductionSum;
+    return { pay: pay, ded: ded, qty: qty, unpaid: Sal.formatQty(obs.inputs.unpaidLeaveDays), absence: Sal.formatQty(obs.inputs.absenceDays),
+      actualNet: obs.netPay !== computedNet ? String(obs.netPay) : "", excludeFromTaxLearning: !!(obs.flags && obs.flags.excludeFromTaxLearning) };
   }
   function payslipLinesNonTaxable(vault, draft) {
     return vault.plan.filter(it => !it.taxable || it.category === "NON_TAXABLE").reduce((a, it) => a + salParseAmount(draft.pay[it.id]), 0);
@@ -7465,16 +7669,20 @@
         '</div>' +
       '</div>';
 
-    // ① 고정급여
-    let body = fixedItems.map(it => paySlipInputRow("pay:" + it.id, it.label, draft.pay[it.id])).join("") || '<div class="pay-note">입력할 항목이 없어요</div>';
+    // ① 고정급여 — v1.70: 기본급+각종수당 1칸 (기존 저장 월의 기본급 + 각종수당은 합산해 표시 · 저장 시 base 한 칸에 통합 저장)
+    const fixedPrimaryId = (fixedItems.find(it => it.id === "base") || fixedItems[0] || { id: "base" }).id;
+    const fixedSum = fixedItems.reduce((a, it) => a + salParseAmount(draft.pay[it.id]), 0);
+    const fixedValue = fixedItems.length <= 1 ? (draft.pay[fixedPrimaryId] || "") : (fixedSum > 0 ? String(fixedSum) : "");
+    let body = paySlipInputRow("pay:" + fixedPrimaryId, FIXED_COMBINED_LABEL, fixedValue);
     h += payslipAccordionHtml("fixed", "고정급여", "+", "plus", Sal.formatWon(sec.fixed) + "원", body, "fixed", open.fixed);
     // ② 정기상여
     body = bonusItems.map(it => paySlipInputRow("pay:" + it.id, it.label, draft.pay[it.id])).join("") || '<div class="pay-note">입력할 항목이 없어요</div>';
     h += payslipAccordionHtml("bonus", "정기상여", "+", "plus", Sal.formatWon(sec.bonus) + "원", body, "fixed", open.bonus);
     // ③ 변동수당
-    body = '<div class="pay-subhead">수량 (명세서 기준 직접 입력)</div>';
+    // v1.70: `근태` 4줄(평일 연장 · 주말 연장 · 휴일 근로 · 야간(야시) · 모두 h) + `변동수당` 4줄
+    body = '<div class="pay-subhead">근태</div>';
     for (const key of QTY_INPUT_ALL) body += paySlipInputRow("qty:" + key, QTY_INPUT_LABELS[key], draft.qty[key], { qty: true, decimal: true, unit: QTY_INPUT_UNITS[key] });
-    body += '<div class="pay-hair" style="margin:5px 0"></div><div class="pay-subhead">금액</div>';
+    body += '<div class="pay-hair" style="margin:5px 0"></div><div class="pay-subhead">변동수당</div>';
     body += variableItems.map(it => paySlipInputRow("pay:" + it.id, it.label, draft.pay[it.id])).join("") || '<div class="pay-note">입력할 항목이 없어요</div>';
     h += payslipAccordionHtml("variable", "변동수당", "+", "plus", Sal.formatWon(sec.variable) + "원", body, "var", open.variable);
     // ④ 기타수당
@@ -7568,7 +7776,14 @@
           val = digitsOnly(raw);
           e.target.value = commaFromDigits(val);
         }
-        if (field.indexOf("pay:") === 0) paySlip.draft.pay[field.slice(4)] = val;
+        if (field.indexOf("pay:") === 0) {
+          const pid = field.slice(4);
+          paySlip.draft.pay[pid] = val;
+          // v1.70: 고정급여 1칸 통합 — base(기본급+각종수당) 입력 시 남아 있는 다른 고정급여 칸(구버전 allow_etc)은 비운다
+          const fixedPlan = salaryVault.plan.filter(it => it.enabled && it.category === "FIXED");
+          const prim = (fixedPlan.find(it => it.id === "base") || { id: "base" }).id;
+          if (pid === prim) fixedPlan.filter(it => it.id !== prim).forEach(it => { paySlip.draft.pay[it.id] = ""; });
+        }
         else if (field.indexOf("ded:") === 0) paySlip.draft.ded[field.slice(4)] = val;
         else if (field.indexOf("qty:") === 0) paySlip.draft.qty[field.slice(4)] = val;
         else paySlip.draft[field] = val;
@@ -8049,7 +8264,7 @@
       if (!cell || !cell.dataset.date) return;
       lpFired = false; lpDate = cell.dataset.date; lpStartX = e.clientX; lpStartY = e.clientY;
       if (lpTimer) clearTimeout(lpTimer);
-      lpTimer = setTimeout(() => { lpTimer = null; if (!lpDate) return; lpFired = true; longPressDeleteDateMemo(lpDate); }, 550);
+      lpTimer = setTimeout(() => { lpTimer = null; if (!lpDate) return; if (calGridPinching) return; lpFired = true; longPressDeleteDateMemo(lpDate); }, 550);
     });
     $("calGrid").addEventListener("pointermove", e => {
       if (lpTimer && (Math.abs(e.clientX - lpStartX) > 8 || Math.abs(e.clientY - lpStartY) > 8)) cancelLongPress();
@@ -8060,8 +8275,13 @@
     $("calGrid").addEventListener("contextmenu", e => { if (e.target.closest(".cell")) e.preventDefault(); });
     $("calGrid").addEventListener("click", e => {
       if (lpFired) { lpFired = false; return; }
+      // v1.72: 좌우 스와이프 · 핀치 줌 직후 합성 click 무시 (롱프레스 · 날짜 상세 클릭과 충돌 방지)
+      if (calGridPinching || calGridSuppressClick()) return;
       const cell = e.target.closest(".cell");
-      if (cell && cell.dataset.date) openDaySheet(cell.dataset.date);
+      if (!cell || !cell.dataset.date) return;
+      // v1.72: 확대 중에는 더블탭 → 100% 리셋 · 한 번 탭 → 날짜 상세 (기본 100%에서는 기존처럼 즉시 열기)
+      if (calGridZoomed()) { calGridTapCell(cell.dataset.date); return; }
+      openDaySheet(cell.dataset.date);
     });
     $("attendanceBar").addEventListener("click", e => {
       const t = e.target.closest("[data-annual]");
@@ -11770,7 +11990,7 @@
 
     if (!hasObs) {
       h += '<div class="pay-card"><div class="pay-card-head"><span class="pay-card-title">명세서를 1번 입력하면 학습을 시작해요</span></div>' +
-        '<div class="pay-note">· 급여명세서 1장으로 항목별 단가와 소득세 모델을 학습합니다.<br/>· 수량(휴일근로일수(특근)·연장근로시간·야근(야시))과 금액은 명세서를 보고 직접 입력합니다.<br/>· 급여 정보는 이 기기의 전용 저장소(j_salary_*)에만 저장됩니다.<br/>· 달력 백업·AI 연동·위젯·달력 이미지에는 들어가지 않아요.</div></div>';
+        '<div class="pay-note">· 급여명세서 1장으로 항목별 단가와 소득세 모델을 학습합니다.<br/>· 근태(평일 연장 · 주말 연장 · 휴일 근로 · 야간(야시))와 변동수당 금액은 명세서를 보고 직접 입력합니다.<br/>· 급여 정보는 이 기기의 전용 저장소(j_salary_*)에만 저장됩니다.<br/>· 달력 백업·AI 연동·위젯·달력 이미지에는 들어가지 않아요.</div></div>';
     }
 
     // 합산과세 별도상여 (이 달만) — v1.53 1번: 단일 토글(기본 급여 미반영 (세금만)) · v1.55 2·5번: 추가 세금 1줄 · 상태별 색상
@@ -11807,8 +12027,8 @@
       const cls = (manual || fb) ? " pay-rate manual" : " pay-rate";
       rateRows += '<div class="pay-rate-row"><span class="pay-rate-label">' + esc(item.label) + '</span><span class="' + cls.trim() + '">' + esc(rateText) + '</span></div>';
     }
-    const obsList = Object.values(salaryVault.observations || {}).sort((a, b) => a.ym < b.ym ? -1 : 1);
-    const lastObs = obsList.length ? obsList[obsList.length - 1] : null;
+    // v1.71: vault.observations 에 실제 금액이 있는 최신 월만 표시 — 삭제된 달 · 빈(0원) 관찰은 제외
+    const lastObs = Sal.latestEffectiveObservation(salaryVault);
     h += '<div class="pay-card"><div class="pay-card-head"><span class="pay-card-title">학습된 단가</span></div>' +
       rateRows +
       (lastObs ? '<div class="pay-note">최근 입력 명세서: ' + (+lastObs.ym.slice(0, 4)) + '년 ' + (+lastObs.ym.slice(5, 7)) + '월 · 실수령 ' + esc(Sal.formatWon(lastObs.netPay)) + '원</div>' : '') +
@@ -13174,19 +13394,15 @@
       '<span class="sg-arrow">›</span></button>';
   }
   function placeCardHtml(p) {
+    // v1.68: 위치 알림 UI 단순화 — 방문 자동 기록 · 상시 장소 메모 · 출퇴근 체크리스트 · 방문 기록 N건 · 메모 표시 제거
+    //        (기존 저장값 visitAutoRecord · memo · memoEnabled · memoCooldownMode · commuteChecklist 는 그대로 보존)
     const toggles = [];
     toggles.push(p.enabled ? "사용" : "사용 안 함");
     toggles.push("반경 " + p.radiusMeters + "m");
-    if (p.visitAutoRecord) toggles.push("방문 자동 기록");
-    if (p.memoEnabled) toggles.push("상시 메모 · " + (p.memoCooldownMode === PLACE_COOLDOWN_DAILY ? "하루 1회" : "4시간 간격"));
-    if (p.commuteChecklist) toggles.push("출퇴근 체크리스트");
-    const visits = (state.placeVisits || []).filter(v => v.placeId === p.id).length;
-    if (visits) toggles.push("방문 기록 " + visits + "건");
     return '<div class="place-card" data-place-id="' + esc(p.id) + '">' +
       '<div class="place-card-col">' +
         '<div class="place-card-head"><span class="place-name">' + esc(p.name) + '</span><span class="place-kind-badge">' + esc(placeKindLabel(p.kind)) + '</span></div>' +
         '<div class="place-meta">' + esc(toggles.join(" · ")) + '</div>' +
-        (p.memo ? '<div class="place-memo">메모 · ' + esc(p.memo) + '</div>' : "") +
       '</div>' +
       '<button class="btn-xs place-edit" type="button" data-place-edit="' + esc(p.id) + '">수정</button>' +
       '<button class="btn-xs clear place-del" type="button" data-place-del="' + esc(p.id) + '">삭제</button>' +
@@ -13210,6 +13426,8 @@
     '</div>';
   }
   function placeEditFormHtml() {
+    // v1.68: 장소 추가/수정 폼 단순화 — 방문 자동 기록 · 상시 장소 메모(쿨다운 칩 · 입력칸) · 출퇴근 체크리스트 3종 제거
+    //        이름 · 종류 · 반경 · 사용 중심으로 단순화 (기존 저장값은 수정 저장 시 그대로 보존)
     const d = placeUi.placeDraft;
     if (!d) return "";
     const isNew = placeUi.editingPlaceId === "__new__";
@@ -13224,14 +13442,6 @@
         PLACE_RADIUS_OPTIONS.map(m => '<button class="pay-pill' + (placeNormalizeRadius(d.radiusMeters) === m ? " sel" : "") + '" type="button" data-pl-radius="' + m + '">' + m + 'm</button>').join("") +
       '</div>' +
       '<div class="set-att-row" style="margin-top:4px"><span class="set-att-label">사용</span><span class="spacer"></span><label class="switch"><input type="checkbox" id="plEnabled"' + (d.enabled ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
-      '<div class="set-att-row"><span class="set-att-label">방문 자동 기록</span><span class="spacer"></span><label class="switch"><input type="checkbox" id="plVisit"' + (d.visitAutoRecord ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
-      '<div class="set-att-row"><span class="set-att-label">상시 장소 메모</span><span class="spacer"></span><label class="switch"><input type="checkbox" id="plMemoEnabled"' + (d.memoEnabled ? " checked" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
-      '<div class="row-between" style="margin-top:4px"><span class="cp-lbl">상시 메모 간격</span><select class="small-input place-sel" id="plMemoCooldown">' +
-        '<option value="4h"' + (d.memoCooldownMode !== PLACE_COOLDOWN_DAILY ? " selected" : "") + '>4시간 간격</option>' +
-        '<option value="daily"' + (d.memoCooldownMode === PLACE_COOLDOWN_DAILY ? " selected" : "") + '>하루 1회</option>' +
-      '</select></div>' +
-      '<div class="row-between" style="margin-top:4px"><input class="small-input" id="plMemo" type="text" autocomplete="off" maxlength="' + PLACE_MAX_MEMO + '" placeholder="상시 메모 내용 (최대 120자 · 선택)" value="' + esc(d.memo || "") + '" style="flex:1 1 auto" /></div>' +
-      '<div class="set-att-row" style="margin-top:4px"><span class="set-att-label">출퇴근 체크리스트</span><span class="spacer"></span><label class="switch"><input type="checkbox" id="plCommute"' + (d.commuteChecklist ? " checked" : "") + (kind === "general" ? " disabled" : "") + ' /><span class="track"></span><span class="knob"></span></label></div>' +
       '<div class="note-small">위·경도 좌표는 이 웹 앱에 저장하지 않습니다 · 이름 · 반경 · 메모 같은 비좌표 정보만 JSON 백업에 보관됩니다.</div>' +
       '<div class="row-between" style="margin-top:6px"><button class="btn-xs primary" id="plSave" type="button" style="flex:1 1 auto">저장</button><button class="btn-xs" id="plCancel" type="button" style="flex:1 1 auto">취소</button></div>' +
     '</div>';
@@ -13303,9 +13513,11 @@
       if (list.length >= PLACE_MAX_PLACES) { showToast("장소는 최대 " + PLACE_MAX_PLACES + "곳까지 저장할 수 있어요"); return; }
       id = "pl-" + Date.now();
       while (list.some(p => p.id === id)) id = id + "1";
-      list.push({ id: id, name: name, radiusMeters: placeNormalizeRadius(d.radiusMeters), kind: kind, enabled: d.enabled !== false, visitAutoRecord: !!d.visitAutoRecord, memo: placeSanitizeMemo(d.memo || ""), memoEnabled: !!d.memoEnabled, memoCooldownMode: d.memoCooldownMode === PLACE_COOLDOWN_DAILY ? PLACE_COOLDOWN_DAILY : PLACE_COOLDOWN_4H, commuteChecklist: !!d.commuteChecklist && kind !== "general", createdAt: Date.now() });
+      // v1.68: 새 장소는 이름 · 종류 · 반경 · 사용만 — 제거된 3종 옵션 필드는 기본값(false)으로 둔다(기존 백업 스키마 호환)
+      list.push({ id: id, name: name, radiusMeters: placeNormalizeRadius(d.radiusMeters), kind: kind, enabled: d.enabled !== false, visitAutoRecord: false, memo: "", memoEnabled: false, memoCooldownMode: PLACE_COOLDOWN_4H, commuteChecklist: false, createdAt: Date.now() });
     } else {
-      list = list.map(p => p.id === id ? Object.assign({}, p, { name: name, radiusMeters: placeNormalizeRadius(d.radiusMeters), kind: kind, enabled: d.enabled !== false, visitAutoRecord: !!d.visitAutoRecord, memo: placeSanitizeMemo(d.memo || ""), memoEnabled: !!d.memoEnabled, memoCooldownMode: d.memoCooldownMode === PLACE_COOLDOWN_DAILY ? PLACE_COOLDOWN_DAILY : PLACE_COOLDOWN_4H, commuteChecklist: !!d.commuteChecklist && kind !== "general" }) : p);
+      // v1.68: 기존 장소 수정 — 기존 저장값(visitAutoRecord · memo · memoEnabled · memoCooldownMode · commuteChecklist)은 그대로 보존한다
+      list = list.map(p => p.id === id ? Object.assign({}, p, { name: name, radiusMeters: placeNormalizeRadius(d.radiusMeters), kind: kind, enabled: d.enabled !== false }) : p);
     }
     state.places = sanitizePlaces(list);
     placeUi.editingPlaceId = null; placeUi.placeDraft = null;
@@ -13403,7 +13615,7 @@
     if ($("placeAddBtn")) $("placeAddBtn").addEventListener("click", () => {
       placeUi.editingReminderId = null; placeUi.remDraft = null; placeUi.deletePlaceId = null;
       placeUi.editingPlaceId = "__new__";
-      placeUi.placeDraft = { name: "", kind: "general", radiusMeters: PLACE_DEFAULT_RADIUS, enabled: true, visitAutoRecord: false, memoEnabled: false, memoCooldownMode: PLACE_COOLDOWN_4H, commuteChecklist: false, memo: "" };
+      placeUi.placeDraft = { name: "", kind: "general", radiusMeters: PLACE_DEFAULT_RADIUS, enabled: true };
       openSettingsSheet();
       const el = $("sheet"); if (el) el.scrollTop = 0;
     });
@@ -13420,7 +13632,6 @@
     if ($("plKind")) $("plKind").addEventListener("change", e => {
       if (!placeUi.placeDraft) return;
       placeUi.placeDraft.kind = placeKindKey(e.target.value);
-      if (placeUi.placeDraft.kind === "general") placeUi.placeDraft.commuteChecklist = false;
       openSettingsSheet();
     });
     sheet.querySelectorAll("[data-pl-radius]").forEach(b => b.addEventListener("click", () => {
@@ -13429,11 +13640,7 @@
       openSettingsSheet();
     }));
     if ($("plEnabled")) $("plEnabled").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.enabled = !!e.target.checked; });
-    if ($("plVisit")) $("plVisit").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.visitAutoRecord = !!e.target.checked; });
-    if ($("plMemoEnabled")) $("plMemoEnabled").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.memoEnabled = !!e.target.checked; });
-    if ($("plMemoCooldown")) $("plMemoCooldown").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.memoCooldownMode = e.target.value === "daily" ? PLACE_COOLDOWN_DAILY : PLACE_COOLDOWN_4H; });
-    if ($("plMemo")) $("plMemo").addEventListener("input", e => { if (placeUi.placeDraft) placeUi.placeDraft.memo = e.target.value; });
-    if ($("plCommute")) $("plCommute").addEventListener("change", e => { if (placeUi.placeDraft) placeUi.placeDraft.commuteChecklist = !!e.target.checked; });
+    // v1.68: 방문 자동 기록 · 상시 장소 메모 · 출퇴근 체크리스트 3종 옵션 입력칸 제거 (기존 저장값은 수정 저장 시 그대로 보존)
     if ($("plSave")) $("plSave").addEventListener("click", submitPlaceDraft);
     if ($("plCancel")) $("plCancel").addEventListener("click", () => { placeUi.editingPlaceId = null; placeUi.placeDraft = null; openSettingsSheet(); });
     // 위치 알림 편집 폼 (v1.63 커서 보존 포맷터 적용: 날짜 YYYY-MM-DD · 시간대 HH:mm~HH:mm)
@@ -13463,12 +13670,438 @@
     if ($("placeDelOk")) $("placeDelOk").addEventListener("click", confirmDeletePlace);
   }
 
+
+  // ═════════════════════════════════════════════════════════════════════════
+  // v1.68 ~ v1.72 동기화 블록 (안드로이드 v1.68 ~ v1.72 · 웹 해당 기능 전부)
+  //   · v1.68: 위치 알림 UI 단순화 (방문 자동 기록 · 상시 장소 메모 · 출차 알림/출퇴근 체크리스트 3종 제거 · 기존 저장값 하위 호환 보존)
+  //   · v1.69: 명세서 입력 미저장 월 자동 채움 제거(빈칸/0원) · 통계 장소 방문 기록 카드 없음 유지
+  //   · v1.70: 일상 달력 위치 알림 허용 유지 · 고정급여 1칸 통합(기본급+각종수당 · base id 유지) ·
+  //            변동수당 `근태` 4줄 + `변동수당` 4줄 개편 · 구버전 볼트 마이그레이션
+  //   · v1.71: 명세서 삭제 시 plan 기준값 복원(restorePlanFromObservations) · 빈 0원 관찰 정리 · latestEffectiveObservation
+  //   · v1.72: 연장근로수당(휴일) 수량 기준 WEEKEND_OT_HOURS 원복 · 휴일근로수당 HOLIDAY_WORK_HOURS 유지 · 재계산 멱등
+  //   · + 달력 좌우 스와이프(월 넘기기) · 두 손가락 핀치 줌(확대) · viewport 확대 허용 · 시스템 다크 모드
+  // ═════════════════════════════════════════════════════════════════════════
+
+  // ───────────────────────── v1.71: 실효 관찰 · plan 기준값 복원 ─────────────────────────
+  /** v1.71: 실제 금액이 있는 명세서 관찰인지 — 지급·공제·각 줄 금액이 모두 0인 빈(0원) 관찰은 실효 관찰이 아니다 */
+  function salaryIsEffectiveObservation(obs) {
+    if (!obs || typeof obs !== "object") return false;
+    if (Number(obs.gross) > 0 || Number(obs.netPay) > 0 || Number(obs.deductionSum) > 0 || Number(obs.taxable) > 0 || Number(obs.nonTaxable) > 0) return true;
+    if ((obs.lines || []).some(l => Number(l.amount) !== 0)) return true;
+    if ((obs.deductions || []).some(d => Number(d.amount) !== 0)) return true;
+    return false;
+  }
+  /** v1.71: 급여 홈 `최근 입력 명세서` 표시용 — vault.observations 중 실제 금액이 있는 최신 월 관찰(빈 0원 관찰 제외) */
+  function salaryLatestEffectiveObservation(vault) {
+    const list = Object.values((vault && vault.observations) || {}).filter(salaryIsEffectiveObservation).sort((a, b) => a.ym < b.ym ? -1 : a.ym > b.ym ? 1 : 0);
+    return list.length ? list[list.length - 1] : null;
+  }
+  /**
+   * v1.71: 남은 명세서 관찰(실효 관찰)에서 plan 기준 금액을 재구성한다 — 명세서 삭제 후 `고정급여` 등 기준값 복원용.
+   *  · FIXED · NON_TAXABLE · LEAVE_ALLOWANCE · OTHER(변동 아님): 남은 실효 관찰 중 그 항목 줄이 있는 가장 최근 달 금액으로 복원(줄이 없으면 유지)
+   *  · REGULAR_BONUS · PERFORMANCE_BONUS: 그 항목 금액이 0보다 큰 가장 최근 달의 값으로 복원(없으면 유지)
+   *  · 변동 항목(VARIABLE): 학습 단가(rateStates)가 계산하므로 건드리지 않는다
+   *  · 남은 실효 관찰이 0개면 안전 초기화 — 모든 기준 금액 0 · 수동 입력 단가(rateSource = "manual") 해제
+   */
+  function restorePlanFromObservations(plan, observations) {
+    const effective = Object.values(observations || {}).filter(salaryIsEffectiveObservation).sort((a, b) => a.ym < b.ym ? -1 : a.ym > b.ym ? 1 : 0);
+    const rev = effective.slice().reverse();
+    if (!effective.length) {
+      return (plan || []).map(item => {
+        if (salaryItemIsVariable(item) && item.rateSource === "manual") return Object.assign({}, item, { rateSource: "none", unitRate: 0 });
+        if (!salaryItemIsVariable(item) && Number(item.amount) !== 0) return Object.assign({}, item, { amount: 0 });
+        return item;
+      });
+    }
+    return (plan || []).map(item => {
+      const cat = item.category, isVar = salaryItemIsVariable(item);
+      const anyLine = pred => { for (const o of rev) { const l = (o.lines || []).find(pred); if (l) return l; } return null; };
+      if (cat === "FIXED" || cat === "NON_TAXABLE" || cat === "LEAVE_ALLOWANCE" || (cat === "OTHER" && !isVar)) {
+        const line = anyLine(x => x.itemId === item.id);
+        return line ? Object.assign({}, item, { amount: Math.max(0, Number(line.amount) || 0) }) : item;
+      }
+      if (cat === "REGULAR_BONUS" || cat === "PERFORMANCE_BONUS") {
+        const line = anyLine(x => x.itemId === item.id && Number(x.amount) > 0);
+        return line ? Object.assign({}, item, { amount: Math.max(0, Number(line.amount) || 0) }) : item;
+      }
+      return item;
+    });
+  }
+
+  // ───────────────────────── v1.70 ~ v1.72 급여 볼트 마이그레이션 (Android SalaryMigration 1:1 · 손실 0 · 멱등) ─────────────────────────
+  /** v1.70: 명세서 lines 의 allow_etc 금액을 base 줄로 합산한다(관찰 금액 합계 보존) */
+  function mergeFixedPayLines(lines) {
+    const allow = (lines || []).filter(l => l.itemId === "allow_etc");
+    if (!allow.length) return lines || [];
+    const allowSum = allow.reduce((a, l) => a + (Number(l.amount) || 0), 0);
+    const allowTaxable = allow.some(l => !!l.taxable);
+    const out = [];
+    let merged = false;
+    for (const line of lines) {
+      if (line.itemId === "base") {
+        out.push(Object.assign({}, line, { label: FIXED_COMBINED_LABEL, amount: (Number(line.amount) || 0) + allowSum, taxable: !!line.taxable || allowTaxable }));
+        merged = true;
+      } else if (line.itemId === "allow_etc") { /* 합산 제거 */ }
+      else out.push(line);
+    }
+    if (!merged) out.unshift({ itemId: "base", label: FIXED_COMBINED_LABEL, amount: allowSum, taxable: allowTaxable });
+    return out;
+  }
+  /** v1.70: 저장된 예측(snapshots) lines 의 allow_etc 를 base 줄로 합산한다(표시용) */
+  function mergeFixedForecastLines(lines) {
+    const allow = (lines || []).filter(l => l.itemId === "allow_etc");
+    if (!allow.length) return lines || [];
+    const lo = allow.reduce((a, l) => a + (Number(l.amountLo) || 0), 0);
+    const mid = allow.reduce((a, l) => a + (Number(l.amountMid) || 0), 0);
+    const hi = allow.reduce((a, l) => a + (Number(l.amountHi) || 0), 0);
+    const out = [];
+    let merged = false;
+    for (const line of lines) {
+      if (line.itemId === "base") {
+        out.push(Object.assign({}, line, { label: FIXED_COMBINED_LABEL, quantity: 1.0, amountLo: (Number(line.amountLo) || 0) + lo, amountMid: (Number(line.amountMid) || 0) + mid, amountHi: (Number(line.amountHi) || 0) + hi }));
+        merged = true;
+      } else if (line.itemId === "allow_etc") { /* 합산 제거 */ }
+      else out.push(line);
+    }
+    if (!merged) out.unshift({ itemId: "base", label: FIXED_COMBINED_LABEL, quantity: 1.0, unitRate: 0, amountLo: lo, amountMid: mid, amountHi: hi, note: "" });
+    return out;
+  }
+  /** v1.70: 고정급여 입력칸 통합 — 기본급(base) + 각종수당(allow_etc) → 기본급+각종수당(base) 1칸 (멱등 · 손실 0) */
+  function withV170FixedMerged(vault) {
+    const plan = vault.plan || [];
+    const allowItem = plan.find(it => it.id === "allow_etc") || null;
+    const baseItem = plan.find(it => it.id === "base") || null;
+    const planChanged = !!allowItem || !!(baseItem && (baseItem.label !== FIXED_COMBINED_LABEL || baseItem.statementLabel !== FIXED_COMBINED_LABEL));
+    const allowAmount = Math.max(0, allowItem ? Number(allowItem.amount) || 0 : 0);
+    let newPlan = plan;
+    if (planChanged) {
+      const withoutAllow = plan.filter(it => it.id !== "allow_etc");
+      if (baseItem) {
+        newPlan = withoutAllow.map(it => it.id === "base" ? Object.assign({}, it, {
+          amount: Math.max(0, Math.max(0, Number(it.amount) || 0) + allowAmount), label: FIXED_COMBINED_LABEL, statementLabel: FIXED_COMBINED_LABEL
+        }) : it);
+      } else {
+        newPlan = [{
+          id: "base", label: FIXED_COMBINED_LABEL, statementLabel: FIXED_COMBINED_LABEL, category: "FIXED", taxable: true, unit: "COUNT", basis: "NONE",
+          amount: allowAmount, unitRate: 0, rateSource: "none", payMonths: [], basedOn: "amount", enabled: true, oneOff: false, note: ""
+        }].concat(withoutAllow);
+      }
+    }
+    const observations = {};
+    for (const k of Object.keys(vault.observations || {})) {
+      const obs = vault.observations[k];
+      if (!(obs.lines || []).some(l => l.itemId === "allow_etc")) observations[k] = obs;
+      else observations[k] = Object.assign({}, obs, { lines: mergeFixedPayLines(obs.lines) });
+    }
+    const snapshots = {};
+    for (const k of Object.keys(vault.snapshots || {})) {
+      const snap = vault.snapshots[k];
+      const f = snap ? snap.forecast : null;
+      if (!f || !(f.lines || []).some(l => l.itemId === "allow_etc")) snapshots[k] = snap;
+      else snapshots[k] = Object.assign({}, snap, { forecast: Object.assign({}, f, { lines: mergeFixedForecastLines(f.lines) }) });
+    }
+    return Object.assign({}, vault, { plan: newPlan, observations: observations, snapshots: snapshots });
+  }
+  /** v1.70: 일(day) 기준 special_pay 단가 상태 → 시간(h) 기준으로 환산 (1일 = 8h) — rate · band · 관찰 qty/rate 함께 변환 */
+  function scaleRateStateByHours(st) {
+    const H = QTY_HOLIDAY_WORK_HOURS_PER_DAY;
+    const scaleObs = o => Object.assign({}, o, { qty: (Number(o.qty) || 0) * H, rate: (Number(o.rate) || 0) / H });
+    return Object.assign({}, st, {
+      rate: Math.round((Number(st.rate) || 0) / H),
+      rateLo: Math.round((Number(st.rateLo) || 0) / H),
+      rateHi: Math.round((Number(st.rateHi) || 0) / H),
+      sigma: (Number(st.sigma) || 0) / H,
+      observations: (st.observations || []).map(scaleObs),
+      pending: st.pending ? scaleObs(st.pending) : null
+    });
+  }
+  /** v1.70: 명세서 관찰 1건의 변동수당 줄 라벨 · statementQuantities 레거시 키 변환 */
+  function normalizeV170Observation(obs) {
+    const lines = (obs.lines || []).map(line => {
+      const nl = SALARY_VARIABLE_LABELS[line.itemId];
+      return (nl && line.label !== nl) ? Object.assign({}, line, { label: nl }) : line;
+    });
+    const H = QTY_HOLIDAY_WORK_HOURS_PER_DAY;
+    const sq = obs.statementQuantities || {};
+    const q = {};
+    const add = (k, v) => { q[k] = (q[k] || 0) + v; };
+    for (const k of Object.keys(sq)) {
+      const v = Number(sq[k]) || 0;
+      if (k === "ot_hours") { add("weekday_ot_hours", v); add("weekend_ot_hours", v); }
+      else if (k === "holiday_work_days" || k === "special_pay" || k === "holiday_work") add("holiday_work_hours", v * H);
+      else if (k === "ot_pay" || k === "weekday_ot") add("weekday_ot_hours", v);
+      else if (k === "holiday_ot_pay" || k === "holiday_ot") add("weekend_ot_hours", v);
+      else if (k === "night_pay" || k === "night") add("night_hours", v);
+      else add(k, v);
+    }
+    return Object.assign({}, obs, { lines: lines, statementQuantities: q });
+  }
+  /** v1.70: 저장된 예측(snapshots) 변동수당 줄 라벨 갱신 · special_pay 수량/단가 h 환산 */
+  function normalizeV170ForecastLine(line, legacySpecial) {
+    const nl = SALARY_VARIABLE_LABELS[line.itemId];
+    if (!nl) return line;
+    let out = Object.assign({}, line, { label: nl });
+    if (legacySpecial && line.itemId === "special_pay") {
+      out = Object.assign({}, out, { quantity: (Number(line.quantity) || 0) * QTY_HOLIDAY_WORK_HOURS_PER_DAY, unitRate: Math.round((Number(line.unitRate) || 0) / QTY_HOLIDAY_WORK_HOURS_PER_DAY) });
+    }
+    return out;
+  }
+  /**
+   * v1.70 5번: 변동수당 4종 라벨 · 단위 · 수량 기준 정규화 (모든 구버전 볼트 공통 · 멱등 · 손실 0)
+   *  · ot_pay → 연장근로수당(평일) · WEEKDAY_OT_HOURS · holiday_ot_pay → 연장근로수당(휴일) · WEEKEND_OT_HOURS
+   *  · special_pay 특근수당 → 휴일근로수당 · DAY → HOUR · HOLIDAY_WORK_DAYS → HOLIDAY_WORK_HOURS (1일 = 8h)
+   *  · night_pay 야간근로수당 · NIGHT_HOURS 유지
+   */
+  function withV170ItemsNormalized(vault) {
+    const labels = SALARY_VARIABLE_LABELS;
+    const sp = (vault.plan || []).find(it => it.id === "special_pay") || null;
+    const legacySpecial = sp ? (sp.basis === "HOLIDAY_WORK_DAYS" || sp.unit === "DAY") : false;
+    const plan = (vault.plan || []).map(item => {
+      const nl = labels[item.id];
+      if (item.id === "ot_pay") return Object.assign({}, item, { label: nl || item.label, statementLabel: nl || item.statementLabel, unit: "HOUR", basis: "WEEKDAY_OT_HOURS" });
+      if (item.id === "holiday_ot_pay") return Object.assign({}, item, { label: nl || item.label, statementLabel: nl || item.statementLabel, unit: "HOUR", basis: "WEEKEND_OT_HOURS" });
+      if (item.id === "special_pay") {
+        const newRate = (legacySpecial && item.rateSource === "manual" && item.unitRate > 0) ? Math.max(1, Math.round(item.unitRate / QTY_HOLIDAY_WORK_HOURS_PER_DAY)) : item.unitRate;
+        return Object.assign({}, item, { label: nl || item.label, statementLabel: nl || item.statementLabel, unit: "HOUR", basis: "HOLIDAY_WORK_HOURS", unitRate: newRate });
+      }
+      if (item.id === "night_pay") return Object.assign({}, item, { label: nl || item.label, statementLabel: nl || item.statementLabel, unit: "HOUR", basis: "NIGHT_HOURS" });
+      return item;
+    });
+    const rateStates = {};
+    for (const id of Object.keys(vault.rateStates || {})) {
+      const st = vault.rateStates[id];
+      rateStates[id] = (legacySpecial && id === "special_pay") ? scaleRateStateByHours(st) : st;
+    }
+    const observations = {};
+    for (const k of Object.keys(vault.observations || {})) observations[k] = normalizeV170Observation(vault.observations[k]);
+    const snapshots = {};
+    for (const k of Object.keys(vault.snapshots || {})) {
+      const snap = vault.snapshots[k];
+      const f = snap ? snap.forecast : null;
+      if (!f) { snapshots[k] = snap; continue; }
+      snapshots[k] = Object.assign({}, snap, { forecast: Object.assign({}, f, { lines: (f.lines || []).map(line => normalizeV170ForecastLine(line, legacySpecial)) }) });
+    }
+    return Object.assign({}, vault, { plan: plan, rateStates: rateStates, observations: observations, snapshots: snapshots });
+  }
+  /** v1.71: 모든 구버전 볼트 공통 정규화 — 빈 0원 관찰 정리 · plan 기준 금액 복원 (멱등 · 손실 0) */
+  function withV171Normalized(vault) {
+    const keptObservations = {};
+    const droppedEmpty = [];
+    for (const k of Object.keys(vault.observations || {})) {
+      const o = vault.observations[k];
+      if (salaryIsEffectiveObservation(o)) keptObservations[k] = o; else droppedEmpty.push(k);
+    }
+    const snapshots = {};
+    for (const k of Object.keys(vault.snapshots || {})) {
+      const snap = vault.snapshots[k];
+      if (droppedEmpty.indexOf(k) >= 0 && snap && snap.observation != null) snapshots[k] = Object.assign({}, snap, { observation: null });
+      else snapshots[k] = snap;
+    }
+    const plan = restorePlanFromObservations(vault.plan || [], keptObservations);
+    return Object.assign({}, vault, { plan: plan, observations: keptObservations, snapshots: snapshots });
+  }
+  /** v1.72: holiday_ot_pay 단가 상태 재계산 — 저장된 명세서 관찰의 수량 기준(주말 연장 h)으로 qty · rate 를 다시 구하고 단가 상태를 다시 적합 */
+  function recomputeV172RateState(st, item, observations, now) {
+    const quantityOf = obs => {
+      const sq = obs.statementQuantities || {};
+      if (sq[item.id] != null && sq[item.id] > 0) return sq[item.id];
+      const key = QTY_BASIS_TO_INPUT[item.basis];
+      if (!key) return null;
+      return (sq[key] != null && sq[key] > 0) ? sq[key] : null;
+    };
+    const amountOf = (obs, fallback) => { const l = (obs.lines || []).find(x => x.itemId === item.id); return l ? (Number(l.amount) || 0) : fallback; };
+    const rebuild = o => {
+      const src = observations[o.ym];
+      if (!src) return null;
+      const qty = quantityOf(src);
+      if (qty == null) return null;
+      const amount = amountOf(src, o.amount);
+      if (qty <= 0 || amount <= 0) return null;
+      const rate = Math.round(amount / qty * 100) / 100;
+      return Object.assign({}, o, { amount: amount, qty: qty, rate: rate });
+    };
+    const obsList = (st.observations || []).map(rebuild).filter(x => x != null).sort((a, b) => a.ym < b.ym ? -1 : a.ym > b.ym ? 1 : 0);
+    let pending = null;
+    if (st.pending) { const rb = rebuild(st.pending); if (rb) pending = Object.assign({}, rb, { accepted: false, note: st.pending.note }); }
+    const prev = normalizeRateState({ itemId: st.itemId, qtyScale: st.qtyScale, pending: pending });
+    return Sal.computeRateState(item.id, obsList, prev, now);
+  }
+  /** v1.72: 저장된 예측(snapshots) 의 연장근로수당(휴일) 줄 — 단가를 새 학습 단가로, 수량을 금액 ÷ 단가에 맞춰 갱신(금액 · 총계는 그대로) */
+  function normalizeV172HolidayOtLine(line, rate) {
+    if (line.itemId !== "holiday_ot_pay" || rate <= 0) return line;
+    const qty = (Number(line.amountMid) || 0) > 0 ? Math.round((Number(line.amountMid) || 0) / rate * 100) / 100 : line.quantity;
+    if (line.unitRate === rate && line.quantity === qty) return line;
+    return Object.assign({}, line, { quantity: qty, unitRate: rate });
+  }
+  /** v1.72: 모든 구버전 볼트(< 1.72) 공통 정규화 — 연장근로수당(휴일) 수량 기준 원복(WEEKEND_OT_HOURS) · 단가 상태·pending·snapshots 재계산 (멱등 · 손실 0) */
+  function withV172Normalized(vault) {
+    const now = Sal.nowIso();
+    const plan = (vault.plan || []).map(item => {
+      if (item.id === "holiday_ot_pay" && (item.basis !== "WEEKEND_OT_HOURS" || item.unit !== "HOUR")) return Object.assign({}, item, { unit: "HOUR", basis: "WEEKEND_OT_HOURS" });
+      return item;
+    });
+    const otItem = plan.find(it => it.id === "holiday_ot_pay") || null;
+    let rateStates = vault.rateStates || {};
+    if (otItem && rateStates["holiday_ot_pay"]) {
+      const rebuilt = recomputeV172RateState(rateStates["holiday_ot_pay"], otItem, vault.observations || {}, now);
+      rateStates = Object.assign({}, rateStates);
+      rateStates["holiday_ot_pay"] = rebuilt;
+    }
+    const otState = rateStates["holiday_ot_pay"] || null;
+    const snapshots = {};
+    for (const k of Object.keys(vault.snapshots || {})) {
+      const snap = vault.snapshots[k];
+      const f = snap ? snap.forecast : null;
+      if (otItem && otState && otState.rate > 0 && f && (f.lines || []).some(l => l.itemId === "holiday_ot_pay")) {
+        snapshots[k] = Object.assign({}, snap, { forecast: Object.assign({}, f, { lines: f.lines.map(line => normalizeV172HolidayOtLine(line, otState.rate)) }) });
+      } else snapshots[k] = snap;
+    }
+    return Object.assign({}, vault, { plan: plan, rateStates: rateStates, snapshots: snapshots });
+  }
+
+  // ───────────────────────── v1.72: 달력 좌우 스와이프(월 넘기기) · 두 손가락 핀치 줌(확대) ─────────────────────────
+  const CAL_SWIPE_MIN_PX = 50;
+  const CAL_SWIPE_DIR_RATIO = 1.3;
+  const CAL_ZOOM_MIN = 1.0;
+  const CAL_ZOOM_MAX = 2.5;
+  const CAL_ZOOM_DOUBLE_TAP_MS = 320;
+  let calZoom = 1;                 // 달력 확대 배율 (1.0 ~ 2.5 · 세션 전용 — 저장·백업 스키마에 넣지 않는다)
+  let calGridPinching = false;     // 두 손가락 핀치 중 — 롱프레스·스와이프 무시
+  let calGestureSuppressUntil = 0; // 스와이프·핀치 직후 합성 click 무시
+  let calZoomTapTimer = null;
+  let calZoomTapLast = 0;
+
+  function calGridZoomed() { return calZoom > 1.0001; }
+  function calGridSuppressClick() { return Date.now() < calGestureSuppressUntil; }
+  function calZoomPercent() { return Math.round(calZoom * 100); }
+
+  /** 달력 확대 적용 — #calZoomBox(스크롤 영역) 크기 = 뷰포트 × 배율, #calGrid 는 원래 뷰포트 크기를 scale(배율) 로 확대 */
+  function applyCalZoom(z, opts) {
+    opts = opts || {};
+    const scroll = $("calScroll"), box = $("calZoomBox"), grid = $("calGrid");
+    if (!scroll || !box || !grid) return calZoom;
+    const w = scroll.clientWidth, h = scroll.clientHeight;
+    if (!w || !h) return calZoom; // 숨김 탭 등 레이아웃이 없을 때 — 탭이 보일 때 다시 적용
+    const next = clamp(Number(z) || 1, CAL_ZOOM_MIN, CAL_ZOOM_MAX);
+    calZoom = Math.round(next * 100) / 100;
+    box.style.width = Math.round(w * calZoom) + "px";
+    box.style.height = Math.round(h * calZoom) + "px";
+    grid.style.width = w + "px";
+    grid.style.height = h + "px";
+    grid.style.transform = calZoom === 1 ? "" : ("scale(" + calZoom + ")");
+    grid.style.transformOrigin = "0 0";
+    const badge = $("calZoomBadge");
+    if (badge) {
+      badge.textContent = calZoomPercent() + "%";
+      badge.classList.toggle("hidden", calZoom <= 1.0001);
+    }
+    if (!opts.keepScroll) { scroll.scrollLeft = 0; scroll.scrollTop = 0; }
+    return calZoom;
+  }
+  function resetCalZoom() {
+    if (calZoomTapTimer) { clearTimeout(calZoomTapTimer); calZoomTapTimer = null; }
+    calZoomTapLast = 0;
+    if (!calGridZoomed()) { applyCalZoom(1); return; }
+    applyCalZoom(1);
+    showToast("달력 확대를 100%로 되돌렸습니다");
+  }
+  function refreshCalZoomLayout() { if (activeTab === "calendar") applyCalZoom(calZoom, { keepScroll: true }); }
+  /** 확대 중 한 번 탭 → 날짜 상세 / 짧은 더블탭 → 100% 리셋 */
+  function calGridTapCell(dateKey) {
+    const now = Date.now();
+    if (calZoomTapTimer && now - calZoomTapLast < CAL_ZOOM_DOUBLE_TAP_MS) {
+      clearTimeout(calZoomTapTimer); calZoomTapTimer = null; calZoomTapLast = 0;
+      calGestureSuppressUntil = Date.now() + 320;
+      resetCalZoom();
+      return;
+    }
+    calZoomTapLast = now;
+    calZoomTapTimer = setTimeout(() => { calZoomTapTimer = null; calZoomTapLast = 0; openDaySheet(dateKey); }, CAL_ZOOM_DOUBLE_TAP_MS);
+  }
+  function initCalendarGestures() {
+    const grid = $("calGrid"), scroll = $("calScroll");
+    if (!grid || !scroll) return;
+    applyCalZoom(1);
+    window.addEventListener("resize", refreshCalZoomLayout);
+    // 달력 영역 높이가 바뀌면(광고 슬롯 · 모드 전환 · 근태 요약표 표시/숨김 · 회전) 확대 크기를 다시 맞춘다
+    if (typeof ResizeObserver !== "undefined") {
+      try { new ResizeObserver(() => refreshCalZoomLayout()).observe(scroll); } catch (e) {}
+    }
+    let sw = null, pinch = null;
+    const touchDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const applyPinchPreview = z => {
+      applyCalZoom(z, { keepScroll: true });
+      if (!pinch) return;
+      const w = scroll.clientWidth, h = scroll.clientHeight;
+      scroll.scrollLeft = Math.max(0, pinch.fx * w * calZoom - pinch.mid.x);
+      scroll.scrollTop = Math.max(0, pinch.fy * h * calZoom - pinch.mid.y);
+    };
+    grid.addEventListener("touchstart", e => {
+      if (e.touches.length === 2) {
+        sw = null; calGridPinching = true;
+        if (calZoomTapTimer) { clearTimeout(calZoomTapTimer); calZoomTapTimer = null; calZoomTapLast = 0; }
+        const rect = scroll.getBoundingClientRect();
+        const mid = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top };
+        pinch = { startDist: touchDist(e.touches), baseZoom: calZoom, zoom: calZoom, mid: mid,
+          fx: (scroll.scrollLeft + mid.x) / Math.max(1, scroll.clientWidth * calZoom),
+          fy: (scroll.scrollTop + mid.y) / Math.max(1, scroll.clientHeight * calZoom) };
+      } else if (e.touches.length === 1 && !calGridPinching) {
+        const t = e.touches[0];
+        sw = { x: t.clientX, y: t.clientY, moved: false };
+      }
+    }, { passive: true });
+    grid.addEventListener("touchmove", e => {
+      if (e.touches.length >= 2 && pinch) {
+        if (e.cancelable) e.preventDefault(); // 브라우저 페이지 확대·스크롤 차단 — 달력만 확대
+        const d = touchDist(e.touches);
+        if (pinch.startDist > 0) {
+          pinch.zoom = Math.round(clamp(pinch.baseZoom * (d / pinch.startDist), CAL_ZOOM_MIN, CAL_ZOOM_MAX) * 100) / 100;
+          applyPinchPreview(pinch.zoom);
+        }
+        return;
+      }
+      if (!sw || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+      const adx = Math.abs(dx), ady = Math.abs(dy);
+      if (adx > 8 || ady > 8) sw.moved = true;
+      if (adx >= CAL_SWIPE_MIN_PX && adx > ady * CAL_SWIPE_DIR_RATIO) {
+        // 좌우 스와이프 — 왼쪽으로 밀면 다음 달 · 오른쪽으로 밀면 이전 달 (세로 스크롤은 방해하지 않는다: preventDefault 없음)
+        const dir = dx < 0 ? 1 : -1;
+        sw = null;
+        calGestureSuppressUntil = Date.now() + 450;
+        changeMonth(dir);
+        showToast(dir > 0 ? "다음 달로 이동했습니다" : "이전 달로 이동했습니다");
+      } else if (ady >= CAL_SWIPE_MIN_PX && ady > adx) {
+        sw = null; // 세로 스크롤 의도 — 스와이프 취소
+      }
+    }, { passive: false });
+    const endTouch = e => {
+      if (pinch && e.touches.length < 2) {
+        const z = pinch.zoom;
+        pinch = null; calGridPinching = false;
+        calGestureSuppressUntil = Date.now() + 450;
+        applyCalZoom(z);
+        if (calGridZoomed()) showToast("달력 확대 " + calZoomPercent() + "% · 확대 배지를 누르면 100%로 초기화");
+      }
+      if (e.touches.length === 0) { sw = null; calGridPinching = false; }
+    };
+    grid.addEventListener("touchend", endTouch, { passive: true });
+    grid.addEventListener("touchcancel", endTouch, { passive: true });
+    // Safari 전용 페이지 확대 제스처 차단 — 달력 안에서는 앱의 달력 확대만 동작
+    grid.addEventListener("gesturestart", e => { if (e.cancelable) e.preventDefault(); });
+    grid.addEventListener("gesturechange", e => { if (e.cancelable) e.preventDefault(); });
+    const badge = $("calZoomBadge");
+    if (badge) badge.addEventListener("click", e => { e.stopPropagation(); resetCalZoom(); });
+  }
+
   // ───────────────────────── 시작 ─────────────────────────
   loadState();
   loadSalaryVaultFromStorage();
   if (appModeOnboardingPending) openOnboarding(); else closeOnboarding();
   renderAll();
   bindEvents();
+  initCalendarGestures(); // v1.72: 달력 좌우 스와이프(월 넘기기) · 두 손가락 핀치 줌
   registerSW();
   scheduleMidnightRefresh();
 
@@ -13583,6 +14216,20 @@
     resetPlaceUi,
     submitPlaceDraft, submitPlaceReminder, confirmDeletePlace,
     getPlacesState: () => JSON.parse(JSON.stringify({ places: state.places || [], placeReminders: state.placeReminders || [], placeVisits: state.placeVisits || [] }))
+  });
+
+  // ══════════════════ v1.68 ~ v1.72 검증용 공개 API ══════════════════
+  Object.assign(window.__app, {
+    // v1.70~v1.72: 급여 마이그레이션 · 실효 관찰 · 변동수당 라벨/수량 기준
+    salaryIsEffectiveObservation, salaryLatestEffectiveObservation, restorePlanFromObservations,
+    withV170FixedMerged, withV170ItemsNormalized, withV171Normalized, withV172Normalized,
+    QTY_INPUT_ALL, QTY_INPUT_LABELS, QTY_INPUT_UNITS, QTY_BASIS_TO_INPUT, QTY_LEGACY_KEYS,
+    QTY_HOLIDAY_WORK_HOURS_PER_DAY, FIXED_COMBINED_LABEL, SALARY_VARIABLE_LABELS,
+    // v1.72: 달력 스와이프 · 핀치 줌
+    calGridZoom: () => calZoom, calZoomPercent, applyCalZoom, resetCalZoom, calGridZoomed,
+    calGridPinching: () => calGridPinching, calGridSuppressClick,
+    CAL_SWIPE_MIN_PX, CAL_SWIPE_DIR_RATIO, CAL_ZOOM_MIN, CAL_ZOOM_MAX, CAL_ZOOM_DOUBLE_TAP_MS,
+    initCalendarGestures
   });
 })();
 </script>
