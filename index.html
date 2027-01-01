@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<title>제이달력 v1.73</title>
+<title>제이달력 v1.76</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -1122,6 +1122,7 @@
   .ev-row.net .ev-row-label { font-weight: 800; color: var(--text); font-size: 12px; }
   .ev-row.net .ev-row-amt { color: #C2410C; font-weight: 900; font-size: 13px; }
   .ev-extra { font-size: 10.5px; line-height: 14px; font-weight: 700; color: #8C5319; }
+  .ev-pension-hint { font-size: 10px; line-height: 13px; font-weight: 600; color: #8C5319; }
   .ev-note { font-size: 10px; line-height: 13px; color: var(--muted); margin-top: 2px; }
 
   /* v1.58 7번: 오류 제보하기 · v1.58 5번: 백업 자동화 상태 */
@@ -1504,12 +1505,12 @@
 
 <script>
 /* =========================================================================
-   제이달력 웹 v1.73 — 제이달력 안드로이드 v1.73 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
+   제이달력 웹 v1.76 — 제이달력 안드로이드 v1.76 기준 (v1.40 전체 + v1.41 3모드 SHIFT/DAYTIME/GENERAL + v1.42 AttendanceMemoFilter + v1.43 웹 공유 세그먼트·컴팩트·안전 여백) 포팅 : ShiftEngine.kt / SalaryModels.kt / SalaryEngine.kt / SimplifiedTaxTable.kt / SalarySheet.kt / Storage.kt / CalendarShareHelper.kt / LunarCalendar.kt / AttendanceMemoFilter.kt / AppMode.kt
    ========================================================================= */
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.73";
+  const APP_VERSION = "1.76";
   const APP_ID = "com.jei.lgdshift";
 
   // ───────────────────────── v1.41~v1.43: 앱 모드 3종 (SHIFT / DAYTIME / GENERAL) ─────────────────────────
@@ -3127,7 +3128,7 @@
       "v1.55 근태 항목 설정 = 날짜 상세 [항목 설정]에서 기본 6개 항목의 이름·단위(분 10 / 시간 0.5 / 일 1)·숨김을 바꾸고, 커스텀 항목(최대 6개)을 추가할 수 있습니다. 커스텀 항목은 수동 입력값만 사용하며 단위는 항목 설정·통계 상세에만 표시되고, 하단 요약표·PNG·달력 칸에는 숫자만 표시됩니다. 커스텀 칩은 근무일/휴무일 구분대로 근무일·휴무일 합계에 더해집니다.",
       "v1.18 근태 항목 수동 수정 = 날짜 상세에서 출근·평연·휴연·특근·야근·야시 6항목 중 직접 고친 항목만 수동값(#8C5319)으로 덮어쓰고, 나머지 항목은 자동 계산을 그대로 씁니다. 출근은 0 또는 1, 평연·휴연은 0~99에서 0.5 단위, 특근·야근은 0~99 정수, 야시는 -99~99 정수(음수·양수 모두 가능)입니다. ‘자동 계산으로 되돌리기’로 초기화할 수 있고, 수동값도 하단 요약표·통계·JSON 백업(attendanceOverrides)에 그대로 반영됩니다."
     ];
-    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.73)\n" + crits.map(c => "· " + c).join("\n");
+    statsCritText = "기준: " + (statsDaytime ? "주간근무 · 월~금 09:00~18:00 / 토·일·공휴일 휴무 · " : "") + "실제 출퇴근 기록 기준 (v1.76)\n" + crits.map(c => "· " + c).join("\n");
     h += '<div class="note-muted" style="margin-top:4px;display:flex;align-items:center;gap:6px"><span style="flex:1 1 auto">근태 계산 기준은 [설명]에서 확인할 수 있어요</span><span class="help-pill" data-stats-help="crit">설명</span></div>';
 
     // 4) 이번 달 타일 (v1.41: DAYTIME 은 주/휴)
@@ -4038,7 +4039,7 @@
     $("sheet").classList.add("share-sheet");
     $("sheet").innerHTML =
       '<div class="sheet-handle"></div>' +
-      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.73과 JSON 백업 호환</div></div>' +
+      '<div class="sheet-head"><div class="sheet-head-col"><div class="sheet-title">공유 및 백업</div><div class="sheet-desc">제이달력 웹 v' + APP_VERSION + ' · 안드로이드 제이달력 v1.76과 JSON 백업 호환</div></div>' +
       '<button class="x-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/></svg></button></div>' +
       '<div class="setbox bk-opt-box share-bk-box"><div class="setbox-title" style="margin-bottom:4px">백업 · 공유 포함 항목</div>' + backupOptsRowsHtml("share") + "</div>" +
       '<div class="btn-row share-json-btns" style="flex-direction:column">' +
@@ -4176,7 +4177,7 @@
     const holidayBoxHtml = foldBoxHtml("holiday", general ? "기념일 · 임시 공휴일" : "회사 기념일 · 임시 공휴일",
       "등록 " + state.companyHolidays.length + "건 · 날짜·이름·매년 반복 입력", holidayBodyHtml);
 
-    const iphoneBodyHtml = '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.<br/>※ iOS 웹 환경 한계로 백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 안드로이드 APK 버전에서만 지원됩니다.</div>';
+    const iphoneBodyHtml = '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.<br/>※ iOS 웹 환경 한계로 백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 안드로이드 APK 버전에서만 지원됩니다.<br/>※ 카카오맵 지도 피커 · AlarmManager 위치 알림 · 출근 확인 후 퇴근 10분 전 GPS 절전(안드로이드 v1.74~v1.76)은 이 웹 앱에서 동작하지 않습니다 — 정식 iOS 앱은 CoreLocation 동일 규칙으로 맞출 예정입니다.</div>';
     const iphoneFoldHtml = foldBoxHtml("iphone", "아이폰 웹 앱 안내 · 안드로이드 전용 기능", "사파리 홈 화면 추가 · 안드로이드 전용 기능", iphoneBodyHtml);
 
     const backupFoldHtml = foldBoxHtml("backup", "백업 · 공유 포함 항목 (JSON · 달력 이미지)", "메모 포함하기 · 근태 포함 (기본 OFF)", '<div class="bk-opt-box">' + backupOptsRowsHtml("set") + "</div>");
@@ -6028,9 +6029,9 @@
   const SALARY_KEYS = { vault: "j_salary_vault_v1", schema: "j_salary_vault_schema", savedAt: "j_salary_vault_saved_at" };
   const SALARY_SCHEMA = "jshift.salary.vault";
   const SALARY_SCHEMA_VERSION = 1;
-  const SALARY_VAULT_APP_VERSION = "1.73";
+  const SALARY_VAULT_APP_VERSION = "1.76";
   const SALARY_SCHEMA_LABEL = "jshift.salary.vault/1";
-  const SALARY_APP_TITLE = "1.73";
+  const SALARY_APP_TITLE = "1.76";
 
   // ── v1.40: 간이세액표 파서 (SimplifiedTaxTable.kt 1:1) ──
   const TaxTable = (function () {
@@ -6359,18 +6360,23 @@
       lines: linesOf(raw.lines), deductionLines: linesOf(raw.deductionLines), confidence: String(raw.confidence || "no_data"), remainingWorkDays: Math.round(Number(raw.remainingWorkDays) || 0) };
   }
   function upgradeSalaryVault(vault) {
-    // v1.34~v1.73: 스키마 손실 0 · 멱등 마이그레이션 체인 (Android SalaryMigration v1.70~v1.73 1:1 포팅)
+    // v1.34~v1.76: 스키마 손실 0 · 멱등 마이그레이션 체인 (Android SalaryMigration v1.70~v1.76 1:1 포팅)
     //   v1.68 · v1.69 는 볼트 스키마 변경 없음(필드 추가·삭제 0) — 버전만 올리고 세금 모델 재적합
     //   v1.70: ① 고정급여 1칸 통합(base+allow_etc → 기본급+각종수당) ② 변동수당 4종 라벨·단위·수량 기준 개편
     //   v1.71: ③ 빈 0원 관찰 정리 · plan 기준값 복원(restorePlanFromObservations)
     //   v1.72: ④ 연장근로수당(휴일) 수량 기준 원복(WEEKEND_OT_HOURS) · 단가 상태·pending·snapshots 재계산
     //   v1.73: ⑤ 스키마 변경 없음(필드 추가·삭제 0 · 데이터 손실 0) — appVersion 만 1.73 으로 · 소득세 모델 재적합 (Android upgradeFromV172 1:1)
+    //   v1.74: ⑥ 스키마 변경 없음 — appVersion 만 1.74 로 · 소득세 모델 재적합 (Android upgradeFromV173 1:1 · 카카오맵 지도 피커는 웹 미동작)
+    //   v1.75: ⑦ withV175Normalized — 국민연금 명세서(pension > 0)로 기준소득월액 자동 역산 채움(pensionBaseIncome == 0 미설정일 때만 · 최근 실효 관찰 우선 · 사용자 설정값 보존)
+    //            + 새 special_pay / ot_pay 추정 공식(×1.0 · 야시×3.0)으로 저장된 예측 스냅샷의 `추정` 줄 즉시 재계산 — 스키마 필드 추가·삭제 0 · 손실 0 · 멱등 (Android upgradeFromV174 1:1)
+    //   v1.76: ⑧ 스키마 변경 없음 — appVersion 만 1.76 으로 · 소득세 모델 재적합 (Android upgradeFromV175 1:1 · 출근 확인 후 퇴근 10분 전 GPS 절전은 웹 미동작)
     let clean = Object.assign({}, vault);
     clean.settings = sanitizeSalarySettings(vault.settings);
     clean = withV170FixedMerged(clean);
     clean = withV170ItemsNormalized(clean);
     clean = withV171Normalized(clean);
     clean = withV172Normalized(clean);
+    clean = withV175Normalized(clean);
     const cb = {};
     for (const k of Object.keys(clean.combinedBonusByPeriod || {})) { const v = Math.round(Number(clean.combinedBonusByPeriod[k]) || 0); if (v > 0) cb[k] = v; }
     clean.combinedBonusByPeriod = cb;
@@ -6411,8 +6417,12 @@
     const PLANNED_NIGHT_HOURS_YA = 7.0, PLANNED_NIGHT_HOURS_HU = 1.0, BADGE_DEFAULT_EXTRA_HOURS = 4.0;
     const COMBINED_BONUS_ID = "combined_bonus", COMBINED_BONUS_LABEL = "합산과세 별도상여", COMBINED_BONUS_NOTE = "이 달만";
     const FALLBACK_NOTE_PREFIX = "추정";
-    // v1.70: 휴일근로수당(special_pay) 단위가 일 → h(1일 = 8h)로 바뀌어 대체 단가도 시간 기준으로 조정 — 연장 1h 단가 × 1.5(휴일근로 가산)
-    const RATE_FALLBACK_SOURCES = { special_pay: { sourceItemId: "ot_pay", multiplier: 1.5, formula: "연장 1h 단가 × 1.5" }, holiday_ot_pay: { sourceItemId: "night_pay", multiplier: 4.0, formula: "야시 1h 단가 × 4" } };
+    // v1.75: 추정(대체) 공식 정비 — ① ot_pay(연장근로수당(평일)) 미학습 시 야시 1h 단가 × 3.0(= 통상시급 × 1.5)
+    //         ② special_pay(휴일근로수당) = 연장 1h 단가 × 1.0(1.5배 중복 제거 · h 기준 ×8h×일수 자동) — ot_pay 미학습 시 ① 체인을 이어서 적용
+    //         ③ holiday_ot_pay(연장근로수당(휴일)) = 야시 1h 단가 × 4.0(= 통상시급 × 2.0) 유지
+    const RATE_FALLBACK_SOURCES = { ot_pay: { sourceItemId: "night_pay", multiplier: 3.0, formula: "야시 1h 단가 × 3" }, special_pay: { sourceItemId: "ot_pay", multiplier: 1.0, formula: "연장 1h 단가" }, holiday_ot_pay: { sourceItemId: "night_pay", multiplier: 4.0, formula: "야시 1h 단가 × 4" } };
+    // v1.75: 대체 공식 체인 최대 깊이 (예: special_pay → ot_pay → night_pay) — 순환 방지
+    const FALLBACK_CHAIN_MAX_DEPTH = 3;
 
     function round10(v) { return Math.round(v / 10) * 10; }
     function floor1(v) { return Math.floor(v + 1e-9); }
@@ -6725,6 +6735,50 @@
       }
       return out;
     }
+    // ───────────────────────── v1.75: 국민연금 기준소득월액 자동 역산 ─────────────────────────
+
+    /** v1.75: 국민연금 기준소득월액 미설정(fixed · 0원) 여부 — 급여 예상 근거 안내 1줄용 */
+    function isPensionBaseUnset(settings) {
+      return settings.pensionBaseMode !== "formula" && settings.pensionBaseIncome <= 0;
+    }
+
+    /** v1.75: 명세서 관찰의 요율 기준일 — 산정 기간 종료일(periodEnd) → 지급일(paidAt) → 오늘 순 */
+    function observationRateDate(obs, today) {
+      const pe = String((obs && obs.periodEnd) || "");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(pe)) return pe;
+      const pa = String((obs && obs.paidAt) || "");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(pa)) return pa;
+      return today ? String(today) : todayKey();
+    }
+
+    /**
+     * v1.75: 국민연금 명세서 1회 입력 시 기준소득월액 자동 역산.
+     *  · 역산 = pension ÷ (employeePct / 100) → 천 원 단위 반올림 → 요율표의 기준소득월액 상·하한 클램프
+     *    예: 287,510 ÷ 0.0475 = 6,052,842.1 → 6,053,000원 (2026-07 구간 4.75% · 410,000~6,590,000원)
+     */
+    function derivePensionBaseIncome(pension, date) {
+      if (pension <= 0) return 0;
+      const row = INSURANCE_RATES.pensionFor(date);
+      if (!row || row.employeePct <= 0) return 0;
+      const raw = pension * 100.0 / row.employeePct;
+      const rounded = Math.round(raw / 1000.0) * 1000;
+      return clamp(rounded, row.minBase, row.maxBase);
+    }
+
+    /**
+     * v1.75: 명세서 저장 시 국민연금(pension > 0)으로 기준소득월액 자동 역산 채움.
+     *  · pensionBaseIncome == 0(미설정)일 때만 채운다 — 사용자가 직접 설정한 값(> 0)은 절대 덮어쓰지 않고 보존한다.
+     */
+    function autoFillPensionBase(settings, deductions, date) {
+      if (!settings || settings.pensionBaseIncome > 0) return settings;
+      const line = (deductions || []).find(d => d && d.id === "pension");
+      const pension = line ? (Number(line.amount) || 0) : 0;
+      if (pension <= 0) return settings;
+      const derived = derivePensionBaseIncome(pension, date);
+      if (derived <= 0 || derived === settings.pensionBaseIncome) return settings;
+      return Object.assign({}, settings, { pensionBaseIncome: derived });
+    }
+
     function computeDeductionsWithCombinedBonus(vault, regularTaxable, combinedBonus, rateDateKey) {
       const base = computeDeductions(vault, regularTaxable, rateDateKey);
       if (combinedBonus <= 0) return base;
@@ -6753,16 +6807,31 @@
       if (rs && rs.rate > 0) return { rate: rs.rate, lo: rs.rateLo > 0 ? rs.rateLo : rs.rate, hi: rs.rateHi > 0 ? rs.rateHi : rs.rate, note: rateStatusLabel(rs) };
       return null;
     }
-    function rateFallbackFor(item, vault) {
+    /**
+     * v1.36: 해당 항목에 실제 학습·직접 단가가 없을 때만 대체 공식 결과를 돌려준다(없으면 null).
+     * v1.75: 원천 항목 단가도 없으면 그 항목의 대체 체인을 이어서 적용한다 — 예 special_pay → ot_pay × 1.0 → night_pay × 3.0.
+     */
+    function rateFallbackFor(item, vault, depth) {
+      const d = depth || 0;
+      if (d >= FALLBACK_CHAIN_MAX_DEPTH) return null;
       const spec = RATE_FALLBACK_SOURCES[item.id];
       if (!spec) return null;
       const source = (vault.plan || []).find(x => x.id === spec.sourceItemId);
       if (!source) return null;
       const src = baseRateUse(source, vault);
-      if (!src) return null;
-      const rate = Math.round(src.rate * spec.multiplier), lo = Math.round(src.lo * spec.multiplier), hi = Math.round(src.hi * spec.multiplier);
-      return { rate: rate, lo: Math.min(lo, rate), hi: Math.max(hi, rate), sourceItemId: source.id, sourceLabel: source.label,
-        multiplier: spec.multiplier, formula: spec.formula, note: FALLBACK_NOTE_PREFIX + " · " + spec.formula };
+      if (src) {
+        const rate = Math.round(src.rate * spec.multiplier), lo = Math.round(src.lo * spec.multiplier), hi = Math.round(src.hi * spec.multiplier);
+        return { rate: rate, lo: Math.min(lo, rate), hi: Math.max(hi, rate), sourceItemId: source.id, sourceLabel: source.label,
+          multiplier: spec.multiplier, formula: spec.formula, note: FALLBACK_NOTE_PREFIX + " · " + spec.formula };
+      }
+      // v1.75: 원천 항목 단가가 없으면 그 항목의 대체 체인을 이어서 적용 (ot_pay 미학습 → 야시 × 3.0 → special_pay × 1.0)
+      const chained = rateFallbackFor(source, vault, d + 1);
+      if (!chained || chained.rate <= 0) return null;
+      const rate = Math.round(chained.rate * spec.multiplier), lo = Math.round(chained.lo * spec.multiplier), hi = Math.round(chained.hi * spec.multiplier);
+      const totalMultiplier = chained.multiplier * spec.multiplier;
+      const formula = spec.multiplier === 1.0 ? chained.formula : (chained.formula + " × " + formatMultiplier(spec.multiplier));
+      return { rate: rate, lo: Math.min(lo, rate), hi: Math.max(hi, rate), sourceItemId: chained.sourceItemId, sourceLabel: chained.sourceLabel,
+        multiplier: totalMultiplier, formula: formula, note: FALLBACK_NOTE_PREFIX + " · " + formula };
     }
     function rateUseFor(item, vault) {
       const base = baseRateUse(item, vault);
@@ -6963,8 +7032,10 @@
         if (epicMove) changes.push({ itemId: item.id, oldRate: prev ? prev.rate : 0, newRate: st.rate, reason: "base_raise_change_point" });
         if (st.rate > 0 && (!prev || prev.rate !== st.rate)) changes.push({ itemId: item.id, oldRate: prev ? prev.rate : 0, newRate: st.rate, reason: "payslip_feedback" });
       }
+      // v1.75: ②-2 국민연금 명세서 입력 시 기준소득월액 자동 역산(미설정 0원일 때만 · 사용자 설정값 보존)
+      const settings = autoFillPensionBase(vault.settings, obs.deductions, observationRateDate(obs));
       const observations = Object.assign({}, vault.observations || {}); observations[obs.ym] = obs;
-      const taxModel = fitTaxModel(observations, vault.settings, now);
+      const taxModel = fitTaxModel(observations, settings, now);
       const fixedDeductions = Object.assign({}, vault.fixedDeductions || {});
       for (const pair of SALARY_FIXED_DEDUCTIONS) {
         const line = (obs.deductions || []).find(d => d.id === "fixed_" + pair[0]);
@@ -6982,7 +7053,7 @@
       const newSnapshot = Object.assign({}, snap || { ym: obs.ym, periodStart: obs.periodStart, periodEnd: obs.periodEnd, payDate: obs.paidAt, status: "paid", forecast: null, observation: null, updatedAt: now },
         { status: "paid", observation: obs, updatedAt: now });
       const snapshots = Object.assign({}, vault.snapshots || {}); snapshots[obs.ym] = newSnapshot;
-      const newVault = Object.assign({}, vault, { appVersion: SALARY_VAULT_APP_VERSION, plan: plan, rateStates: rateStates, taxModel: taxModel,
+      const newVault = Object.assign({}, vault, { appVersion: SALARY_VAULT_APP_VERSION, settings: settings, plan: plan, rateStates: rateStates, taxModel: taxModel,
         fixedDeductions: fixedDeductions, observations: observations, snapshots: snapshots, calibrations: calibrations, updatedAt: now });
       return { vault: newVault, rateChanges: changes, rateNotes: notes, ratedItemCount: ratedCount };
     }
@@ -7129,7 +7200,7 @@
       return s;
     }
     return { RATE_WINDOW_MONTHS, RATE_DECAY_LAMBDA, BLEND_EPSILON, PLANNED_NIGHT_HOURS_YA, PLANNED_NIGHT_HOURS_HU, BADGE_DEFAULT_EXTRA_HOURS,
-      COMBINED_BONUS_ID, COMBINED_BONUS_LABEL, COMBINED_BONUS_NOTE, FALLBACK_NOTE_PREFIX, RATE_FALLBACK_SOURCES,
+      COMBINED_BONUS_ID, COMBINED_BONUS_LABEL, COMBINED_BONUS_NOTE, FALLBACK_NOTE_PREFIX, RATE_FALLBACK_SOURCES, FALLBACK_CHAIN_MAX_DEPTH,
       round10, floor1, floor10, ceil10, floor1000, formatWon, formatQty, unitSuffix, unitLabel, nowIso, plannedNightHours, isLeaveOverride,
       periodRange, currentSalaryMonth, payDate, workQuantity, quantityForBasis, bandFor, ceilHalfPct, computeRateState, medianOf, outlierThreshold,
       tableIncomeTax, taxableBase, fitTaxModel, incomeTaxFor, taxMethodLabel, withRefittedTaxModel, computeDeductions, computeDeductionsWithCombinedBonus,
@@ -7137,7 +7208,9 @@
       directQuantityFor, applyObservation, removeObservation, buildObservationLines, buildObservationDeductions, saveObservationInput, deleteObservation,
       taxMethodHelpText, ratesHelpText,
       // v1.71~v1.72: 실효 관찰 · 최근 입력 명세서 · plan 기준값 복원 · 대체 단가 배율 표시
-      formatMultiplier, isEffectiveObservation: salaryIsEffectiveObservation, latestEffectiveObservation: salaryLatestEffectiveObservation, restorePlanFromObservations };
+      formatMultiplier, isEffectiveObservation: salaryIsEffectiveObservation, latestEffectiveObservation: salaryLatestEffectiveObservation, restorePlanFromObservations,
+      // v1.75: 국민연금 기준소득월액 자동 역산 · 대체 공식 체인
+      isPensionBaseUnset, observationRateDate, derivePensionBaseIncome, autoFillPensionBase };
   })();
 
   // ── v1.40: 기기 내 전용 저장 (localStorage j_salary_* — 기존 j_shift_web_v2·백업·공유·PNG·AI 경로와 완전 격리) ──
@@ -7240,7 +7313,7 @@
       "· 연장근로수당(평일)은 '평일 연장'으로, 연장근로수당(휴일)은 '주말 연장'으로, 휴일근로수당은 '휴일 근로'로, 야간근로수당은 '야간(야시)'으로 단가를 학습합니다.\n" +
       "· 수량은 금액이 있는 항목에 꼭 입력하세요. 수량이 비어 있으면 단가 학습에서 제외됩니다.\n" +
       "· 명세서 입력은 저장하기 전까지 모든 칸이 빈칸(0)으로 시작합니다 — 명세서에 적힌 수량·금액을 직접 입력해 저장한 달에만 기록·학습됩니다.\n" +
-      "· 학습·직접 단가가 없는 항목은 추정 공식으로 계산합니다: 휴일근로수당 = 연장근로수당(평일) 1시간 단가 × 1.5 · 연장근로수당(휴일) = 야시 1시간 단가 × 4. 원천 단가도 없으면 0원이며, 화면에 `추정`으로 표시됩니다." },
+      "· 학습·직접 단가가 없는 항목은 추정 공식으로 계산합니다: 연장근로수당(평일) = 야시 1시간 단가 × 3(= 통상시급 × 1.5 · 미학습 시) · 휴일근로수당 = 연장근로수당(평일) 1시간 단가(미학습 시 야시 1시간 단가 × 3) · 연장근로수당(휴일) = 야시 1시간 단가 × 4(= 통상시급 × 2.0). 원천 단가도 없으면 0원이며, 화면에 `추정`으로 표시됩니다." },
     fixed: { title: "고정급여 · 기타수당 안내", body:
       "· 고정급여는 기본급+각종수당 1칸입니다. 기본급·직무수당·교대수당 등 고정 수당을 모두 합쳐 입력하세요. (v1.70 부터 기본급 · 각종수당 두 칸을 한 칸으로 합쳤으며, 예전에 저장한 달은 합산 값으로 보입니다)\n" +
       "· 정기상여는 고정급여 다음 칸에 따로 입력하며 지급 총액·과세/공제에 그대로 반영됩니다.\n" +
@@ -10564,7 +10637,7 @@
     const holidayBoxHtml = foldBoxHtml("holiday", general ? "기념일 · 임시 공휴일" : "회사 기념일 · 임시 공휴일",
       "등록 " + state.companyHolidays.length + "건 · 날짜·이름·매년 반복 입력", holidayBodyHtml);
 
-    const iphoneBodyHtml = '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.<br/>※ iOS 웹 환경 한계로 백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 안드로이드 앱 전용입니다.</div>';
+    const iphoneBodyHtml = '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.<br/>※ iOS 웹 환경 한계로 백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 안드로이드 앱 전용입니다.<br/>※ 카카오맵 지도 피커 · AlarmManager 위치 알림 · 출근 확인 후 퇴근 10분 전 GPS 절전(안드로이드 v1.74~v1.76)은 이 웹 앱에서 동작하지 않습니다 — 정식 iOS 앱은 CoreLocation 동일 규칙으로 맞출 예정입니다.</div>';
     const iphoneFoldHtml = foldBoxHtml("iphone", "아이폰 웹 앱 안내 · 안드로이드 전용 기능", "사파리 홈 화면 추가 · 안드로이드 전용 기능", iphoneBodyHtml);
 
     const backupFoldHtml = foldBoxHtml("backup", "백업 · 공유 포함 항목 (JSON · 달력 이미지)", "메모 포함하기 · 근태 포함 (기본 OFF)", '<div class="bk-opt-box">' + backupOptsRowsHtml("set") + "</div>");
@@ -12258,7 +12331,7 @@
     const holidayBoxHtml = foldBoxHtml("holiday", general ? "기념일 · 임시 공휴일" : "회사 기념일 · 임시 공휴일",
       "등록 " + state.companyHolidays.length + "건 · 날짜·이름·매년 반복 입력", holidayBodyHtml);
 
-    const iphoneBodyHtml = '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.<br/>※ iOS 웹 환경 한계로 백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 안드로이드 앱 전용입니다.</div>';
+    const iphoneBodyHtml = '<div class="note-small" style="margin-top:0">사파리에서 이 링크를 연 뒤 하단 <b>공유(↑) → 홈 화면에 추가</b>를 누르면 홈 화면 아이콘이 생기고 오프라인에서도 열립니다.<br/>※ iOS 웹 환경 한계로 백그라운드 GPS 자동 출퇴근 · 잠금화면 전체화면 알람 · 홈 위젯 · 휴대폰 캘린더 연동 · Google 드라이브 자동 백업은 안드로이드 앱 전용입니다.<br/>※ 카카오맵 지도 피커 · AlarmManager 위치 알림 · 출근 확인 후 퇴근 10분 전 GPS 절전(안드로이드 v1.74~v1.76)은 이 웹 앱에서 동작하지 않습니다 — 정식 iOS 앱은 CoreLocation 동일 규칙으로 맞출 예정입니다.</div>';
     const iphoneFoldHtml = foldBoxHtml("iphone", "아이폰 웹 앱 안내 · 안드로이드 전용 기능", "사파리 홈 화면 추가 · 안드로이드 전용 기능", iphoneBodyHtml);
 
     const backupFoldHtml = foldBoxHtml("backup", "백업 · 공유 포함 항목 (JSON · 달력 이미지)", "메모 포함하기 · 근태 포함 (기본 OFF)", '<div class="bk-opt-box">' + backupOptsRowsHtml("set") + "</div>");
@@ -12916,6 +12989,8 @@
         '<div class="ev-text" id="evTaxMethod">' + esc(methodLine) + '</div>' +
         (extraLine ? '<div class="ev-extra" id="evExtraTax">' + esc(extraLine) + '</div>' : "") +
         '<div id="evDedList">' + dedLines + '</div>' +
+        // v1.75: 국민연금 기준소득월액이 여전히 미설정(fixed · 0원)이면 안내 1줄
+        (Sal.isPensionBaseUnset(settings) ? '<div class="ev-pension-hint" id="evPensionHint">' + esc("국민연금 기준소득월액이 0원(미설정)이라 예상 국민연금이 0원으로 계산돼요 — 명세서에 국민연금을 저장하면 요율로 자동 역산해 채워요") + '</div>' : "") +
         '<div class="ev-hair"></div>' +
         '<div class="ev-sec-title">④ 합산</div>' +
         sumHtml +
@@ -13487,6 +13562,8 @@
   function placeAlertDetailHtml() {
     const pending = placePendingReminders().length;
     let h = '<div class="place-ios-note" id="placeIosNote">iOS Safari PWA 제약 · 백그라운드 GPS 자동 감지 · 실시간 지오펜스 푸시 알림 미지원 (안드로이드 앱 전용)</div>';
+    // v1.76: v1.74~v1.76 안드로이드 전용 기능(카카오맵 지도 피커 · AlarmManager 위치 알림 · 출근 확인 후 퇴근 10분 전 GPS 절전)은 웹에서 동작하지 않음
+    h += '<div class="place-ios-note" id="placeV176Note" style="margin-top:4px">카카오맵 지도 피커 · AlarmManager 위치 알림 · 출근 확인 후 퇴근 10분 전 GPS 절전은 안드로이드 앱 v1.74~v1.76 전용으로 이 웹 앱에서는 동작하지 않습니다 (정식 iOS 앱 CoreLocation 동일 규칙 예정)</div>';
     if (placeUi.editingPlaceId) h += placeEditFormHtml();
     h += '<div class="setbox" id="placeListBox"><div class="setbox-title">장소 <span class="place-count" id="placeCountLabel">' + (state.places || []).length + '곳</span></div>';
     if (!(state.places || []).length) h += '<div class="note-small" style="margin-top:0">저장된 장소가 없습니다 · JSON 백업에 비좌표 장소가 있으면 여기에서 보고 수정할 수 있어요.</div>';
@@ -13673,7 +13750,7 @@
 
 
   // ═════════════════════════════════════════════════════════════════════════
-  // v1.68 ~ v1.73 동기화 블록 (안드로이드 v1.68 ~ v1.73 · 웹 해당 기능 전부 + v1.73 은 버전·호환 문자열만 동기화)
+  // v1.68 ~ v1.76 동기화 블록 (안드로이드 v1.68 ~ v1.76 · 웹 해당 기능 전부 + v1.73·v1.74·v1.76 은 버전·호환 문자열, v1.75 는 급여 공식·자동 역산·마이그레이션)
   //   · v1.68: 위치 알림 UI 단순화 (방문 자동 기록 · 상시 장소 메모 · 출차 알림/출퇴근 체크리스트 3종 제거 · 기존 저장값 하위 호환 보존)
   //   · v1.69: 명세서 입력 미저장 월 자동 채움 제거(빈칸/0원) · 통계 장소 방문 기록 카드 없음 유지
   //   · v1.70: 일상 달력 위치 알림 허용 유지 · 고정급여 1칸 통합(기본급+각종수당 · base id 유지) ·
@@ -13683,6 +13760,12 @@
   //   · + 달력 좌우 스와이프(월 넘기기) · 두 손가락 핀치 줌(확대) · viewport 확대 허용 · 시스템 다크 모드
   //   · v1.73: 안드로이드 v1.73 은 AI 연동 중복 Inbox 파일 방어(최신 수정 파일 우선 · 구 파일 미적용 op 병합 · DUPLICATE_INBOX 경고) —
   //            Google Drive AI 연동은 안드로이드 앱 전용이라 웹 화면·기능 변화 없음. 스냅샷/가이드/버전 문자열·JSON 백업 호환성만 v1.73 기준으로 정렬
+  //   · v1.74: 안드로이드 v1.74 는 카카오맵 JS SDK 지도 피커(장소/주소 검색 · OSM 자동 폴백) — 안드로이드 앱 전용이라 웹은 기존 비좌표 장소·위치 알림 UI 그대로(변화 0). 급여 볼트 스키마 변경 없음
+  //   · v1.75: 급여 추정 공식 정비(ot_pay = 야시 ×3.0 체인 · special_pay = 연장 1h 단가 ×1.0 · holiday_ot_pay = 야시 ×4.0 유지) · 국민연금 명세서 입력 시 기준소득월액 자동 역산(derivePensionBaseIncome) ·
+  //            withV175Normalized 마이그레이션(멱등 · 손실 0) · 급여 예상 근거 기준소득월액 미설정 안내 1줄 · [설명] 추정 공식 문구 동기화.
+  //            안드로이드 v1.75 의 위치 알림 초저전력·AlarmManager 웨이크업·마지막 측위 진단은 안드로이드 앱 전용(웹 미동작 · iOS Safari PWA 제약 유지)
+  //   · v1.76: 출근 확인 완료 후 퇴근 예정 10분 전까지 GPS 절전(GpsPowerPolicy · shiftEndAt)은 안드로이드 앱 전용 — 웹 미동작.
+  //            정식 iOS 앱 CoreLocation 동일 규칙 패리티 메모 1줄 유지 · JSON 백업·복원 스키마 100% 호환(변경 0) · 가이드 문구 v1.76 기준 정렬
   // ═════════════════════════════════════════════════════════════════════════
 
   // ───────────────────────── v1.71: 실효 관찰 · plan 기준값 복원 ─────────────────────────
@@ -13961,6 +14044,77 @@
     }
     return Object.assign({}, vault, { plan: plan, rateStates: rateStates, snapshots: snapshots });
   }
+  /**
+   * v1.75: 모든 구버전 볼트(< 1.75) 공통 정규화 (멱등 · 손실 0) — Android SalaryMigration.withV175Normalized 1:1
+   *  ① 국민연금 기준소득월액 자동 역산 — observations 의 실효 관찰을 관찰 월(ym) 내림차순으로 보고
+   *     국민연금(pension) > 0 인 가장 최근 명세서 1장의 요율 구간(observationRateDate)으로 역산한다.
+   *     · pensionBaseIncome == 0(미설정)일 때만 채우고, 사용자가 직접 설정한 값(> 0)은 절대 보존한다.
+   *     · 예: 287,510 ÷ 0.0475 → 6,053,000원 (천 원 단위 반올림 · 410,000~6,590,000원 클램프)
+   *  ② special_pay / ot_pay 새 대체(추정) 공식 즉시 재계산 — 저장된 예측 스냅샷 lines 중 note 가 `추정`으로 시작하는 줄을
+   *     새 공식(×1.0 / 야시×3.0)의 rateFallbackFor 결과로 갱신하고(단가 · 금액 · 범위 · note) 스냅샷 합계(총 지급·총 공제·실수령)를 다시 합산한다.
+   *  · 바꾸는 것이 없으면 같은 인스턴스를 돌려준다.
+   */
+  function withV175Normalized(vault) {
+    let derivedSettings = vault.settings;
+    if (!(vault.settings && vault.settings.pensionBaseIncome > 0)) {
+      const latest = Object.values(vault.observations || {})
+        .filter(o => salaryIsEffectiveObservation(o))
+        .sort((a, b) => a.ym < b.ym ? 1 : a.ym > b.ym ? -1 : 0)
+        .find(o => { const pen = ((o.deductions || []).find(d => d && d.id === "pension") || {}).amount || 0; return pen > 0; }) || null;
+      if (latest) derivedSettings = Sal.autoFillPensionBase(vault.settings, latest.deductions, Sal.observationRateDate(latest));
+    }
+    const withSettings = (derivedSettings === vault.settings) ? vault : Object.assign({}, vault, { settings: derivedSettings });
+    const snapshots = recomputeV175FallbackSnapshots(withSettings);
+    if (derivedSettings === vault.settings && snapshots === vault.snapshots) return vault;
+    return Object.assign({}, vault, { settings: derivedSettings, snapshots: snapshots });
+  }
+  /** v1.75: 저장된 예측 스냅샷의 `추정` 줄을 새 대체 공식으로 다시 계산한다 (멱등 · 손실 0) */
+  function recomputeV175FallbackSnapshots(vault) {
+    const snapshots = vault.snapshots || {};
+    const keys = Object.keys(snapshots);
+    if (!keys.length) return snapshots;
+    let changedAny = false;
+    const out = {};
+    for (const ym of keys) {
+      const snap = snapshots[ym];
+      const f = snap ? snap.forecast : null;
+      if (!f || !(f.lines || []).some(l => Sal.isFallbackNote(l.note))) { out[ym] = snap; continue; }
+      let lineChanged = false;
+      const newLines = (f.lines || []).map(line => {
+        if (!Sal.isFallbackNote(line.note)) return line;
+        const item = (vault.plan || []).find(x => x.id === line.itemId) || null;
+        if (!item) return line;
+        const fb = Sal.rateFallbackFor(item, vault);
+        const newNote = fb ? fb.note : Sal.FALLBACK_NOTE_PREFIX;
+        if (!fb || fb.rate <= 0) {
+          if (line.unitRate === 0 && line.amountMid === 0 && line.amountLo === 0 && line.amountHi === 0 && line.note === newNote) return line;
+          lineChanged = true;
+          return Object.assign({}, line, { unitRate: 0, amountLo: 0, amountMid: 0, amountHi: 0, note: newNote });
+        }
+        const qty = line.quantity;
+        const mid = Sal.round10(fb.rate * qty), lo = Sal.round10(fb.lo * qty), hi = Sal.round10(fb.hi * qty);
+        const newLo = Math.min(lo, mid), newHi = Math.max(hi, mid);
+        if (line.unitRate === fb.rate && line.amountMid === mid && line.amountLo === newLo && line.amountHi === newHi && line.note === fb.note) return line;
+        lineChanged = true;
+        return Object.assign({}, line, { unitRate: fb.rate, amountLo: newLo, amountMid: mid, amountHi: newHi, note: fb.note });
+      });
+      if (!lineChanged) { out[ym] = snap; continue; }
+      changedAny = true;
+      const grossLo = newLines.reduce((a, l) => a + l.amountLo, 0);
+      const grossMid = newLines.reduce((a, l) => a + l.amountMid, 0);
+      const grossHi = newLines.reduce((a, l) => a + l.amountHi, 0);
+      const dedLo = (f.deductionLines || []).reduce((a, l) => a + l.amountLo, 0);
+      const dedMid = (f.deductionLines || []).reduce((a, l) => a + l.amountMid, 0);
+      const dedHi = (f.deductionLines || []).reduce((a, l) => a + l.amountHi, 0);
+      const netMid = grossMid - dedMid;
+      const netLo = Math.min(grossLo - dedLo, netMid);
+      const netHi = Math.max(grossHi - dedHi, netMid);
+      out[ym] = Object.assign({}, snap, { forecast: Object.assign({}, f, {
+        lines: newLines, grossLo: grossLo, grossMid: grossMid, grossHi: grossHi,
+        deductionLo: dedLo, deductionMid: dedMid, deductionHi: dedHi, netLo: netLo, netMid: netMid, netHi: netHi }) });
+    }
+    return changedAny ? out : snapshots;
+  }
 
   // ───────────────────────── v1.72: 달력 좌우 스와이프(월 넘기기) · 두 손가락 핀치 줌(확대) ─────────────────────────
   const CAL_SWIPE_MIN_PX = 50;
@@ -14221,11 +14375,15 @@
     getPlacesState: () => JSON.parse(JSON.stringify({ places: state.places || [], placeReminders: state.placeReminders || [], placeVisits: state.placeVisits || [] }))
   });
 
-  // ══════════════════ v1.68 ~ v1.73 검증용 공개 API ══════════════════
+  // ══════════════════ v1.68 ~ v1.76 검증용 공개 API ══════════════════
   Object.assign(window.__app, {
     // v1.70~v1.72: 급여 마이그레이션 · 실효 관찰 · 변동수당 라벨/수량 기준
     salaryIsEffectiveObservation, salaryLatestEffectiveObservation, restorePlanFromObservations,
     withV170FixedMerged, withV170ItemsNormalized, withV171Normalized, withV172Normalized,
+    // v1.75: 급여 마이그레이션(기준소득월액 자동 역산 · 스냅샷 추정 줄 재계산) · 대체 공식 체인 · 국민연금 자동 역산
+    withV175Normalized, recomputeV175FallbackSnapshots,
+    derivePensionBaseIncome: Sal.derivePensionBaseIncome, observationRateDate: Sal.observationRateDate, autoFillPensionBase: Sal.autoFillPensionBase,
+    FALLBACK_CHAIN_MAX_DEPTH: Sal.FALLBACK_CHAIN_MAX_DEPTH,
     QTY_INPUT_ALL, QTY_INPUT_LABELS, QTY_INPUT_UNITS, QTY_BASIS_TO_INPUT, QTY_LEGACY_KEYS,
     QTY_HOLIDAY_WORK_HOURS_PER_DAY, FIXED_COMBINED_LABEL, SALARY_VARIABLE_LABELS,
     // v1.72: 달력 스와이프 · 핀치 줌
